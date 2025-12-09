@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Link } from 'react-router-dom';
+import { createPageUrl } from './utils';
 import { 
   Upload, ArrowLeft, Trash2, Star, Download, 
   Image as ImageIcon, Film, FileImage, Loader2 
@@ -106,7 +107,7 @@ export default function AdminMedia() {
         <div className="max-w-7xl mx-auto px-6 py-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
-              <Link to="/AdminDashboard">
+              <Link to={createPageUrl('AdminDashboard')}>
                 <Button variant="ghost" size="icon" className="text-zinc-400 hover:text-white">
                   <ArrowLeft className="w-5 h-5" />
                 </Button>
