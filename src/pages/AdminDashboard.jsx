@@ -1,0 +1,210 @@
+import React, { useEffect, useState } from 'react';
+import { base44 } from '@/api/base44Client';
+import { Link } from 'react-router-dom';
+import { createPageUrl } from './utils';
+import { 
+  Image, Users, Mail, Settings, BarChart3, 
+  Upload, Film, TrendingUp, UserPlus 
+} from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+
+export default function AdminDashboard() {
+  const [user, setUser] = useState(null);
+  const [stats, setStats] = useState({
+    mediaCount: 0,
+    fanCount: 0,
+    subscribedCount: 0,
+    newsletterCount: 0
+  });
+
+  useEffect(() => {
+    checkAuth();
+    loadStats();
+  }, []);
+
+  const checkAuth = async () => {
+    try {
+      const currentUser = await base44.auth.me();
+      if (!currentUser || currentUser.role !== 'admin') {
+        await base44.auth.redirectToLogin(window.location.href);
+        return;
+      }
+      setUser(currentUser);
+    } catch (error) {
+      await base44.auth.redirectToLogin(window.location.href);
+    }
+  };
+
+  const loadStats = async () => {
+    try {
+      const [media, fans, newsletters] = await Promise.all([
+        base44.entities.MediaAsset.list(),
+        base44.entities.Fan.list(),
+        base44.entities.Newsletter.list()
+      ]);
+
+      setStats({
+        mediaCount: media.length,
+        fanCount: fans.length,
+        subscribedCount: fans.filter(f => f.is_subscribed).length,
+        newsletterCount: newsletters.filter(n => n.status === 'sent').length
+      });
+    } catch (error) {
+      console.error('Error loading stats:', error);
+    }
+  };
+
+  if (!user) {
+    return (
+      <div className="min-h-screen bg-zinc-950 flex items-center justify-center">
+        <div className="text-white">Loading...</div>
+      </div>
+    );
+  }
+
+  const quickActions = [
+    {
+      title: 'Media Manager',
+      description: 'Upload key art, stills, and trailers',
+      icon: Image,
+      href: createPageUrl('AdminMedia'),
+      color: 'from-purple-500 to-pink-500'
+    },
+    {
+      title: 'Fan Manager',
+      description: 'Manage your fan and patron list',
+      icon: Users,
+      href: createPageUrl('AdminFans'),
+      color: 'from-blue-500 to-cyan-500'
+    },
+    {
+      title: 'Newsletters',
+      description: 'Send updates to your community',
+      icon: Mail,
+      href: createPageUrl('AdminNewsletters'),
+      color: 'from-red-500 to-orange-500'
+    },
+    {
+      title: 'Site Settings',
+      description: 'Configure trailer links and settings',
+      icon: Settings,
+      href: createPageUrl('AdminSettings'),
+      color: 'from-green-500 to-emerald-500'
+    }
+  ];
+
+  return (
+    <div className="min-h-screen bg-zinc-950">
+      {/* Header */}
+      <div className="border-b border-zinc-800 bg-black">
+        <div className="max-w-7xl mx-auto px-6 py-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-3xl font-light text-white">
+                Seed <span className="text-red-500">of</span> Doubt
+              </h1>
+              <p className="text-zinc-500 mt-1">Admin Dashboard</p>
+            </div>
+            <Link 
+              to={createPageUrl('Home')}
+              className="text-zinc-400 hover:text-white transition-colors"
+            >
+              View Site →
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-6 py-12">
+        {/* Welcome */}
+        <div className="mb-12">
+          <h2 className="text-2xl text-white font-light mb-2">
+            Welcome back, {user.full_name}
+          </h2>
+          <p className="text-zinc-500">
+            Manage your film's digital presence and connect with your audience
+          </p>
+        </div>
+
+        {/* Stats */}
+        <div className="grid md:grid-cols-4 gap-6 mb-12">
+          <Card className="bg-zinc-900 border-zinc-800">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-sm font-medium text-zinc-400 flex items-center gap-2">
+                <Upload className="w-4 h-4" />
+                Media Assets
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-3xl font-light text-white">{stats.mediaCount}</div>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-zinc-900 border-zinc-800">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-sm font-medium text-zinc-400 flex items-center gap-2">
+                <Users className="w-4 h-4" />
+                Total Fans
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-3xl font-light text-white">{stats.fanCount}</div>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-zinc-900 border-zinc-800">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-sm font-medium text-zinc-400 flex items-center gap-2">
+                <UserPlus className="w-4 h-4" />
+                Subscribed
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-3xl font-light text-white">{stats.subscribedCount}</div>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-zinc-900 border-zinc-800">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-sm font-medium text-zinc-400 flex items-center gap-2">
+                <Mail className="w-4 h-4" />
+                Newsletters Sent
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-3xl font-light text-white">{stats.newsletterCount}</div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Quick Actions */}
+        <div>
+          <h3 className="text-xl text-white font-light mb-6">Quick Actions</h3>
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {quickActions.map((action) => (
+              <Link 
+                key={action.title}
+                to={action.href}
+                className="group"
+              >
+                <Card className="h-full bg-zinc-900 border-zinc-800 hover:border-zinc-700 transition-all hover:scale-[1.02]">
+                  <CardContent className="p-6">
+                    <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${action.color} bg-opacity-10 flex items-center justify-center mb-4`}>
+                      <action.icon className="w-6 h-6 text-white" />
+                    </div>
+                    <h4 className="text-lg text-white font-medium mb-2 group-hover:text-red-400 transition-colors">
+                      {action.title}
+                    </h4>
+                    <p className="text-sm text-zinc-500">
+                      {action.description}
+                    </p>
+                  </CardContent>
+                </Card>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
