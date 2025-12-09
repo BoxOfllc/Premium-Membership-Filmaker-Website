@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Link } from 'react-router-dom';
-import { createPageUrl } from './utils';
 import { ArrowLeft, Save, Loader2 } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,6 +11,7 @@ export default function AdminSettings() {
   const [settings, setSettings] = useState({});
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+
 
   const settingsConfig = [
     { key: 'trailer_url', label: 'Trailer URL', description: 'YouTube or Vimeo embed URL', placeholder: 'https://www.youtube.com/embed/...' },
@@ -101,7 +101,7 @@ export default function AdminSettings() {
       <div className="border-b border-zinc-800 bg-black">
         <div className="max-w-7xl mx-auto px-6 py-6">
           <div className="flex items-center gap-4">
-            <Link to={createPageUrl('AdminDashboard')}>
+            <Link to="/AdminDashboard">
               <Button variant="ghost" size="icon" className="text-zinc-400 hover:text-white">
                 <ArrowLeft className="w-5 h-5" />
               </Button>
@@ -142,7 +142,7 @@ export default function AdminSettings() {
                 ))}
 
                 <div className="pt-6 flex justify-end gap-3">
-                  <Link to={createPageUrl('AdminDashboard')}>
+                  <Link to="/AdminDashboard">
                     <Button type="button" variant="outline" className="border-zinc-700 text-zinc-300">
                       Cancel
                     </Button>
@@ -177,7 +177,7 @@ export default function AdminSettings() {
                     <h3 className="text-white font-medium mb-1">Preview Your Changes</h3>
                     <p className="text-zinc-500 text-sm">
                       After saving, visit the{' '}
-                      <Link to={createPageUrl('Home')} className="text-red-400 hover:underline">
+                      <Link to="/Home" className="text-red-400 hover:underline">
                         home page
                       </Link>
                       {' '}to see your changes live.
