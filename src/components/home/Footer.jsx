@@ -1,25 +1,53 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Film, Instagram, Twitter, Facebook, Youtube } from 'lucide-react';
+import { base44 } from '@/api/base44Client';
+import { useNavigate } from 'react-router-dom';
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
+  const navigate = useNavigate();
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  useEffect(() => {
+    checkAdmin();
+  }, []);
+
+  const checkAdmin = async () => {
+    try {
+      const user = await base44.auth.me();
+      setIsAdmin(user?.role === 'admin');
+    } catch (error) {
+      setIsAdmin(false);
+    }
+  };
+
+  const handleTitleClick = () => {
+    if (isAdmin) {
+      navigate('/AdminDashboard');
+    } else {
+      window.open('https://bloxoffice.net/MovieDetails?movie=69116c639c61c6c65ecae6b6', '_blank');
+    }
+  };
 
   return (
     <footer className="bg-black border-t border-zinc-900 py-16">
       <div className="max-w-6xl mx-auto px-6">
         <div className="flex flex-col md:flex-row items-center justify-between gap-8">
           {/* Logo/Title */}
-          <div className="text-center md:text-left">
-            <div className="flex items-center justify-center md:justify-start gap-3 mb-3">
-              <Film className="w-6 h-6 text-red-500" />
-              <span className="text-xl text-white font-light tracking-wide">
-                SEED <span className="text-red-500">of</span> DOUBT
+          <button 
+            onClick={handleTitleClick}
+            className="text-center md:text-left group cursor-pointer transition-all"
+          >
+            <div className="flex items-center justify-center md:justify-start gap-3 mb-3 group-hover:opacity-80 transition-opacity">
+              <Film className="w-6 h-6 text-red-500 group-hover:text-red-400 transition-colors" />
+              <span className="text-xl text-white font-light tracking-wide group-hover:text-zinc-200 transition-colors">
+                SEED <span className="text-red-500 group-hover:text-red-400 transition-colors">of</span> DOUBT
               </span>
             </div>
-            <p className="text-zinc-600 text-sm">
+            <p className="text-zinc-600 text-sm group-hover:text-zinc-500 transition-colors">
               A Jon L. Julsrud Film
             </p>
-          </div>
+          </button>
 
           {/* Social Links */}
           <div className="flex items-center gap-4">
