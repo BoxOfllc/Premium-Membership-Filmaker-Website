@@ -28,6 +28,17 @@ export default function NewsletterSignup() {
           patron_level: 'subscriber',
           is_subscribed: true
         });
+
+        // Send notification email
+        await base44.integrations.Core.SendEmail({
+          from_name: 'Seed of Doubt',
+          to: 'BoxOfficeLLC@gmail.com',
+          subject: 'New Inner Circle Signup',
+          body: `<p><strong>New subscriber to the Inner Circle:</strong></p>
+                 <p>Email: ${email.toLowerCase()}</p>
+                 <p>Name: ${name || 'Not provided'}</p>
+                 <p>Source: Website</p>`
+        });
       }
       
       setStatus('success');

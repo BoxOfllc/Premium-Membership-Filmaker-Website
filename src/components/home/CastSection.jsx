@@ -37,7 +37,7 @@ const castMembers = [
 const crew = [
   { role: 'Director', name: 'William J. Cox' },
   { role: 'Writers', name: 'Elyse Forbes, Jon Leif Julsrud, William J. Cox' },
-  { role: 'Producers', name: 'William J. Cox' }
+  { role: 'Producers', name: 'Jon L. Julsrud and Sara Hamilton' }
 ];
 
 export default function CastSection() {

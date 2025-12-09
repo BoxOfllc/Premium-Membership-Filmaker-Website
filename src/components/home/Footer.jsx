@@ -17,7 +17,7 @@ export default function Footer() {
               </span>
             </div>
             <p className="text-zinc-600 text-sm">
-              A William J. Cox Film
+              A Jon L. Julsrud Film
             </p>
           </div>
 
