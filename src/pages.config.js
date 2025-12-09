@@ -4,6 +4,8 @@ import AdminMedia from './pages/AdminMedia';
 import AdminFans from './pages/AdminFans';
 import AdminNewsletters from './pages/AdminNewsletters';
 import AdminSettings from './pages/AdminSettings';
+import AdminPublicist from './pages/AdminPublicist';
+import AdminRoadmap from './pages/AdminRoadmap';
 
 
 export const PAGES = {
@@ -13,6 +15,8 @@ export const PAGES = {
     "AdminFans": AdminFans,
     "AdminNewsletters": AdminNewsletters,
     "AdminSettings": AdminSettings,
+    "AdminPublicist": AdminPublicist,
+    "AdminRoadmap": AdminRoadmap,
 }
 
 export const pagesConfig = {

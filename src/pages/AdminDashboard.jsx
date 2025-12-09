@@ -84,11 +84,25 @@ export default function AdminDashboard() {
       color: 'from-red-500 to-orange-500'
     },
     {
+      title: 'AI Publicist',
+      description: 'Generate marketing materials with AI',
+      icon: TrendingUp,
+      href: '/AdminPublicist',
+      color: 'from-purple-500 to-violet-500'
+    },
+    {
       title: 'Site Settings',
       description: 'Configure trailer links and settings',
       icon: Settings,
       href: '/AdminSettings',
       color: 'from-green-500 to-emerald-500'
+    },
+    {
+      title: '2.0 Roadmap',
+      description: 'View implemented and planned features',
+      icon: TrendingUp,
+      href: '/AdminRoadmap',
+      color: 'from-cyan-500 to-blue-500'
     }
   ];
 
@@ -179,7 +193,7 @@ export default function AdminDashboard() {
         {/* Quick Actions */}
         <div>
           <h3 className="text-xl text-white font-light mb-6">Quick Actions</h3>
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {quickActions.map((action) => (
               <Link 
                 key={action.title}
@@ -239,10 +253,16 @@ export default function AdminDashboard() {
                 <Link to="/AdminSettings" className="block text-zinc-400 hover:text-red-400 transition-colors text-sm">
                   → Site Settings
                 </Link>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
+                <Link to="/AdminPublicist" className="block text-zinc-400 hover:text-red-400 transition-colors text-sm">
+                  → AI Publicist Toolkit
+                </Link>
+                <Link to="/AdminRoadmap" className="block text-zinc-400 hover:text-red-400 transition-colors text-sm">
+                  → 2.0 Feature Roadmap
+                </Link>
+                </CardContent>
+                </Card>
+                </div>
+                </div>
         </div>
         </div>
         );
