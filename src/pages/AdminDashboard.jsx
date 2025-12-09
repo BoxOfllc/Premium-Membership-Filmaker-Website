@@ -203,7 +203,47 @@ export default function AdminDashboard() {
             ))}
           </div>
         </div>
-      </div>
-    </div>
-  );
-}
+
+        {/* Site Map */}
+        <div className="mt-12">
+          <h3 className="text-xl text-white font-light mb-6">Site Map</h3>
+          <div className="grid md:grid-cols-2 gap-6">
+            <Card className="bg-zinc-900/50 border-zinc-800">
+              <CardHeader>
+                <CardTitle className="text-white font-light text-base">Public Pages</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-2">
+                <Link to="/Home" className="block text-zinc-400 hover:text-red-400 transition-colors text-sm">
+                  → Home Page
+                </Link>
+              </CardContent>
+            </Card>
+
+            <Card className="bg-zinc-900/50 border-zinc-800">
+              <CardHeader>
+                <CardTitle className="text-white font-light text-base">Admin Pages</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-2">
+                <Link to="/AdminDashboard" className="block text-zinc-400 hover:text-red-400 transition-colors text-sm">
+                  → Dashboard
+                </Link>
+                <Link to="/AdminMedia" className="block text-zinc-400 hover:text-red-400 transition-colors text-sm">
+                  → Media Manager
+                </Link>
+                <Link to="/AdminFans" className="block text-zinc-400 hover:text-red-400 transition-colors text-sm">
+                  → Fan Manager (Inner Circle)
+                </Link>
+                <Link to="/AdminNewsletters" className="block text-zinc-400 hover:text-red-400 transition-colors text-sm">
+                  → Newsletter Manager
+                </Link>
+                <Link to="/AdminSettings" className="block text-zinc-400 hover:text-red-400 transition-colors text-sm">
+                  → Site Settings
+                </Link>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+        </div>
+        </div>
+        );
+        }
