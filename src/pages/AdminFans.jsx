@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Link } from 'react-router-dom';
-import { createPageUrl } from './utils';
 import { 
   ArrowLeft, UserPlus, Trash2, Mail, Download,
   Search, Filter, Loader2
@@ -139,7 +138,7 @@ export default function AdminFans() {
         <div className="max-w-7xl mx-auto px-6 py-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
-              <Link to={createPageUrl('AdminDashboard')}>
+              <Link to="/AdminDashboard">
                 <Button variant="ghost" size="icon" className="text-zinc-400 hover:text-white">
                   <ArrowLeft className="w-5 h-5" />
                 </Button>

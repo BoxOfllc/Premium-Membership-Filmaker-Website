@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Link } from 'react-router-dom';
-import { createPageUrl } from './utils';
 import { 
   Image, Users, Mail, Settings, BarChart3, 
   Upload, Film, TrendingUp, UserPlus 
@@ -67,28 +66,28 @@ export default function AdminDashboard() {
       title: 'Media Manager',
       description: 'Upload key art, stills, and trailers',
       icon: Image,
-      href: createPageUrl('AdminMedia'),
+      href: '/AdminMedia',
       color: 'from-purple-500 to-pink-500'
     },
     {
       title: 'Fan Manager',
       description: 'Manage your fan and patron list',
       icon: Users,
-      href: createPageUrl('AdminFans'),
+      href: '/AdminFans',
       color: 'from-blue-500 to-cyan-500'
     },
     {
       title: 'Newsletters',
       description: 'Send updates to your community',
       icon: Mail,
-      href: createPageUrl('AdminNewsletters'),
+      href: '/AdminNewsletters',
       color: 'from-red-500 to-orange-500'
     },
     {
       title: 'Site Settings',
       description: 'Configure trailer links and settings',
       icon: Settings,
-      href: createPageUrl('AdminSettings'),
+      href: '/AdminSettings',
       color: 'from-green-500 to-emerald-500'
     }
   ];
@@ -106,7 +105,7 @@ export default function AdminDashboard() {
               <p className="text-zinc-500 mt-1">Admin Dashboard</p>
             </div>
             <Link 
-              to={createPageUrl('Home')}
+              to="/Home"
               className="text-zinc-400 hover:text-white transition-colors"
             >
               View Site →
