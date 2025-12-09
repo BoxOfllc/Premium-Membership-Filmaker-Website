@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Link } from 'react-router-dom';
-import { createPageUrl } from './utils';
 import { 
   ArrowLeft, UserPlus, Trash2, Mail, Download,
   Search, Filter, Loader2
@@ -139,7 +138,7 @@ export default function AdminFans() {
         <div className="max-w-7xl mx-auto px-6 py-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
-              <Link to={createPageUrl('AdminDashboard')}>
+              <Link to="/AdminDashboard">
                 <Button variant="ghost" size="icon" className="text-zinc-400 hover:text-white">
                   <ArrowLeft className="w-5 h-5" />
                 </Button>
@@ -176,35 +175,33 @@ export default function AdminFans() {
                     </div>
                     <div>
                       <Label htmlFor="source" className="text-zinc-400">Source</Label>
-                      <Select name="source" defaultValue="website">
-                        <SelectTrigger className="bg-zinc-800 border-zinc-700 text-white">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="development">Development</SelectItem>
-                          <SelectItem value="preproduction">Preproduction</SelectItem>
-                          <SelectItem value="crowdfunding">Crowdfunding</SelectItem>
-                          <SelectItem value="website">Website</SelectItem>
-                          <SelectItem value="screening">Screening</SelectItem>
-                          <SelectItem value="social_media">Social Media</SelectItem>
-                          <SelectItem value="referral">Referral</SelectItem>
-                          <SelectItem value="other">Other</SelectItem>
-                        </SelectContent>
-                      </Select>
+                      <select 
+                        name="source" 
+                        defaultValue="website"
+                        className="flex h-10 w-full rounded-md border border-zinc-700 bg-zinc-800 px-3 py-2 text-sm text-white"
+                      >
+                        <option value="development">Development</option>
+                        <option value="preproduction">Preproduction</option>
+                        <option value="crowdfunding">Crowdfunding</option>
+                        <option value="website">Website</option>
+                        <option value="screening">Screening</option>
+                        <option value="social_media">Social Media</option>
+                        <option value="referral">Referral</option>
+                        <option value="other">Other</option>
+                      </select>
                     </div>
                     <div>
                       <Label htmlFor="patron_level" className="text-zinc-400">Patron Level</Label>
-                      <Select name="patron_level" defaultValue="subscriber">
-                        <SelectTrigger className="bg-zinc-800 border-zinc-700 text-white">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="subscriber">Subscriber</SelectItem>
-                          <SelectItem value="supporter">Supporter</SelectItem>
-                          <SelectItem value="patron">Patron</SelectItem>
-                          <SelectItem value="executive_producer">Executive Producer</SelectItem>
-                        </SelectContent>
-                      </Select>
+                      <select 
+                        name="patron_level" 
+                        defaultValue="subscriber"
+                        className="flex h-10 w-full rounded-md border border-zinc-700 bg-zinc-800 px-3 py-2 text-sm text-white"
+                      >
+                        <option value="subscriber">Subscriber</option>
+                        <option value="supporter">Supporter</option>
+                        <option value="patron">Patron</option>
+                        <option value="executive_producer">Executive Producer</option>
+                      </select>
                     </div>
                     <div>
                       <Label htmlFor="notes" className="text-zinc-400">Notes</Label>

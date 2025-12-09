@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Link } from 'react-router-dom';
-import { createPageUrl } from './utils';
 import { 
   Upload, ArrowLeft, Trash2, Star, Download, 
   Image as ImageIcon, Film, FileImage, Loader2 
@@ -107,7 +106,7 @@ export default function AdminMedia() {
         <div className="max-w-7xl mx-auto px-6 py-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
-              <Link to={createPageUrl('AdminDashboard')}>
+              <Link to="/AdminDashboard">
                 <Button variant="ghost" size="icon" className="text-zinc-400 hover:text-white">
                   <ArrowLeft className="w-5 h-5" />
                 </Button>
@@ -151,20 +150,20 @@ export default function AdminMedia() {
                   </div>
                   <div>
                     <Label htmlFor="type" className="text-zinc-400">Type</Label>
-                    <Select name="type" required>
-                      <SelectTrigger className="bg-zinc-800 border-zinc-700 text-white">
-                        <SelectValue placeholder="Select type" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="key_art">Key Art</SelectItem>
-                        <SelectItem value="poster">Poster</SelectItem>
-                        <SelectItem value="still">Still</SelectItem>
-                        <SelectItem value="behind_scenes">Behind Scenes</SelectItem>
-                        <SelectItem value="trailer">Trailer</SelectItem>
-                        <SelectItem value="press_kit">Press Kit</SelectItem>
-                        <SelectItem value="other">Other</SelectItem>
-                      </SelectContent>
-                    </Select>
+                    <select 
+                      name="type" 
+                      required
+                      className="flex h-10 w-full rounded-md border border-zinc-700 bg-zinc-800 px-3 py-2 text-sm text-white"
+                    >
+                      <option value="">Select type</option>
+                      <option value="key_art">Key Art</option>
+                      <option value="poster">Poster</option>
+                      <option value="still">Still</option>
+                      <option value="behind_scenes">Behind Scenes</option>
+                      <option value="trailer">Trailer</option>
+                      <option value="press_kit">Press Kit</option>
+                      <option value="other">Other</option>
+                    </select>
                   </div>
                   <div>
                     <Label htmlFor="description" className="text-zinc-400">Description</Label>
