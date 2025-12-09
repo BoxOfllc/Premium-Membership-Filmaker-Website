@@ -98,6 +98,13 @@ export default function AdminDashboard() {
       color: 'from-purple-500 to-violet-500'
     },
     {
+      title: 'SEO Manager',
+      description: 'Optimize search engine visibility',
+      icon: TrendingUp,
+      href: '/AdminSEO',
+      color: 'from-indigo-500 to-purple-500'
+    },
+    {
       title: 'Site Settings',
       description: 'Configure trailer links and settings',
       icon: Settings,
@@ -259,6 +266,9 @@ export default function AdminDashboard() {
                 </Link>
                 <Link to="/AdminNewsletters" className="block text-zinc-400 hover:text-red-400 transition-colors text-sm">
                   → Newsletter Manager
+                </Link>
+                <Link to="/AdminSEO" className="block text-zinc-400 hover:text-red-400 transition-colors text-sm">
+                  → SEO Manager
                 </Link>
                 <Link to="/AdminSettings" className="block text-zinc-400 hover:text-red-400 transition-colors text-sm">
                   → Site Settings
