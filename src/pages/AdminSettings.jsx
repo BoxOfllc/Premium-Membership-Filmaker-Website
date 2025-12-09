@@ -1,0 +1,194 @@
+import React, { useEffect, useState } from 'react';
+import { base44 } from '@/api/base44Client';
+import { Link } from 'react-router-dom';
+import { createPageUrl } from './utils';
+import { ArrowLeft, Save, Loader2 } from 'lucide-react';
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+
+export default function AdminSettings() {
+  const [settings, setSettings] = useState({});
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
+
+  const settingsConfig = [
+    { key: 'trailer_url', label: 'Trailer URL', description: 'YouTube or Vimeo embed URL', placeholder: 'https://www.youtube.com/embed/...' },
+    { key: 'hero_image_url', label: 'Hero Image URL', description: 'Main background image for homepage', placeholder: 'https://...' },
+    { key: 'bloxoffice_url', label: 'BLOXoffice URL', description: 'Link to your film on BLOXoffice', placeholder: 'https://bloxoffice.net/MovieDetails?movie=...' },
+    { key: 'imdb_url', label: 'IMDb URL', description: 'Link to your IMDb page', placeholder: 'https://www.imdb.com/title/...' },
+    { key: 'instagram_url', label: 'Instagram URL', description: 'Your film\'s Instagram profile', placeholder: 'https://instagram.com/...' },
+    { key: 'twitter_url', label: 'Twitter/X URL', description: 'Your film\'s Twitter/X profile', placeholder: 'https://twitter.com/...' },
+    { key: 'facebook_url', label: 'Facebook URL', description: 'Your film\'s Facebook page', placeholder: 'https://facebook.com/...' },
+    { key: 'youtube_url', label: 'YouTube URL', description: 'Your film\'s YouTube channel', placeholder: 'https://youtube.com/...' }
+  ];
+
+  useEffect(() => {
+    checkAuth();
+    loadSettings();
+  }, []);
+
+  const checkAuth = async () => {
+    try {
+      const user = await base44.auth.me();
+      if (!user || user.role !== 'admin') {
+        await base44.auth.redirectToLogin(window.location.href);
+      }
+    } catch (error) {
+      await base44.auth.redirectToLogin(window.location.href);
+    }
+  };
+
+  const loadSettings = async () => {
+    try {
+      const data = await base44.entities.SiteSettings.list();
+      const settingsMap = {};
+      data.forEach(s => {
+        settingsMap[s.setting_key] = s.value;
+      });
+      setSettings(settingsMap);
+    } catch (error) {
+      console.error('Error loading settings:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleSave = async (e) => {
+    e.preventDefault();
+    setIsSaving(true);
+
+    try {
+      const existingSettings = await base44.entities.SiteSettings.list();
+      
+      for (const config of settingsConfig) {
+        const value = settings[config.key] || '';
+        const existing = existingSettings.find(s => s.setting_key === config.key);
+
+        if (existing) {
+          if (existing.value !== value) {
+            await base44.entities.SiteSettings.update(existing.id, { value });
+          }
+        } else if (value) {
+          await base44.entities.SiteSettings.create({
+            setting_key: config.key,
+            value: value,
+            description: config.description
+          });
+        }
+      }
+
+      alert('Settings saved successfully!');
+    } catch (error) {
+      console.error('Error saving settings:', error);
+      alert('Error saving settings');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleChange = (key, value) => {
+    setSettings(prev => ({
+      ...prev,
+      [key]: value
+    }));
+  };
+
+  return (
+    <div className="min-h-screen bg-zinc-950">
+      {/* Header */}
+      <div className="border-b border-zinc-800 bg-black">
+        <div className="max-w-7xl mx-auto px-6 py-6">
+          <div className="flex items-center gap-4">
+            <Link to={createPageUrl('AdminDashboard')}>
+              <Button variant="ghost" size="icon" className="text-zinc-400 hover:text-white">
+                <ArrowLeft className="w-5 h-5" />
+              </Button>
+            </Link>
+            <div>
+              <h1 className="text-2xl font-light text-white">Site Settings</h1>
+              <p className="text-zinc-500 text-sm mt-1">Configure your website</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Content */}
+      <div className="max-w-4xl mx-auto px-6 py-12">
+        {isLoading ? (
+          <div className="text-center text-zinc-500 py-12">Loading...</div>
+        ) : (
+          <form onSubmit={handleSave}>
+            <Card className="bg-zinc-900 border-zinc-800">
+              <CardHeader>
+                <CardTitle className="text-white font-light">Website Configuration</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                {settingsConfig.map((config) => (
+                  <div key={config.key}>
+                    <Label htmlFor={config.key} className="text-zinc-400">
+                      {config.label}
+                    </Label>
+                    <p className="text-xs text-zinc-600 mb-2">{config.description}</p>
+                    <Input
+                      id={config.key}
+                      value={settings[config.key] || ''}
+                      onChange={(e) => handleChange(config.key, e.target.value)}
+                      placeholder={config.placeholder}
+                      className="bg-zinc-800 border-zinc-700 text-white"
+                    />
+                  </div>
+                ))}
+
+                <div className="pt-6 flex justify-end gap-3">
+                  <Link to={createPageUrl('AdminDashboard')}>
+                    <Button type="button" variant="outline" className="border-zinc-700 text-zinc-300">
+                      Cancel
+                    </Button>
+                  </Link>
+                  <Button type="submit" disabled={isSaving} className="bg-red-600 hover:bg-red-700">
+                    {isSaving ? (
+                      <>
+                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                        Saving...
+                      </>
+                    ) : (
+                      <>
+                        <Save className="w-4 h-4 mr-2" />
+                        Save Settings
+                      </>
+                    )}
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Preview Note */}
+            <Card className="mt-6 bg-zinc-900/50 border-zinc-800">
+              <CardContent className="p-6">
+                <div className="flex items-start gap-3">
+                  <div className="p-2 bg-blue-500/10 rounded-lg">
+                    <svg className="w-5 h-5 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                  </div>
+                  <div>
+                    <h3 className="text-white font-medium mb-1">Preview Your Changes</h3>
+                    <p className="text-zinc-500 text-sm">
+                      After saving, visit the{' '}
+                      <Link to={createPageUrl('Home')} className="text-red-400 hover:underline">
+                        home page
+                      </Link>
+                      {' '}to see your changes live.
+                    </p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </form>
+        )}
+      </div>
+    </div>
+  );
+}
