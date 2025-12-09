@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
+import SEOHead from '../components/SEOHead';
 import HeroSection from '../components/home/HeroSection';
 import SynopsisSection from '../components/home/SynopsisSection';
 import PurchaseSection from '../components/home/PurchaseSection';
@@ -11,6 +12,7 @@ import Footer from '../components/home/Footer';
 export default function Home() {
   const [settings, setSettings] = useState({});
   const [media, setMedia] = useState([]);
+  const [seo, setSeo] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -19,9 +21,10 @@ export default function Home() {
 
   const loadContent = async () => {
     try {
-      const [settingsData, mediaData] = await Promise.all([
+      const [settingsData, mediaData, seoData] = await Promise.all([
         base44.entities.SiteSettings.list(),
-        base44.entities.MediaAsset.list('-display_order')
+        base44.entities.MediaAsset.list('-display_order'),
+        base44.entities.SEO.filter({ page_path: '/Home', is_active: true })
       ]);
 
       const settingsMap = {};
@@ -31,6 +34,7 @@ export default function Home() {
 
       setSettings(settingsMap);
       setMedia(mediaData);
+      setSeo(seoData[0] || null);
     } catch (error) {
       console.error('Error loading content:', error);
     } finally {
@@ -52,6 +56,12 @@ export default function Home() {
 
   return (
     <div className="bg-black">
+      <SEOHead
+        title={seo?.meta_title || "Seed of Doubt | Psychological Thriller Film by Jon L. Julsrud"}
+        description={seo?.meta_description || "Watch Seed of Doubt, a gripping psychological thriller about a couple trapped by their therapist. Available now on BLOXoffice. Independent cinema at its finest."}
+        keywords={seo?.meta_keywords || "psychological thriller, independent film, seed of doubt, thriller movie, suspense film, Jon L. Julsrud, indie cinema, psychological drama"}
+        image={seo?.og_image || media[0]?.file_url}
+      />
       <HeroSection trailerUrl={trailerUrl} heroImage={heroImage} />
       <SynopsisSection />
       <PurchaseSection bloxofficeUrl={bloxofficeUrl} />
