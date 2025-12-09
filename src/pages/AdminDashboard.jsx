@@ -63,6 +63,13 @@ export default function AdminDashboard() {
 
   const quickActions = [
     {
+      title: 'Revenue Analytics',
+      description: 'Track sales and revenue from BLOXoffice',
+      icon: TrendingUp,
+      href: '/AdminRevenueAnalytics',
+      color: 'from-emerald-500 to-green-500'
+    },
+    {
       title: 'Media Manager',
       description: 'Upload key art, stills, and trailers',
       icon: Image,
@@ -240,6 +247,9 @@ export default function AdminDashboard() {
               <CardContent className="space-y-2">
                 <Link to="/AdminDashboard" className="block text-zinc-400 hover:text-red-400 transition-colors text-sm">
                   → Dashboard
+                </Link>
+                <Link to="/AdminRevenueAnalytics" className="block text-zinc-400 hover:text-red-400 transition-colors text-sm">
+                  → Revenue Analytics
                 </Link>
                 <Link to="/AdminMedia" className="block text-zinc-400 hover:text-red-400 transition-colors text-sm">
                   → Media Manager
