@@ -3,7 +3,7 @@ import { base44 } from '@/api/base44Client';
 import { Link } from 'react-router-dom';
 import { 
   Image, Users, Mail, Settings, 
-  Upload, TrendingUp, UserPlus 
+  Upload, TrendingUp, UserPlus, FileText 
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
