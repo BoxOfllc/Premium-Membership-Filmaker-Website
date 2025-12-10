@@ -3,7 +3,7 @@ import { base44 } from '@/api/base44Client';
 import { Link } from 'react-router-dom';
 import { 
   ArrowLeft, UserPlus, Trash2, Mail, Download,
-  Search, Filter, Loader2
+  Search, Filter, Loader2, Upload
 } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,6 +18,9 @@ export default function AdminFans() {
   const [filteredFans, setFilteredFans] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [showAdd, setShowAdd] = useState(false);
+  const [showImport, setShowImport] = useState(false);
+  const [isImporting, setIsImporting] = useState(false);
+  const [importStatus, setImportStatus] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterLevel, setFilterLevel] = useState('all');
 
@@ -124,6 +127,74 @@ export default function AdminFans() {
     a.click();
   };
 
+  const handleImport = async (e) => {
+    e.preventDefault();
+    const file = e.target.querySelector('input[type="file"]').files[0];
+    if (!file) return;
+
+    setIsImporting(true);
+    setImportStatus(null);
+
+    try {
+      // Upload file
+      const { file_url } = await base44.integrations.Core.UploadFile({ file });
+
+      // Extract data using AI
+      const result = await base44.integrations.Core.ExtractDataFromUploadedFile({
+        file_url,
+        json_schema: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              email: { type: "string" },
+              name: { type: "string" },
+              source: { type: "string" },
+              patron_level: { type: "string" },
+              notes: { type: "string" }
+            },
+            required: ["email"]
+          }
+        }
+      });
+
+      if (result.status === 'error') {
+        setImportStatus({ type: 'error', message: result.details });
+        return;
+      }
+
+      // Bulk create fans
+      const fansToImport = result.output.map(fan => ({
+        email: fan.email?.toLowerCase(),
+        name: fan.name || null,
+        source: fan.source || 'other',
+        patron_level: fan.patron_level || 'subscriber',
+        notes: fan.notes || null,
+        is_subscribed: true
+      }));
+
+      await base44.entities.Fan.bulkCreate(fansToImport);
+
+      setImportStatus({ 
+        type: 'success', 
+        message: `Successfully imported ${fansToImport.length} fans!` 
+      });
+      
+      loadFans();
+      setTimeout(() => {
+        setShowImport(false);
+        setImportStatus(null);
+      }, 2000);
+    } catch (error) {
+      setImportStatus({ 
+        type: 'error', 
+        message: error.message || 'Failed to import fans' 
+      });
+    } finally {
+      setIsImporting(false);
+    }
+  };
+
   const patronLevelColors = {
     subscriber: 'bg-zinc-700 text-zinc-200',
     supporter: 'bg-blue-500/20 text-blue-300 border-blue-500/30',
@@ -153,6 +224,59 @@ export default function AdminFans() {
                 <Download className="w-4 h-4 mr-2" />
                 Export CSV
               </Button>
+              <Dialog open={showImport} onOpenChange={setShowImport}>
+                <DialogTrigger asChild>
+                  <Button variant="outline" className="border-zinc-700 text-zinc-300">
+                    <Upload className="w-4 h-4 mr-2" />
+                    Import CSV
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="bg-zinc-900 border-zinc-800">
+                  <DialogHeader>
+                    <DialogTitle className="text-white">Import Fans from CSV</DialogTitle>
+                  </DialogHeader>
+                  <form onSubmit={handleImport} className="space-y-4">
+                    <div>
+                      <Label className="text-zinc-400">CSV File</Label>
+                      <Input 
+                        type="file" 
+                        accept=".csv" 
+                        required
+                        className="bg-zinc-800 border-zinc-700 text-white file:bg-zinc-700 file:text-white file:border-0 file:mr-4"
+                      />
+                      <p className="text-xs text-zinc-500 mt-2">
+                        CSV should include columns: email (required), name, source, patron_level, notes
+                      </p>
+                    </div>
+                    {importStatus && (
+                      <div className={`p-3 rounded-lg text-sm ${
+                        importStatus.type === 'success' 
+                          ? 'bg-green-500/20 text-green-300 border border-green-500/30' 
+                          : 'bg-red-500/20 text-red-300 border border-red-500/30'
+                      }`}>
+                        {importStatus.message}
+                      </div>
+                    )}
+                    <Button 
+                      type="submit" 
+                      className="w-full bg-red-600 hover:bg-red-700"
+                      disabled={isImporting}
+                    >
+                      {isImporting ? (
+                        <>
+                          <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                          Importing...
+                        </>
+                      ) : (
+                        <>
+                          <Upload className="w-4 h-4 mr-2" />
+                          Import Fans
+                        </>
+                      )}
+                    </Button>
+                  </form>
+                </DialogContent>
+              </Dialog>
               <Dialog open={showAdd} onOpenChange={setShowAdd}>
                 <DialogTrigger asChild>
                   <Button className="bg-red-600 hover:bg-red-700">
