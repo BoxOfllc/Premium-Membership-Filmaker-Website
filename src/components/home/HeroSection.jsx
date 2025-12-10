@@ -1,12 +1,14 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { Play, ChevronDown } from 'lucide-react';
+import { Play, ChevronDown, Volume2, VolumeX } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 
 export default function HeroSection({ trailerUrl, heroImage }) {
   const [showTrailer, setShowTrailer] = useState(false);
   const [scrollY, setScrollY] = useState(0);
+  const [isMuted, setIsMuted] = useState(true);
+  const iframeRef = useRef(null);
 
   useEffect(() => {
     const handleScroll = () => setScrollY(window.scrollY);
@@ -18,25 +20,31 @@ export default function HeroSection({ trailerUrl, heroImage }) {
     document.getElementById('synopsis')?.scrollIntoView({ behavior: 'smooth' });
   };
 
+  const toggleMute = () => {
+    if (iframeRef.current) {
+      const iframe = iframeRef.current;
+      const message = isMuted ? '{"event":"command","func":"unMute","args":""}' : '{"event":"command","func":"mute","args":""}';
+      iframe.contentWindow.postMessage(message, '*');
+      setIsMuted(!isMuted);
+    }
+  };
+
   return (
     <>
       <section className="relative h-screen w-full overflow-hidden bg-black">
-        {/* Background Image with Parallax */}
-        <div 
-          className="absolute inset-0 transition-transform duration-100"
-          style={{ transform: `translateY(${scrollY * 0.5}px)` }}
-        >
-          {heroImage ? (
-            <img 
-              src={heroImage} 
-              alt="Seed of Doubt"
-              className="w-full h-full object-cover opacity-60"
-            />
-          ) : (
-            <div className="w-full h-full bg-gradient-to-br from-zinc-900 via-black to-zinc-900" />
-          )}
-          <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent" />
-          <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-transparent to-black/80" />
+        {/* YouTube Background Video */}
+        <div className="absolute inset-0 w-full h-full overflow-hidden">
+          <iframe
+            ref={iframeRef}
+            className="absolute top-1/2 left-1/2 w-[177.77vh] h-[56.25vw] min-w-full min-h-full"
+            style={{ transform: 'translate(-50%, -50%)' }}
+            src="https://www.youtube.com/embed/nuATDgAeGKg?autoplay=1&mute=1&loop=1&playlist=nuATDgAeGKg&controls=0&showinfo=0&rel=0&modestbranding=1&playsinline=1&enablejsapi=1&start=21"
+            frameBorder="0"
+            allow="autoplay; encrypted-media"
+            allowFullScreen
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-transparent to-black/80 pointer-events-none" />
         </div>
 
         {/* Grain Overlay */}
@@ -45,6 +53,24 @@ export default function HeroSection({ trailerUrl, heroImage }) {
             backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E")`,
           }}
         />
+
+        {/* Mute/Unmute Button */}
+        <motion.button
+          onClick={toggleMute}
+          className="absolute top-8 right-8 z-20 p-3 rounded-full bg-black/50 hover:bg-black/70 backdrop-blur-sm border border-white/10 transition-all"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 1.5 }}
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
+          aria-label={isMuted ? "Unmute video" : "Mute video"}
+        >
+          {isMuted ? (
+            <VolumeX className="w-5 h-5 text-white" />
+          ) : (
+            <Volume2 className="w-5 h-5 text-white" />
+          )}
+        </motion.button>
 
         {/* Content */}
         <div className="relative z-10 h-full flex flex-col items-center justify-center px-6">
