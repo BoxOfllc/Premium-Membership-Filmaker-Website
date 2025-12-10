@@ -54,13 +54,19 @@ export default function AdminMedia() {
     const formData = new FormData(e.target);
     const file = formData.get('file');
 
+    if (!file) {
+      alert('Please select a file');
+      setIsUploading(false);
+      return;
+    }
+
     try {
       const { file_url } = await base44.integrations.Core.UploadFile({ file });
 
       await base44.entities.MediaAsset.create({
         title: formData.get('title'),
         type: formData.get('type'),
-        description: formData.get('description'),
+        description: formData.get('description') || null,
         file_url: file_url,
         is_featured: formData.get('is_featured') === 'on',
         is_downloadable: formData.get('is_downloadable') === 'on',
@@ -69,9 +75,10 @@ export default function AdminMedia() {
 
       setShowUpload(false);
       loadMedia();
+      e.target.reset();
     } catch (error) {
       console.error('Error uploading:', error);
-      alert('Error uploading file');
+      alert(`Error uploading file: ${error.message}`);
     } finally {
       setIsUploading(false);
     }
