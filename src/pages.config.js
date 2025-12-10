@@ -8,6 +8,7 @@ import AdminPublicist from './pages/AdminPublicist';
 import AdminRoadmap from './pages/AdminRoadmap';
 import AdminRevenueAnalytics from './pages/AdminRevenueAnalytics';
 import AdminSEO from './pages/AdminSEO';
+import AdminMarketingAssistant from './pages/AdminMarketingAssistant';
 
 
 export const PAGES = {
@@ -21,6 +22,7 @@ export const PAGES = {
     "AdminRoadmap": AdminRoadmap,
     "AdminRevenueAnalytics": AdminRevenueAnalytics,
     "AdminSEO": AdminSEO,
+    "AdminMarketingAssistant": AdminMarketingAssistant,
 }
 
 export const pagesConfig = {

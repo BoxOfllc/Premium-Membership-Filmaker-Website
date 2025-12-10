@@ -91,11 +91,18 @@ export default function AdminDashboard() {
       color: 'from-red-500 to-orange-500'
     },
     {
+      title: 'AI Marketing Assistant',
+      description: 'Campaign planning & strategy with AI',
+      icon: TrendingUp,
+      href: '/AdminMarketingAssistant',
+      color: 'from-purple-500 to-violet-500'
+    },
+    {
       title: 'AI Publicist',
       description: 'Generate marketing materials with AI',
-      icon: TrendingUp,
+      icon: FileText,
       href: '/AdminPublicist',
-      color: 'from-purple-500 to-violet-500'
+      color: 'from-pink-500 to-rose-500'
     },
     {
       title: 'SEO Manager',
@@ -272,6 +279,9 @@ export default function AdminDashboard() {
                 </Link>
                 <Link to="/AdminSettings" className="block text-zinc-400 hover:text-red-400 transition-colors text-sm">
                   → Site Settings
+                </Link>
+                <Link to="/AdminMarketingAssistant" className="block text-zinc-400 hover:text-red-400 transition-colors text-sm">
+                  → AI Marketing Assistant
                 </Link>
                 <Link to="/AdminPublicist" className="block text-zinc-400 hover:text-red-400 transition-colors text-sm">
                   → AI Publicist Toolkit
