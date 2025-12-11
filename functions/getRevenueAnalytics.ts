@@ -23,7 +23,13 @@ Deno.serve(async (req) => {
         });
 
         if (!response.ok) {
-            throw new Error(`BLOXoffice API error: ${response.status}`);
+            const errorText = await response.text();
+            return Response.json({ 
+                error: `BLOXoffice API error: ${response.status} ${response.statusText}`,
+                details: errorText,
+                endpoint: 'https://bloxoffice.net/functions/getFilmmakerAnalytics',
+                method: 'POST'
+            }, { status: response.status });
         }
 
         const data = await response.json();
