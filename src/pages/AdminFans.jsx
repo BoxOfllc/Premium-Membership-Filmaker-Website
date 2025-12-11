@@ -3,7 +3,7 @@ import { base44 } from '@/api/base44Client';
 import { Link } from 'react-router-dom';
 import { 
   ArrowLeft, UserPlus, Trash2, Mail, Download,
-  Search, Filter, Loader2, Upload, AlertTriangle
+  Search, Filter, Loader2, Upload, AlertTriangle, Users
 } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -26,6 +26,15 @@ export default function AdminFans() {
   const [duplicates, setDuplicates] = useState([]);
   const [showDuplicates, setShowDuplicates] = useState(false);
   const [pendingImport, setPendingImport] = useState([]);
+  const [showSegmentation, setShowSegmentation] = useState(false);
+  const [segmentFilters, setSegmentFilters] = useState({
+    sources: [],
+    patron_levels: [],
+    tags: [],
+    has_donated: null,
+    has_watched_trailer: null,
+    min_engagement_score: 0
+  });
 
   useEffect(() => {
     checkAuth();
@@ -34,7 +43,7 @@ export default function AdminFans() {
 
   useEffect(() => {
     applyFilters();
-  }, [fans, searchTerm, filterLevel]);
+  }, [fans, searchTerm, filterLevel, segmentFilters]);
 
   const checkAuth = async () => {
     try {
@@ -61,6 +70,7 @@ export default function AdminFans() {
   const applyFilters = () => {
     let filtered = [...fans];
 
+    // Basic search
     if (searchTerm) {
       filtered = filtered.filter(f => 
         f.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -68,8 +78,36 @@ export default function AdminFans() {
       );
     }
 
+    // Basic filter level
     if (filterLevel !== 'all') {
       filtered = filtered.filter(f => f.patron_level === filterLevel);
+    }
+
+    // Advanced segmentation filters
+    if (segmentFilters.sources.length > 0) {
+      filtered = filtered.filter(f => segmentFilters.sources.includes(f.source));
+    }
+
+    if (segmentFilters.patron_levels.length > 0) {
+      filtered = filtered.filter(f => segmentFilters.patron_levels.includes(f.patron_level));
+    }
+
+    if (segmentFilters.tags.length > 0) {
+      filtered = filtered.filter(f => 
+        f.tags?.some(tag => segmentFilters.tags.includes(tag))
+      );
+    }
+
+    if (segmentFilters.has_donated !== null) {
+      filtered = filtered.filter(f => f.has_donated === segmentFilters.has_donated);
+    }
+
+    if (segmentFilters.has_watched_trailer !== null) {
+      filtered = filtered.filter(f => f.has_watched_trailer === segmentFilters.has_watched_trailer);
+    }
+
+    if (segmentFilters.min_engagement_score > 0) {
+      filtered = filtered.filter(f => (f.engagement_score || 0) >= segmentFilters.min_engagement_score);
     }
 
     setFilteredFans(filtered);
@@ -297,6 +335,14 @@ export default function AdminFans() {
               </div>
             </div>
             <div className="flex gap-2">
+              <Button 
+                variant="outline" 
+                onClick={() => setShowSegmentation(!showSegmentation)}
+                className="border-zinc-700 text-zinc-300"
+              >
+                <Users className="w-4 h-4 mr-2" />
+                Advanced Segmentation
+              </Button>
               <Button variant="outline" onClick={exportCSV} className="border-zinc-700 text-zinc-300">
                 <Download className="w-4 h-4 mr-2" />
                 Export CSV
@@ -443,6 +489,122 @@ export default function AdminFans() {
               </SelectContent>
             </Select>
           </div>
+
+          {/* Advanced Segmentation Panel */}
+          {showSegmentation && (
+            <div className="mt-4 p-4 bg-zinc-800/50 rounded-lg border border-zinc-700 space-y-4">
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-medium text-white">Advanced Segmentation</h3>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => setSegmentFilters({
+                    sources: [],
+                    patron_levels: [],
+                    tags: [],
+                    has_donated: null,
+                    has_watched_trailer: null,
+                    min_engagement_score: 0
+                  })}
+                  className="text-xs text-zinc-400 hover:text-white"
+                >
+                  Clear All
+                </Button>
+              </div>
+
+              <div className="grid md:grid-cols-3 gap-4">
+                {/* Source Filter */}
+                <div>
+                  <Label className="text-xs text-zinc-400">Sources</Label>
+                  <div className="mt-2 space-y-2">
+                    {['crowdfunding', 'website', 'screening', 'social_media', 'referral'].map(source => (
+                      <label key={source} className="flex items-center gap-2 text-sm text-zinc-300">
+                        <input
+                          type="checkbox"
+                          checked={segmentFilters.sources.includes(source)}
+                          onChange={(e) => {
+                            if (e.target.checked) {
+                              setSegmentFilters(prev => ({...prev, sources: [...prev.sources, source]}));
+                            } else {
+                              setSegmentFilters(prev => ({...prev, sources: prev.sources.filter(s => s !== source)}));
+                            }
+                          }}
+                          className="rounded bg-zinc-700 border-zinc-600"
+                        />
+                        {source.replace(/_/g, ' ')}
+                      </label>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Patron Level Filter */}
+                <div>
+                  <Label className="text-xs text-zinc-400">Patron Levels</Label>
+                  <div className="mt-2 space-y-2">
+                    {['subscriber', 'supporter', 'patron', 'executive_producer'].map(level => (
+                      <label key={level} className="flex items-center gap-2 text-sm text-zinc-300">
+                        <input
+                          type="checkbox"
+                          checked={segmentFilters.patron_levels.includes(level)}
+                          onChange={(e) => {
+                            if (e.target.checked) {
+                              setSegmentFilters(prev => ({...prev, patron_levels: [...prev.patron_levels, level]}));
+                            } else {
+                              setSegmentFilters(prev => ({...prev, patron_levels: prev.patron_levels.filter(l => l !== level)}));
+                            }
+                          }}
+                          className="rounded bg-zinc-700 border-zinc-600"
+                        />
+                        {level.replace(/_/g, ' ')}
+                      </label>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Engagement Filter */}
+                <div>
+                  <Label className="text-xs text-zinc-400">Engagement</Label>
+                  <div className="mt-2 space-y-2">
+                    <label className="flex items-center gap-2 text-sm text-zinc-300">
+                      <input
+                        type="checkbox"
+                        checked={segmentFilters.has_donated === true}
+                        onChange={(e) => setSegmentFilters(prev => ({...prev, has_donated: e.target.checked ? true : null}))}
+                        className="rounded bg-zinc-700 border-zinc-600"
+                      />
+                      Has donated
+                    </label>
+                    <label className="flex items-center gap-2 text-sm text-zinc-300">
+                      <input
+                        type="checkbox"
+                        checked={segmentFilters.has_watched_trailer === true}
+                        onChange={(e) => setSegmentFilters(prev => ({...prev, has_watched_trailer: e.target.checked ? true : null}))}
+                        className="rounded bg-zinc-700 border-zinc-600"
+                      />
+                      Watched trailer
+                    </label>
+                    <div className="mt-3">
+                      <Label className="text-xs text-zinc-500">Min Engagement Score</Label>
+                      <Input
+                        type="number"
+                        min="0"
+                        max="100"
+                        value={segmentFilters.min_engagement_score}
+                        onChange={(e) => setSegmentFilters(prev => ({...prev, min_engagement_score: parseInt(e.target.value) || 0}))}
+                        className="mt-1 bg-zinc-800 border-zinc-700 text-white text-sm h-8"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="pt-3 border-t border-zinc-700">
+                <div className="text-sm text-zinc-400">
+                  Segment size: <span className="text-white font-medium">{filteredFans.length}</span> fans
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
@@ -459,6 +621,7 @@ export default function AdminFans() {
                   <TableHead className="text-zinc-400">Name</TableHead>
                   <TableHead className="text-zinc-400">Level</TableHead>
                   <TableHead className="text-zinc-400">Source</TableHead>
+                  <TableHead className="text-zinc-400">Engagement</TableHead>
                   <TableHead className="text-zinc-400">Status</TableHead>
                   <TableHead className="text-zinc-400">Added</TableHead>
                   <TableHead className="text-zinc-400"></TableHead>
@@ -475,6 +638,15 @@ export default function AdminFans() {
                       </Badge>
                     </TableCell>
                     <TableCell className="text-zinc-400 capitalize">{fan.source?.replace(/_/g, ' ')}</TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-1 text-xs">
+                        {fan.has_donated && <Badge className="bg-green-500/20 text-green-300 text-xs">Donated</Badge>}
+                        {fan.has_watched_trailer && <Badge className="bg-blue-500/20 text-blue-300 text-xs">Watched</Badge>}
+                        {(fan.engagement_score || 0) > 0 && (
+                          <span className="text-zinc-500">{fan.engagement_score}</span>
+                        )}
+                      </div>
+                    </TableCell>
                     <TableCell>
                       {fan.is_subscribed ? (
                         <Badge className="bg-green-500/20 text-green-300 border-green-500/30">Subscribed</Badge>
