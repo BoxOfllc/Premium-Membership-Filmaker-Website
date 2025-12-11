@@ -29,25 +29,39 @@ export default function Footer() {
     }
   };
 
+  const handleLogin = async () => {
+    await base44.auth.redirectToLogin('/AdminDashboard');
+  };
+
   return (
     <footer className="bg-black border-t border-zinc-900 py-16">
       <div className="max-w-6xl mx-auto px-6">
         <div className="flex flex-col md:flex-row items-center justify-between gap-8">
           {/* Logo/Title */}
-          <button 
-            onClick={handleTitleClick}
-            className="text-center md:text-left group cursor-pointer transition-all"
-          >
-            <div className="flex items-center justify-center md:justify-start gap-3 mb-3 group-hover:opacity-80 transition-opacity">
-              <Film className="w-6 h-6 text-red-500 group-hover:text-red-400 transition-colors" />
-              <span className="text-xl text-white font-light tracking-wide group-hover:text-zinc-200 transition-colors">
-                SEED <span className="text-red-500 group-hover:text-red-400 transition-colors">of</span> DOUBT
-              </span>
-            </div>
-            <p className="text-zinc-600 text-sm group-hover:text-zinc-500 transition-colors">
-              A Jon L. Julsrud Film
-            </p>
-          </button>
+          <div className="text-center md:text-left">
+            <button 
+              onClick={handleTitleClick}
+              className="group cursor-pointer transition-all"
+            >
+              <div className="flex items-center justify-center md:justify-start gap-3 mb-3 group-hover:opacity-80 transition-opacity">
+                <Film className="w-6 h-6 text-red-500 group-hover:text-red-400 transition-colors" />
+                <span className="text-xl text-white font-light tracking-wide group-hover:text-zinc-200 transition-colors">
+                  SEED <span className="text-red-500 group-hover:text-red-400 transition-colors">of</span> DOUBT
+                </span>
+              </div>
+              <p className="text-zinc-600 text-sm group-hover:text-zinc-500 transition-colors">
+                A Jon L. Julsrud Film
+              </p>
+            </button>
+            {!isAdmin && (
+              <button
+                onClick={handleLogin}
+                className="mt-3 text-xs text-zinc-600 hover:text-zinc-400 transition-colors"
+              >
+                Admin Login
+              </button>
+            )}
+          </div>
 
           {/* Social Links */}
           <div className="flex items-center gap-4">
