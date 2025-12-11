@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Link } from 'react-router-dom';
+import imageCompression from 'browser-image-compression';
 import { 
   Upload, ArrowLeft, Trash2, Star, Download, 
   Image as ImageIcon, Film, FileImage, Loader2 
@@ -52,7 +53,7 @@ export default function AdminMedia() {
     setIsUploading(true);
 
     const formData = new FormData(e.target);
-    const file = formData.get('file');
+    let file = formData.get('file');
 
     if (!file) {
       alert('Please select a file');
@@ -60,15 +61,23 @@ export default function AdminMedia() {
       return;
     }
 
-    // File size validation (5MB limit)
-    const maxSize = 5 * 1024 * 1024; // 5MB in bytes
-    if (file.size > maxSize) {
-      alert(`File is too large (${(file.size / 1024 / 1024).toFixed(1)}MB). Please compress it to under 5MB before uploading.`);
-      setIsUploading(false);
-      return;
-    }
-
     try {
+      // Auto-compress images if they're over 5MB
+      if (file.type.startsWith('image/') && file.size > 5 * 1024 * 1024) {
+        const originalSize = (file.size / 1024 / 1024).toFixed(1);
+        
+        const options = {
+          maxSizeMB: 4.5,
+          maxWidthOrHeight: 1920,
+          useWebWorker: true,
+          fileType: file.type
+        };
+        
+        file = await imageCompression(file, options);
+        const newSize = (file.size / 1024 / 1024).toFixed(1);
+        console.log(`Image compressed: ${originalSize}MB → ${newSize}MB`);
+      }
+
       const { file_url } = await base44.integrations.Core.UploadFile({ file });
 
       await base44.entities.MediaAsset.create({
@@ -146,11 +155,10 @@ export default function AdminMedia() {
                   <div className="bg-zinc-800/50 border border-zinc-700 rounded-lg p-4 mb-4">
                     <h4 className="text-sm font-medium text-white mb-2">Upload Guidelines</h4>
                     <ul className="text-xs text-zinc-400 space-y-1">
-                      <li>• Maximum file size: 5MB</li>
-                      <li>• Recommended image formats: JPG, PNG</li>
-                      <li>• For high-quality images, compress before uploading</li>
-                      <li>• Recommended dimensions: 1920x1080 or higher</li>
-                      <li>• Use tools like TinyPNG or Squoosh to compress images</li>
+                      <li>• Images over 5MB will be automatically compressed</li>
+                      <li>• Recommended formats: JPG, PNG</li>
+                      <li>• Videos will be uploaded as-is (keep under 50MB)</li>
+                      <li>• Best quality: 1920x1080 or higher resolution</li>
                     </ul>
                   </div>
                   <div>
@@ -163,7 +171,7 @@ export default function AdminMedia() {
                       accept="image/*,video/*"
                       className="bg-zinc-800 border-zinc-700 text-white"
                     />
-                    <p className="text-xs text-zinc-500 mt-1">Max size: 5MB</p>
+                    <p className="text-xs text-zinc-500 mt-1">Images will auto-compress if needed</p>
                   </div>
                   <div>
                     <Label htmlFor="title" className="text-zinc-400">Title</Label>
