@@ -65,15 +65,21 @@ export default function AdminMedia() {
       // Auto-compress images if they're over 5MB
       if (file.type.startsWith('image/') && file.size > 5 * 1024 * 1024) {
         const originalSize = (file.size / 1024 / 1024).toFixed(1);
+        const originalName = file.name;
         
         const options = {
           maxSizeMB: 4.5,
           maxWidthOrHeight: 1920,
-          useWebWorker: true,
-          fileType: file.type
+          useWebWorker: true
         };
         
-        file = await imageCompression(file, options);
+        const compressedBlob = await imageCompression(file, options);
+        
+        // Convert blob back to File object with original name
+        file = new File([compressedBlob], originalName, { 
+          type: compressedBlob.type 
+        });
+        
         const newSize = (file.size / 1024 / 1024).toFixed(1);
         console.log(`Image compressed: ${originalSize}MB → ${newSize}MB`);
       }
