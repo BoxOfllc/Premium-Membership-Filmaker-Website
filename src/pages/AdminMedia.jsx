@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import imageCompression from 'browser-image-compression';
 import { 
   Upload, ArrowLeft, Trash2, Star, Download, 
-  Image as ImageIcon, Film, FileImage, Loader2 
+  Image as ImageIcon, Film, FileImage, Loader2, Pencil 
 } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,6 +20,8 @@ export default function AdminMedia() {
   const [isLoading, setIsLoading] = useState(true);
   const [isUploading, setIsUploading] = useState(false);
   const [showUpload, setShowUpload] = useState(false);
+  const [showEdit, setShowEdit] = useState(false);
+  const [editingItem, setEditingItem] = useState(null);
 
   useEffect(() => {
     checkAuth();
@@ -126,6 +128,39 @@ export default function AdminMedia() {
       loadMedia();
     } catch (error) {
       console.error('Error updating:', error);
+    }
+  };
+
+  const handleEdit = (item) => {
+    setEditingItem(item);
+    setShowEdit(true);
+  };
+
+  const handleUpdate = async (e) => {
+    e.preventDefault();
+    setIsUploading(true);
+
+    const formData = new FormData(e.target);
+
+    try {
+      await base44.entities.MediaAsset.update(editingItem.id, {
+        title: formData.get('title'),
+        type: formData.get('type'),
+        description: formData.get('description') || null,
+        is_featured: formData.get('is_featured') === 'on',
+        is_downloadable: formData.get('is_downloadable') === 'on',
+        display_order: parseInt(formData.get('display_order')) || 0
+      });
+
+      setShowEdit(false);
+      setEditingItem(null);
+      loadMedia();
+      e.target.reset();
+    } catch (error) {
+      console.error('Error updating:', error);
+      alert(`Error updating: ${error.message}`);
+    } finally {
+      setIsUploading(false);
     }
   };
 
@@ -237,6 +272,102 @@ export default function AdminMedia() {
                 </form>
               </DialogContent>
             </Dialog>
+
+            {/* Edit Media Dialog */}
+            <Dialog open={showEdit} onOpenChange={setShowEdit}>
+              <DialogContent className="bg-zinc-900 border-zinc-800 max-w-md">
+                <DialogHeader>
+                  <DialogTitle className="text-white">Edit Media</DialogTitle>
+                </DialogHeader>
+                {editingItem && (
+                  <form onSubmit={handleUpdate} className="space-y-4">
+                    <div>
+                      <Label htmlFor="edit-title" className="text-zinc-400">Title</Label>
+                      <Input
+                        id="edit-title"
+                        name="title"
+                        defaultValue={editingItem.title}
+                        required
+                        className="bg-zinc-800 border-zinc-700 text-white"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="edit-type" className="text-zinc-400">Type</Label>
+                      <select 
+                        id="edit-type"
+                        name="type" 
+                        defaultValue={editingItem.type}
+                        required
+                        className="flex h-10 w-full rounded-md border border-zinc-700 bg-zinc-800 px-3 py-2 text-sm text-white"
+                      >
+                        <option value="key_art">Key Art</option>
+                        <option value="poster">Poster</option>
+                        <option value="still">Still</option>
+                        <option value="behind_scenes">Behind Scenes</option>
+                        <option value="trailer">Trailer</option>
+                        <option value="press_kit">Press Kit</option>
+                        <option value="other">Other</option>
+                      </select>
+                    </div>
+                    <div>
+                      <Label htmlFor="edit-description" className="text-zinc-400">Description</Label>
+                      <Textarea
+                        id="edit-description"
+                        name="description"
+                        defaultValue={editingItem.description || ''}
+                        className="bg-zinc-800 border-zinc-700 text-white"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="edit-display-order" className="text-zinc-400">Display Order</Label>
+                      <Input
+                        id="edit-display-order"
+                        name="display_order"
+                        type="number"
+                        defaultValue={editingItem.display_order || 0}
+                        className="bg-zinc-800 border-zinc-700 text-white"
+                      />
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Checkbox 
+                        id="edit-is-featured" 
+                        name="is_featured" 
+                        defaultChecked={editingItem.is_featured}
+                      />
+                      <Label htmlFor="edit-is-featured" className="text-zinc-400">Featured on home page</Label>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Checkbox 
+                        id="edit-is-downloadable" 
+                        name="is_downloadable" 
+                        defaultChecked={editingItem.is_downloadable}
+                      />
+                      <Label htmlFor="edit-is-downloadable" className="text-zinc-400">Available for download</Label>
+                    </div>
+                    <div className="flex gap-2">
+                      <Button 
+                        type="button" 
+                        variant="outline" 
+                        onClick={() => {
+                          setShowEdit(false);
+                          setEditingItem(null);
+                        }}
+                        className="flex-1 border-zinc-700 text-zinc-300"
+                      >
+                        Cancel
+                      </Button>
+                      <Button 
+                        type="submit" 
+                        disabled={isUploading} 
+                        className="flex-1 bg-red-600 hover:bg-red-700"
+                      >
+                        {isUploading ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Update'}
+                      </Button>
+                    </div>
+                  </form>
+                )}
+              </DialogContent>
+            </Dialog>
           </div>
         </div>
       </div>
@@ -268,6 +399,14 @@ export default function AdminMedia() {
                       className={item.is_featured ? 'text-yellow-400' : 'text-white'}
                     >
                       <Star className="w-5 h-5" fill={item.is_featured ? 'currentColor' : 'none'} />
+                    </Button>
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      onClick={() => handleEdit(item)}
+                      className="text-white"
+                    >
+                      <Pencil className="w-5 h-5" />
                     </Button>
                     {item.is_downloadable && (
                       <a href={item.file_url} download>
