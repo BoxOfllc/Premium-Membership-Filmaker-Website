@@ -33,10 +33,15 @@ export default function AdminRevenueAnalytics() {
   const loadAnalytics = async () => {
     try {
       const response = await base44.functions.invoke('getRevenueAnalytics');
-      setAnalytics(response.data);
+      if (response.data?.error) {
+        setError(response.data.error + (response.data.details ? ': ' + response.data.details : ''));
+        console.error('BLOXoffice API Error:', response.data);
+      } else {
+        setAnalytics(response.data);
+      }
     } catch (error) {
       console.error('Error loading analytics:', error);
-      setError(error.message);
+      setError(error.message || 'Unable to connect to BLOXoffice');
     } finally {
       setIsLoading(false);
     }
@@ -69,7 +74,12 @@ export default function AdminRevenueAnalytics() {
           <Card className="bg-zinc-900 border-zinc-800">
             <CardContent className="p-8 text-center">
               <p className="text-red-400 mb-4">{error}</p>
-              <p className="text-zinc-500 text-sm">Unable to load revenue data from BLOXoffice</p>
+              <p className="text-zinc-500 text-sm mb-4">Unable to load revenue data from BLOXoffice</p>
+              <Link to="/AdminBloxofficeTest">
+                <Button variant="outline" className="border-zinc-700 text-zinc-300">
+                  Run Diagnostics
+                </Button>
+              </Link>
             </CardContent>
           </Card>
         </div>
