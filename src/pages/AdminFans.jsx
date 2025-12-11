@@ -3,7 +3,7 @@ import { base44 } from '@/api/base44Client';
 import { Link } from 'react-router-dom';
 import { 
   ArrowLeft, UserPlus, Trash2, Mail, Download,
-  Search, Filter, Loader2, Upload
+  Search, Filter, Loader2, Upload, AlertTriangle
 } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,6 +23,9 @@ export default function AdminFans() {
   const [importStatus, setImportStatus] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterLevel, setFilterLevel] = useState('all');
+  const [duplicates, setDuplicates] = useState([]);
+  const [showDuplicates, setShowDuplicates] = useState(false);
+  const [pendingImport, setPendingImport] = useState([]);
 
   useEffect(() => {
     checkAuth();
@@ -163,7 +166,7 @@ export default function AdminFans() {
         return;
       }
 
-      // Bulk create fans
+      // Prepare fans for import
       const fansToImport = result.output.map(fan => ({
         email: fan.email?.toLowerCase(),
         name: fan.name || null,
@@ -173,22 +176,96 @@ export default function AdminFans() {
         is_subscribed: true
       }));
 
-      await base44.entities.Fan.bulkCreate(fansToImport);
+      // Check for duplicates
+      const existingFans = await base44.entities.Fan.list();
+      const duplicatesList = [];
 
-      setImportStatus({ 
-        type: 'success', 
-        message: `Successfully imported ${fansToImport.length} fans!` 
+      fansToImport.forEach((newFan, index) => {
+        const existing = existingFans.find(
+          ef => ef.email?.toLowerCase() === newFan.email?.toLowerCase()
+        );
+        if (existing) {
+          duplicatesList.push({
+            index,
+            new: newFan,
+            existing: existing,
+            action: 'skip' // default action
+          });
+        }
       });
-      
-      loadFans();
-      setTimeout(() => {
+
+      if (duplicatesList.length > 0) {
+        // Show duplicate resolution UI
+        setDuplicates(duplicatesList);
+        setPendingImport(fansToImport);
         setShowImport(false);
-        setImportStatus(null);
-      }, 2000);
+        setShowDuplicates(true);
+      } else {
+        // No duplicates, proceed with import
+        await base44.entities.Fan.bulkCreate(fansToImport);
+        setImportStatus({ 
+          type: 'success', 
+          message: `Successfully imported ${fansToImport.length} fans!` 
+        });
+        loadFans();
+        setTimeout(() => {
+          setShowImport(false);
+          setImportStatus(null);
+        }, 2000);
+      }
     } catch (error) {
       setImportStatus({ 
         type: 'error', 
         message: error.message || 'Failed to import fans' 
+      });
+    } finally {
+      setIsImporting(false);
+    }
+  };
+
+  const handleDuplicateAction = (index, action) => {
+    setDuplicates(prev => prev.map((dup, i) => 
+      i === index ? { ...dup, action } : dup
+    ));
+  };
+
+  const processDuplicates = async () => {
+    setIsImporting(true);
+    try {
+      // Process each duplicate based on action
+      for (const dup of duplicates) {
+        if (dup.action === 'replace') {
+          await base44.entities.Fan.update(dup.existing.id, dup.new);
+        } else if (dup.action === 'keep_both') {
+          // Import the new one (existing stays)
+          await base44.entities.Fan.create(dup.new);
+        }
+        // 'skip' means do nothing with this duplicate
+      }
+
+      // Import non-duplicates
+      const nonDuplicateIndices = duplicates.map(d => d.index);
+      const nonDuplicates = pendingImport.filter((_, i) => !nonDuplicateIndices.includes(i));
+      
+      if (nonDuplicates.length > 0) {
+        await base44.entities.Fan.bulkCreate(nonDuplicates);
+      }
+
+      const totalImported = nonDuplicates.length + duplicates.filter(d => d.action !== 'skip').length;
+      
+      setImportStatus({ 
+        type: 'success', 
+        message: `Successfully processed ${totalImported} fans!` 
+      });
+      
+      loadFans();
+      setShowDuplicates(false);
+      setDuplicates([]);
+      setPendingImport([]);
+    } catch (error) {
+      setImportStatus({ 
+        type: 'error', 
+        message: error.message || 'Failed to process fans' 
       });
     } finally {
       setIsImporting(false);
@@ -423,6 +500,109 @@ export default function AdminFans() {
           </div>
         )}
       </div>
+
+      {/* Duplicate Resolution Dialog */}
+      <Dialog open={showDuplicates} onOpenChange={setShowDuplicates}>
+        <DialogContent className="bg-zinc-900 border-zinc-800 max-w-4xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="text-white flex items-center gap-2">
+              <AlertTriangle className="w-5 h-5 text-amber-500" />
+              Duplicate Entries Found ({duplicates.length})
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <p className="text-sm text-zinc-400">
+              The following entries already exist in your database. Choose how to handle each duplicate:
+            </p>
+            
+            {duplicates.map((dup, index) => (
+              <div key={index} className="border border-zinc-700 rounded-lg p-4 space-y-3">
+                <div className="grid md:grid-cols-2 gap-4">
+                  {/* Existing */}
+                  <div className="space-y-2">
+                    <div className="text-xs text-zinc-500 font-medium uppercase">Existing Record</div>
+                    <div className="bg-zinc-800/50 rounded p-3 space-y-1 text-sm">
+                      <div className="text-white">{dup.existing.email}</div>
+                      <div className="text-zinc-400">{dup.existing.name || '-'}</div>
+                      <div className="text-xs text-zinc-500">
+                        {dup.existing.patron_level?.replace(/_/g, ' ')} • {dup.existing.source?.replace(/_/g, ' ')}
+                      </div>
+                    </div>
+                  </div>
+                  
+                  {/* New */}
+                  <div className="space-y-2">
+                    <div className="text-xs text-zinc-500 font-medium uppercase">New Record</div>
+                    <div className="bg-zinc-800/50 rounded p-3 space-y-1 text-sm">
+                      <div className="text-white">{dup.new.email}</div>
+                      <div className="text-zinc-400">{dup.new.name || '-'}</div>
+                      <div className="text-xs text-zinc-500">
+                        {dup.new.patron_level?.replace(/_/g, ' ')} • {dup.new.source?.replace(/_/g, ' ')}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Action Selection */}
+                <div className="flex gap-2">
+                  <Button
+                    size="sm"
+                    variant={dup.action === 'skip' ? 'default' : 'outline'}
+                    onClick={() => handleDuplicateAction(index, 'skip')}
+                    className={dup.action === 'skip' ? 'bg-zinc-700' : 'border-zinc-700 text-zinc-400'}
+                  >
+                    Skip New
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant={dup.action === 'replace' ? 'default' : 'outline'}
+                    onClick={() => handleDuplicateAction(index, 'replace')}
+                    className={dup.action === 'replace' ? 'bg-amber-600' : 'border-zinc-700 text-zinc-400'}
+                  >
+                    Replace Existing
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant={dup.action === 'keep_both' ? 'default' : 'outline'}
+                    onClick={() => handleDuplicateAction(index, 'keep_both')}
+                    className={dup.action === 'keep_both' ? 'bg-blue-600' : 'border-zinc-700 text-zinc-400'}
+                  >
+                    Keep Both
+                  </Button>
+                </div>
+              </div>
+            ))}
+
+            <div className="flex gap-2 pt-4">
+              <Button
+                onClick={() => {
+                  setShowDuplicates(false);
+                  setDuplicates([]);
+                  setPendingImport([]);
+                }}
+                variant="outline"
+                className="flex-1 border-zinc-700 text-zinc-400"
+              >
+                Cancel Import
+              </Button>
+              <Button
+                onClick={processDuplicates}
+                disabled={isImporting}
+                className="flex-1 bg-red-600 hover:bg-red-700"
+              >
+                {isImporting ? (
+                  <>
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    Processing...
+                  </>
+                ) : (
+                  'Process Import'
+                )}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
