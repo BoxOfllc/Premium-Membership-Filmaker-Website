@@ -9,6 +9,7 @@ import AdminRoadmap from './pages/AdminRoadmap';
 import AdminRevenueAnalytics from './pages/AdminRevenueAnalytics';
 import AdminSEO from './pages/AdminSEO';
 import AdminMarketingAssistant from './pages/AdminMarketingAssistant';
+import AdminBloxofficeTest from './pages/AdminBloxofficeTest';
 
 
 export const PAGES = {
@@ -23,6 +24,7 @@ export const PAGES = {
     "AdminRevenueAnalytics": AdminRevenueAnalytics,
     "AdminSEO": AdminSEO,
     "AdminMarketingAssistant": AdminMarketingAssistant,
+    "AdminBloxofficeTest": AdminBloxofficeTest,
 }
 
 export const pagesConfig = {
