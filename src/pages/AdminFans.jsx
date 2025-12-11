@@ -370,6 +370,11 @@ export default function AdminFans() {
                       <p className="text-xs text-zinc-500 mt-2">
                         CSV should include columns: email (required), name, source, patron_level, notes
                       </p>
+                      <div className="mt-3 p-3 bg-blue-500/10 border border-blue-500/20 rounded-lg">
+                        <p className="text-xs text-blue-300">
+                          💡 The import will automatically check for duplicate entries and may take a moment to process your file.
+                        </p>
+                      </div>
                     </div>
                     {importStatus && (
                       <div className={`p-3 rounded-lg text-sm ${
