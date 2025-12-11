@@ -60,6 +60,14 @@ export default function AdminMedia() {
       return;
     }
 
+    // File size validation (5MB limit)
+    const maxSize = 5 * 1024 * 1024; // 5MB in bytes
+    if (file.size > maxSize) {
+      alert(`File is too large (${(file.size / 1024 / 1024).toFixed(1)}MB). Please compress it to under 5MB before uploading.`);
+      setIsUploading(false);
+      return;
+    }
+
     try {
       const { file_url } = await base44.integrations.Core.UploadFile({ file });
 
@@ -135,6 +143,16 @@ export default function AdminMedia() {
                   <DialogTitle className="text-white">Upload New Media</DialogTitle>
                 </DialogHeader>
                 <form onSubmit={handleUpload} className="space-y-4">
+                  <div className="bg-zinc-800/50 border border-zinc-700 rounded-lg p-4 mb-4">
+                    <h4 className="text-sm font-medium text-white mb-2">Upload Guidelines</h4>
+                    <ul className="text-xs text-zinc-400 space-y-1">
+                      <li>• Maximum file size: 5MB</li>
+                      <li>• Recommended image formats: JPG, PNG</li>
+                      <li>• For high-quality images, compress before uploading</li>
+                      <li>• Recommended dimensions: 1920x1080 or higher</li>
+                      <li>• Use tools like TinyPNG or Squoosh to compress images</li>
+                    </ul>
+                  </div>
                   <div>
                     <Label htmlFor="file" className="text-zinc-400">File</Label>
                     <Input
@@ -145,6 +163,7 @@ export default function AdminMedia() {
                       accept="image/*,video/*"
                       className="bg-zinc-800 border-zinc-700 text-white"
                     />
+                    <p className="text-xs text-zinc-500 mt-1">Max size: 5MB</p>
                   </div>
                   <div>
                     <Label htmlFor="title" className="text-zinc-400">Title</Label>
