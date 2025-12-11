@@ -8,7 +8,17 @@ export default function HeroSection({ trailerUrl, heroImage }) {
   const [showTrailer, setShowTrailer] = useState(false);
   const [scrollY, setScrollY] = useState(0);
   const [isMuted, setIsMuted] = useState(true);
+  const [isMobile, setIsMobile] = useState(false);
   const iframeRef = useRef(null);
+
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => setScrollY(window.scrollY);
@@ -38,7 +48,10 @@ export default function HeroSection({ trailerUrl, heroImage }) {
             ref={iframeRef}
             className="absolute top-1/2 left-1/2 w-[177.77vh] h-[56.25vw] min-w-full min-h-full"
             style={{ transform: 'translate(-50%, -50%)' }}
-            src="https://www.youtube.com/embed/nuATDgAeGKg?autoplay=1&mute=1&loop=1&playlist=nuATDgAeGKg&controls=0&showinfo=0&rel=0&modestbranding=1&playsinline=1&enablejsapi=1&start=21"
+            src={isMobile 
+              ? "https://www.youtube.com/embed/zIKM0uZU3M8?autoplay=1&mute=1&loop=1&playlist=zIKM0uZU3M8&controls=0&showinfo=0&rel=0&modestbranding=1&playsinline=1&enablejsapi=1"
+              : "https://www.youtube.com/embed/nuATDgAeGKg?autoplay=1&mute=1&loop=1&playlist=nuATDgAeGKg&controls=0&showinfo=0&rel=0&modestbranding=1&playsinline=1&enablejsapi=1&start=21"
+            }
             frameBorder="0"
             allow="autoplay; encrypted-media"
             allowFullScreen
