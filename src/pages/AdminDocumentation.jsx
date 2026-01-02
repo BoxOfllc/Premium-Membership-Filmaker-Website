@@ -1,0 +1,457 @@
+import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { 
+  ArrowLeft, BookOpen, Box, Workflow, CheckCircle2, Code, 
+  Settings, Film, Users, Mail, DollarSign, Image as ImageIcon,
+  Search, FileText, Database, Shield, Zap, ExternalLink
+} from 'lucide-react';
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Badge } from "@/components/ui/badge";
+
+export default function AdminDocumentation() {
+  const [searchTerm, setSearchTerm] = useState('');
+
+  const sections = {
+    architecture: {
+      title: "System & Architecture Overview",
+      icon: Box,
+      content: [
+        {
+          title: "Application Purpose",
+          text: "This platform is an indie filmmaker website builder designed for 'Seed of Doubt' by Jon L. Julsrud. It provides a complete solution for film marketing, fan engagement, and distribution management."
+        },
+        {
+          title: "Core Architecture",
+          text: "Built on Base44 platform using React, Tailwind CSS, and TypeScript. Backend-as-a-Service architecture with built-in authentication, database, and integrations. Serverless functions via Deno Deploy for external API integrations."
+        },
+        {
+          title: "Key Modules",
+          bullets: [
+            "Public Website: Landing page, gallery, cast, purchase options, newsletter signup",
+            "Admin Dashboard: Central management hub for all administrative functions",
+            "Fan Management: Email list building, segmentation, CSV import/export",
+            "Media Management: Asset library with upload, editing, and organization",
+            "SEO Management: Page-level metadata with AI-assisted generation",
+            "Newsletter System: Email campaign creation and management",
+            "Revenue Analytics: BLOXoffice integration for sales and revenue tracking",
+            "Marketing Tools: AI-powered content generation for campaigns and press materials"
+          ]
+        },
+        {
+          title: "Component Interaction",
+          text: "The public website fetches data from Base44 entities (SiteSettings, MediaAsset, SEO) to render dynamic content. Admin pages authenticate users, verify admin role, and interact with entities via the Base44 SDK. Backend functions handle external API integrations (BLOXoffice, AI services) with proper authentication and error handling."
+        }
+      ]
+    },
+    features: {
+      title: "Features & Workflows",
+      icon: Workflow,
+      content: [
+        {
+          title: "User Roles & Permissions",
+          bullets: [
+            "Admin: Full access to all administrative features, data management, and system configuration",
+            "Regular User: Limited to public website viewing (authentication not required for public pages)",
+            "Built-in User Entity: Managed automatically by Base44 with email, full_name, and role fields",
+            "Admin-Only Routes: All /Admin* pages verify user.role === 'admin' before rendering"
+          ]
+        },
+        {
+          title: "Fan Management Workflow",
+          bullets: [
+            "Add fans manually via form (email required, name/source/patron level optional)",
+            "Import fans via CSV with AI-powered data extraction",
+            "Duplicate detection on email, name, or address with resolution options (skip/replace/keep both)",
+            "Advanced segmentation by source, patron level, tags, engagement metrics",
+            "Export filtered fan lists to CSV",
+            "Track engagement: donations, trailer views, engagement scores"
+          ]
+        },
+        {
+          title: "Media Management Workflow",
+          bullets: [
+            "Upload images/videos with automatic compression for images >5MB",
+            "Edit metadata: title, type, description, display order after upload",
+            "Toggle featured status for homepage display",
+            "Mark assets as downloadable for press kit inclusion",
+            "Organize by type: key art, poster, still, behind scenes, trailer, press kit",
+            "Display in public gallery with lightbox viewer"
+          ]
+        },
+        {
+          title: "SEO Management Workflow",
+          bullets: [
+            "Create SEO metadata per page path (title, description, keywords, OG image)",
+            "AI-assisted generation of meta tags based on page context",
+            "Toggle active/inactive status per page",
+            "Dynamic meta tag injection on public pages via SEOHead component",
+            "Automatic sitemap generation at /functions/generateSitemap"
+          ]
+        },
+        {
+          title: "Newsletter Workflow",
+          bullets: [
+            "Create newsletters with subject, HTML content, target filters",
+            "Target by tags, patron levels, or all subscribers",
+            "Track status: draft, scheduled, sent",
+            "Record sent count and sent date",
+            "Integration with Fan entity for recipient management"
+          ]
+        },
+        {
+          title: "Revenue Analytics Workflow",
+          bullets: [
+            "Integration with BLOXoffice API for filmmaker analytics",
+            "Display total revenue, net revenue, sales, rentals, average price",
+            "Revenue trends over time with charts",
+            "Revenue and sales breakdown by format (NFT, DVD, VHS, etc.)",
+            "Payout history tracking",
+            "Diagnostic tool for troubleshooting BLOXoffice connection"
+          ]
+        },
+        {
+          title: "Marketing Tools Workflow",
+          bullets: [
+            "Marketing Assistant: AI-generated campaign strategies, content calendars, budget plans, outreach templates",
+            "Publicist Tool: AI-generated press releases, social media posts, taglines, emails, festival submissions",
+            "Custom prompts with film context",
+            "Copy to clipboard and download generated content"
+          ]
+        }
+      ]
+    },
+    status: {
+      title: "Feature Status",
+      icon: CheckCircle2,
+      content: [
+        {
+          title: "✅ Fully Implemented Features",
+          bullets: [
+            "Public website with hero section, synopsis, gallery, cast, purchase options, newsletter signup",
+            "Admin authentication and role-based access control",
+            "Fan Manager: Manual add, CSV import with duplicate detection, advanced segmentation, export",
+            "Media Manager: Upload with compression, edit metadata, featured toggle, downloadable press kit",
+            "SEO Manager: Page-level metadata, AI generation, active/inactive toggle",
+            "Newsletter creation and targeting (sending mechanism uses Core.SendEmail)",
+            "Revenue Analytics: BLOXoffice integration with diagnostic tool",
+            "Marketing Assistant: Campaign, calendar, budget, outreach generation",
+            "Publicist: Press release, social media, taglines, email, festival submission generation",
+            "Admin Dashboard with statistics and quick actions",
+            "Settings page for site configuration",
+            "Roadmap page for feature planning"
+          ]
+        },
+        {
+          title: "⚠️ Partially Implemented Features",
+          bullets: [
+            "Newsletter Sending: Email creation works, but bulk sending requires Core.SendEmail per recipient (not batch)",
+            "Revenue Analytics: Requires correct BLOXoffice API endpoint and authentication method (currently being diagnosed)",
+            "Social Media Links: Placeholder links in footer (not connected to actual accounts)",
+            "Press Kit Download: Individual images downloadable, but no batch ZIP download"
+          ]
+        },
+        {
+          title: "❌ Not Yet Implemented Features",
+          bullets: [
+            "Automated email sequences or drip campaigns",
+            "Fan engagement scoring automation (currently manual field)",
+            "A/B testing for newsletters or campaigns",
+            "Advanced analytics beyond BLOXoffice (e.g., website traffic, engagement metrics)",
+            "Social media scheduling or posting",
+            "Film festival submission tracking",
+            "Crowdfunding integration beyond manual donor tracking",
+            "Mobile app or PWA",
+            "Multi-language support",
+            "User-uploaded content or community features"
+          ]
+        },
+        {
+          title: "Known Constraints & Assumptions",
+          bullets: [
+            "BLOXoffice API: Endpoint and authentication format requires verification with BLOXoffice support",
+            "Fan Entity: Built-in User entity is separate from Fan entity (fans don't need accounts)",
+            "Image Compression: Automatic for images >5MB, but no manual quality control",
+            "Newsletter Targeting: Filters work, but actual sending is manual or requires custom backend function",
+            "SEO: Meta tags update on page load, but no server-side rendering for bots",
+            "Media Assets: No CDN or optimization beyond upload-time compression"
+          ]
+        }
+      ]
+    },
+    technical: {
+      title: "Technical Implementation",
+      icon: Code,
+      content: [
+        {
+          title: "Technology Stack",
+          bullets: [
+            "Frontend: React 18.2, Tailwind CSS, TypeScript",
+            "UI Components: shadcn/ui (Radix UI primitives)",
+            "Icons: Lucide React",
+            "Animations: Framer Motion",
+            "Charts: Recharts",
+            "Forms: React Hook Form",
+            "Backend: Base44 BaaS (authentication, database, entities)",
+            "Functions: Deno Deploy serverless functions",
+            "Image Processing: browser-image-compression",
+            "State Management: React useState/useEffect, TanStack Query"
+          ]
+        },
+        {
+          title: "Data Models (Entities)",
+          bullets: [
+            "Fan: email*, name, source, patron_level, tags[], notes, is_subscribed, has_donated, donation_amount, has_watched_trailer, engagement_score",
+            "MediaAsset: title*, type*, file_url, thumbnail_url, description, is_featured, is_downloadable, display_order",
+            "SEO: page_path*, meta_title*, meta_description*, meta_keywords, og_image, is_active",
+            "SiteSettings: setting_key*, value*, description",
+            "Newsletter: subject*, content*, status, target_tags[], target_patron_levels[], sent_count, sent_date",
+            "User (built-in): id, email, full_name, role (admin/user), created_date"
+          ]
+        },
+        {
+          title: "Authentication & Authorization",
+          bullets: [
+            "Base44 Authentication: base44.auth.me() returns current user or null",
+            "Admin Check: if (!user || user.role !== 'admin') redirect to login",
+            "Login Redirect: base44.auth.redirectToLogin(returnUrl)",
+            "Logout: base44.auth.logout()",
+            "Public Pages: No authentication required (Home, public routes)",
+            "Protected Routes: All /Admin* pages check admin role on mount"
+          ]
+        },
+        {
+          title: "API Integration Patterns",
+          bullets: [
+            "Base44 SDK: import { base44 } from '@/api/base44Client'",
+            "Entity Operations: base44.entities.EntityName.list/create/update/delete",
+            "Functions: base44.functions.invoke('functionName', params)",
+            "Integrations: base44.integrations.Core.InvokeLLM/SendEmail/UploadFile/GenerateImage",
+            "Backend Functions: createClientFromRequest(req) for authenticated context",
+            "Service Role: base44.asServiceRole for admin-level operations in functions"
+          ]
+        },
+        {
+          title: "Backend Functions",
+          bullets: [
+            "getRevenueAnalytics: Fetches data from BLOXoffice API with bearer token auth",
+            "testBloxofficeConnection: Diagnostics for BLOXoffice API connectivity",
+            "generateSitemap: Creates XML sitemap from SEO entities"
+          ]
+        },
+        {
+          title: "Security Considerations",
+          bullets: [
+            "Role-Based Access: Admin routes protected by role check",
+            "Environment Variables: API keys stored in BLOXOFFICE_API_KEY secret",
+            "Authentication: Base44 handles session management and token refresh",
+            "CORS: Handled by Base44 platform",
+            "Input Validation: Forms use required fields and type validation",
+            "File Uploads: Compressed before upload, no server-side validation beyond Base44"
+          ]
+        }
+      ]
+    },
+    operations: {
+      title: "Operations & Maintenance",
+      icon: Settings,
+      content: [
+        {
+          title: "Environment Setup",
+          bullets: [
+            "Platform: Base44 (base44.com)",
+            "Deployment: Automatic on code push via Base44 platform",
+            "Node Version: N/A (Base44 managed runtime)",
+            "Build: Vite bundler via @base44/vite-plugin"
+          ]
+        },
+        {
+          title: "Configuration & Environment Variables",
+          bullets: [
+            "BLOXOFFICE_API_KEY: Required for revenue analytics",
+            "BASE44_APP_ID: Auto-populated by platform",
+            "Configuration via SiteSettings entity for dynamic values"
+          ]
+        },
+        {
+          title: "Deployment Process",
+          bullets: [
+            "Code changes pushed to Base44 platform",
+            "Automatic build and deployment",
+            "Entity schemas can be updated via write_file tool",
+            "Backend functions auto-deploy on file change",
+            "No downtime for deployments"
+          ]
+        },
+        {
+          title: "Maintenance Tasks",
+          bullets: [
+            "Monitor BLOXoffice API status and update endpoint if needed",
+            "Review fan engagement scores and adjust segmentation",
+            "Clean up old or unused media assets",
+            "Update SEO metadata for new pages",
+            "Archive sent newsletters",
+            "Test email deliverability periodically"
+          ]
+        },
+        {
+          title: "Extension Points",
+          bullets: [
+            "Add new entities via entities/*.json files",
+            "Create new admin pages in pages/Admin*.js",
+            "Add backend functions in functions/*.js",
+            "Extend Fan entity with custom fields",
+            "Add new AI prompts to Marketing Assistant/Publicist",
+            "Create custom components in components/ directory"
+          ]
+        },
+        {
+          title: "Known Limitations",
+          bullets: [
+            "No server-side rendering for SEO (meta tags update client-side)",
+            "CSV import processes serially (can be slow for large files)",
+            "Image compression happens on upload only (no batch optimization)",
+            "Newsletter sending requires loop per recipient (no batch API)",
+            "BLOXoffice API endpoint may change (requires manual update)",
+            "No automated backups of entity data (Base44 platform handles)",
+            "File storage limited by Base44 plan"
+          ]
+        },
+        {
+          title: "Troubleshooting",
+          bullets: [
+            "Revenue Analytics Not Loading: Use /AdminBloxofficeTest to diagnose",
+            "CSV Import Fails: Check file format (email column required)",
+            "Images Not Compressing: Verify browser-image-compression package installed",
+            "Admin Access Denied: Verify user.role === 'admin' in User entity",
+            "Function Errors: Check browser console and Base44 function logs"
+          ]
+        }
+      ]
+    }
+  };
+
+  const quickLinks = [
+    { title: "Base44 Documentation", url: "https://docs.base44.com", icon: ExternalLink },
+    { title: "React Documentation", url: "https://react.dev", icon: ExternalLink },
+    { title: "Tailwind CSS", url: "https://tailwindcss.com", icon: ExternalLink },
+    { title: "shadcn/ui", url: "https://ui.shadcn.com", icon: ExternalLink }
+  ];
+
+  return (
+    <div className="min-h-screen bg-zinc-950">
+      {/* Header */}
+      <div className="border-b border-zinc-800 bg-black sticky top-0 z-10">
+        <div className="max-w-7xl mx-auto px-6 py-6">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              <Link to="/AdminDashboard">
+                <Button variant="ghost" size="icon" className="text-zinc-400 hover:text-white">
+                  <ArrowLeft className="w-5 h-5" />
+                </Button>
+              </Link>
+              <div>
+                <h1 className="text-2xl font-light text-white flex items-center gap-2">
+                  <BookOpen className="w-6 h-6 text-red-500" />
+                  System Documentation
+                </h1>
+                <p className="text-zinc-500 text-sm mt-1">Complete technical reference and implementation guide</p>
+              </div>
+            </div>
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
+              <Input
+                placeholder="Search documentation..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="pl-10 w-64 bg-zinc-900 border-zinc-800 text-white"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Content */}
+      <div className="max-w-7xl mx-auto px-6 py-12">
+        <Tabs defaultValue="architecture" className="space-y-8">
+          <TabsList className="bg-zinc-900 border border-zinc-800 p-1">
+            {Object.entries(sections).map(([key, section]) => {
+              const Icon = section.icon;
+              return (
+                <TabsTrigger 
+                  key={key} 
+                  value={key}
+                  className="data-[state=active]:bg-red-600"
+                >
+                  <Icon className="w-4 h-4 mr-2" />
+                  {section.title}
+                </TabsTrigger>
+              );
+            })}
+          </TabsList>
+
+          {Object.entries(sections).map(([key, section]) => (
+            <TabsContent key={key} value={key} className="space-y-6">
+              {section.content.map((item, index) => (
+                <Card key={index} className="bg-zinc-900 border-zinc-800">
+                  <CardHeader>
+                    <CardTitle className="text-white text-lg font-light">{item.title}</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    {item.text && (
+                      <p className="text-zinc-300 leading-relaxed">{item.text}</p>
+                    )}
+                    {item.bullets && (
+                      <ul className="space-y-2">
+                        {item.bullets.map((bullet, i) => (
+                          <li key={i} className="text-zinc-300 flex items-start gap-3">
+                            <span className="text-red-500 mt-1.5">•</span>
+                            <span className="flex-1">{bullet}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </CardContent>
+                </Card>
+              ))}
+            </TabsContent>
+          ))}
+        </Tabs>
+
+        {/* Quick Links */}
+        <Card className="bg-zinc-900 border-zinc-800 mt-8">
+          <CardHeader>
+            <CardTitle className="text-white text-lg font-light flex items-center gap-2">
+              <Zap className="w-5 h-5 text-red-500" />
+              Quick Reference Links
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid md:grid-cols-4 gap-4">
+              {quickLinks.map((link, index) => (
+                <a
+                  key={index}
+                  href={link.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2 p-3 rounded-lg bg-zinc-800/50 hover:bg-zinc-800 transition-colors text-zinc-300 hover:text-white"
+                >
+                  <link.icon className="w-4 h-4" />
+                  <span className="text-sm">{link.title}</span>
+                </a>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Version Info */}
+        <div className="mt-8 text-center text-zinc-600 text-sm">
+          <p>Documentation Last Updated: January 2026</p>
+          <p className="mt-1">Platform: Base44 | Application: Seed of Doubt Filmmaker Website</p>
+        </div>
+      </div>
+    </div>
+  );
+}
