@@ -3,7 +3,7 @@ import { base44 } from '@/api/base44Client';
 import { Link } from 'react-router-dom';
 import { 
   Image, Users, Mail, Settings, 
-  Upload, TrendingUp, UserPlus, FileText 
+  Upload, TrendingUp, UserPlus, FileText, BookOpen 
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
@@ -117,6 +117,13 @@ export default function AdminDashboard() {
       icon: Settings,
       href: '/AdminSettings',
       color: 'from-green-500 to-emerald-500'
+    },
+    {
+      title: 'Documentation',
+      description: 'System architecture and technical reference',
+      icon: BookOpen,
+      href: '/AdminDocumentation',
+      color: 'from-orange-500 to-amber-500'
     },
     {
       title: '2.0 Roadmap',
@@ -285,6 +292,9 @@ export default function AdminDashboard() {
                 </Link>
                 <Link to="/AdminPublicist" className="block text-zinc-400 hover:text-red-400 transition-colors text-sm">
                   → AI Publicist Toolkit
+                </Link>
+                <Link to="/AdminDocumentation" className="block text-zinc-400 hover:text-red-400 transition-colors text-sm">
+                  → System Documentation
                 </Link>
                 <Link to="/AdminRoadmap" className="block text-zinc-400 hover:text-red-400 transition-colors text-sm">
                   → 2.0 Feature Roadmap
