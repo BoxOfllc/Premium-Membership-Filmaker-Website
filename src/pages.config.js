@@ -1,5 +1,6 @@
 import AdminBloxofficeTest from './pages/AdminBloxofficeTest';
 import AdminDashboard from './pages/AdminDashboard';
+import AdminDocumentation from './pages/AdminDocumentation';
 import AdminFans from './pages/AdminFans';
 import AdminMarketingAssistant from './pages/AdminMarketingAssistant';
 import AdminMedia from './pages/AdminMedia';
@@ -10,12 +11,13 @@ import AdminRoadmap from './pages/AdminRoadmap';
 import AdminSEO from './pages/AdminSEO';
 import AdminSettings from './pages/AdminSettings';
 import Home from './pages/Home';
-import AdminDocumentation from './pages/AdminDocumentation';
+import AdminMerchandise from './pages/AdminMerchandise';
 
 
 export const PAGES = {
     "AdminBloxofficeTest": AdminBloxofficeTest,
     "AdminDashboard": AdminDashboard,
+    "AdminDocumentation": AdminDocumentation,
     "AdminFans": AdminFans,
     "AdminMarketingAssistant": AdminMarketingAssistant,
     "AdminMedia": AdminMedia,
@@ -26,7 +28,7 @@ export const PAGES = {
     "AdminSEO": AdminSEO,
     "AdminSettings": AdminSettings,
     "Home": Home,
-    "AdminDocumentation": AdminDocumentation,
+    "AdminMerchandise": AdminMerchandise,
 }
 
 export const pagesConfig = {

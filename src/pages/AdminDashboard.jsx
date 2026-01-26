@@ -105,6 +105,13 @@ export default function AdminDashboard() {
       color: 'from-pink-500 to-rose-500'
     },
     {
+      title: 'Merchandise Manager',
+      description: 'Manage products and NFTs via BLOXoffice',
+      icon: Upload,
+      href: '/AdminMerchandise',
+      color: 'from-amber-500 to-yellow-500'
+    },
+    {
       title: 'SEO Manager',
       description: 'Optimize search engine visibility',
       icon: TrendingUp,
@@ -292,6 +299,9 @@ export default function AdminDashboard() {
                 </Link>
                 <Link to="/AdminPublicist" className="block text-zinc-400 hover:text-red-400 transition-colors text-sm">
                   → AI Publicist Toolkit
+                </Link>
+                <Link to="/AdminMerchandise" className="block text-zinc-400 hover:text-red-400 transition-colors text-sm">
+                  → Merchandise Manager
                 </Link>
                 <Link to="/AdminDocumentation" className="block text-zinc-400 hover:text-red-400 transition-colors text-sm">
                   → System Documentation
