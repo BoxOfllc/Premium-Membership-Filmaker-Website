@@ -13,15 +13,19 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import ProductAttributeManager from "../components/admin/ProductAttributeManager";
 
 export default function AdminMerchandise() {
   const [products, setProducts] = useState([]);
+  const [attributes, setAttributes] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [showAdd, setShowAdd] = useState(false);
   const [showEdit, setShowEdit] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
+  const [activeTab, setActiveTab] = useState('products');
 
   useEffect(() => {
     checkAuth();
@@ -41,8 +45,12 @@ export default function AdminMerchandise() {
 
   const loadProducts = async () => {
     try {
-      const data = await base44.entities.Merchandise.list('-display_order');
-      setProducts(data);
+      const [productsData, attributesData] = await Promise.all([
+        base44.entities.Merchandise.list('-display_order'),
+        base44.entities.ProductAttribute.filter({ is_active: true }, 'display_order')
+      ]);
+      setProducts(productsData);
+      setAttributes(attributesData);
     } catch (error) {
       console.error('Error loading products:', error);
     } finally {
@@ -65,6 +73,15 @@ export default function AdminMerchandise() {
         imageUrl = file_url;
       }
 
+      // Collect custom attributes
+      const customAttributes = {};
+      attributes.forEach(attr => {
+        const value = formData.get(`attr_${attr.id}`);
+        if (value) {
+          customAttributes[attr.attribute_name] = value;
+        }
+      });
+
       const productData = {
         title: formData.get('title'),
         description: formData.get('description'),
@@ -74,6 +91,7 @@ export default function AdminMerchandise() {
         stock_quantity: formData.get('product_type') === 'physical' ? parseInt(formData.get('stock_quantity')) : 0,
         category: formData.get('category'),
         display_order: parseInt(formData.get('display_order')) || 0,
+        custom_attributes: customAttributes,
         is_active: true
       };
 
@@ -110,6 +128,15 @@ export default function AdminMerchandise() {
         imageUrl = file_url;
       }
 
+      // Collect custom attributes
+      const customAttributes = {};
+      attributes.forEach(attr => {
+        const value = formData.get(`attr_${attr.id}`);
+        if (value) {
+          customAttributes[attr.attribute_name] = value;
+        }
+      });
+
       const productData = {
         title: formData.get('title'),
         description: formData.get('description'),
@@ -119,6 +146,7 @@ export default function AdminMerchandise() {
         stock_quantity: formData.get('product_type') === 'physical' ? parseInt(formData.get('stock_quantity')) : 0,
         category: formData.get('category'),
         display_order: parseInt(formData.get('display_order')) || 0,
+        custom_attributes: customAttributes,
         is_active: editingProduct.is_active
       };
 
@@ -420,17 +448,28 @@ export default function AdminMerchandise() {
         </div>
       </div>
 
-      {/* Products Grid */}
+      {/* Main Content */}
       <div className="max-w-7xl mx-auto px-6 py-12">
-        {isLoading ? (
-          <div className="text-center text-zinc-500 py-12">Loading...</div>
-        ) : products.length === 0 ? (
-          <div className="text-center py-12">
-            <ShoppingBag className="w-16 h-16 text-zinc-700 mx-auto mb-4" />
-            <p className="text-zinc-500">No merchandise added yet</p>
-          </div>
-        ) : (
-          <div className="grid md:grid-cols-3 gap-6">
+        <Tabs value={activeTab} onValueChange={setActiveTab}>
+          <TabsList className="bg-zinc-900 border border-zinc-800">
+            <TabsTrigger value="products" className="data-[state=active]:bg-zinc-800">
+              Products
+            </TabsTrigger>
+            <TabsTrigger value="attributes" className="data-[state=active]:bg-zinc-800">
+              Product Attributes
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="products" className="mt-6">
+            {isLoading ? (
+              <div className="text-center text-zinc-500 py-12">Loading...</div>
+            ) : products.length === 0 ? (
+              <div className="text-center py-12">
+                <ShoppingBag className="w-16 h-16 text-zinc-700 mx-auto mb-4" />
+                <p className="text-zinc-500">No merchandise added yet</p>
+              </div>
+            ) : (
+              <div className="grid md:grid-cols-3 gap-6">
             {products.map((product) => (
               <Card key={product.id} className="bg-zinc-900 border-zinc-800 overflow-hidden">
                 <div className="aspect-square relative bg-zinc-800">
@@ -508,11 +547,29 @@ export default function AdminMerchandise() {
                       </p>
                     </div>
                   )}
+                  {product.custom_attributes && Object.keys(product.custom_attributes).length > 0 && (
+                    <div className="mt-3 pt-3 border-t border-zinc-800">
+                      <p className="text-xs text-zinc-500 mb-2">Product Options:</p>
+                      <div className="flex flex-wrap gap-2">
+                        {Object.entries(product.custom_attributes).map(([key, value]) => (
+                          <Badge key={key} variant="outline" className="border-zinc-700 text-zinc-400 text-xs">
+                            {key}: {value}
+                          </Badge>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </CardContent>
               </Card>
             ))}
           </div>
         )}
+          </TabsContent>
+
+          <TabsContent value="attributes" className="mt-6">
+            <ProductAttributeManager />
+          </TabsContent>
+        </Tabs>
       </div>
 
       {/* Edit Dialog */}

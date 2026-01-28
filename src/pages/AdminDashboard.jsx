@@ -140,6 +140,13 @@ export default function AdminDashboard() {
       color: 'from-orange-500 to-amber-500'
     },
     {
+      title: 'BLOXoffice Integration',
+      description: 'API specs and integration guide for BLOXoffice',
+      icon: FileText,
+      href: '/AdminBloxofficeIntegration',
+      color: 'from-blue-500 to-indigo-500'
+    },
+    {
       title: '2.0 Roadmap',
       description: 'View implemented and planned features',
       icon: TrendingUp,
@@ -315,6 +322,9 @@ export default function AdminDashboard() {
                 </Link>
                 <Link to="/AdminDocumentation" className="block text-zinc-400 hover:text-red-400 transition-colors text-sm">
                   → System Documentation
+                </Link>
+                <Link to="/AdminBloxofficeIntegration" className="block text-zinc-400 hover:text-red-400 transition-colors text-sm">
+                  → BLOXoffice Integration Specs
                 </Link>
                 <Link to="/AdminRoadmap" className="block text-zinc-400 hover:text-red-400 transition-colors text-sm">
                   → 2.0 Feature Roadmap
