@@ -91,6 +91,13 @@ export default function AdminDashboard() {
       color: 'from-red-500 to-orange-500'
     },
     {
+      title: 'Waterfall & Rights',
+      description: 'Investor payback and distribution management',
+      icon: TrendingUp,
+      href: '/AdminWaterfall',
+      color: 'from-emerald-500 to-teal-500'
+    },
+    {
       title: 'AI Marketing Assistant',
       description: 'Campaign planning & strategy with AI',
       icon: TrendingUp,
@@ -278,6 +285,9 @@ export default function AdminDashboard() {
                 </Link>
                 <Link to="/AdminRevenueAnalytics" className="block text-zinc-400 hover:text-red-400 transition-colors text-sm">
                   → Revenue Analytics
+                </Link>
+                <Link to="/AdminWaterfall" className="block text-zinc-400 hover:text-red-400 transition-colors text-sm">
+                  → Waterfall & Rights Management
                 </Link>
                 <Link to="/AdminMedia" className="block text-zinc-400 hover:text-red-400 transition-colors text-sm">
                   → Media Manager
