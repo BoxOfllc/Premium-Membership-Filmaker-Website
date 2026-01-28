@@ -15,10 +15,13 @@ export default function AdminDashboard() {
     subscribedCount: 0,
     newsletterCount: 0
   });
+  const [dashboardModules, setDashboardModules] = useState([]);
+  const [isLoadingModules, setIsLoadingModules] = useState(true);
 
   useEffect(() => {
     checkAuth();
     loadStats();
+    loadDashboardModules();
   }, []);
 
   const checkAuth = async () => {
@@ -50,6 +53,19 @@ export default function AdminDashboard() {
       });
     } catch (error) {
       console.error('Error loading stats:', error);
+    }
+  };
+
+  const loadDashboardModules = async () => {
+    try {
+      const modules = await base44.entities.DashboardConfig.filter({ is_enabled: true }, 'display_order');
+      setDashboardModules(modules);
+    } catch (error) {
+      console.error('Error loading dashboard modules:', error);
+      // If no modules configured, show all by default
+      setDashboardModules([]);
+    } finally {
+      setIsLoadingModules(false);
     }
   };
 
@@ -167,12 +183,20 @@ export default function AdminDashboard() {
               </h1>
               <p className="text-zinc-500 mt-1">Admin Dashboard</p>
             </div>
-            <Link 
-              to="/Home"
-              className="text-zinc-400 hover:text-white transition-colors"
-            >
-              View Site →
-            </Link>
+            <div className="flex items-center gap-4">
+              <Link 
+                to="/AdminDashboardSettings"
+                className="text-zinc-400 hover:text-white transition-colors text-sm"
+              >
+                Customize Dashboard
+              </Link>
+              <Link 
+                to="/Home"
+                className="text-zinc-400 hover:text-white transition-colors"
+              >
+                View Site →
+              </Link>
+            </div>
           </div>
         </div>
       </div>
@@ -242,29 +266,46 @@ export default function AdminDashboard() {
         {/* Quick Actions */}
         <div>
           <h3 className="text-xl text-white font-light mb-6">Quick Actions</h3>
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {quickActions.map((action) => (
-              <Link 
-                key={action.title}
-                to={action.href}
-                className="group"
-              >
-                <Card className="h-full bg-zinc-900 border-zinc-800 hover:border-zinc-700 transition-all hover:scale-[1.02]">
-                  <CardContent className="p-6">
-                    <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${action.color} bg-opacity-10 flex items-center justify-center mb-4`}>
-                      <action.icon className="w-6 h-6 text-white" />
-                    </div>
-                    <h4 className="text-lg text-white font-medium mb-2 group-hover:text-red-400 transition-colors">
-                      {action.title}
-                    </h4>
-                    <p className="text-sm text-zinc-500">
-                      {action.description}
-                    </p>
-                  </CardContent>
-                </Card>
-              </Link>
-            ))}
-          </div>
+          {isLoadingModules ? (
+            <div className="text-center text-zinc-500 py-12">Loading modules...</div>
+          ) : (
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {(dashboardModules.length > 0 ? dashboardModules : quickActions).map((moduleConfig) => {
+                // If we have custom config, use it; otherwise use default quickActions
+                const action = moduleConfig.module_data 
+                  ? {
+                      title: moduleConfig.module_data.title,
+                      description: moduleConfig.module_data.description,
+                      icon: quickActions.find(a => a.href === moduleConfig.module_data.href)?.icon || TrendingUp,
+                      href: moduleConfig.module_data.href,
+                      color: moduleConfig.module_data.color
+                    }
+                  : moduleConfig;
+
+                return (
+                  <Link 
+                    key={action.title}
+                    to={action.href}
+                    className="group"
+                  >
+                    <Card className="h-full bg-zinc-900 border-zinc-800 hover:border-zinc-700 transition-all hover:scale-[1.02]">
+                      <CardContent className="p-6">
+                        <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${action.color} bg-opacity-10 flex items-center justify-center mb-4`}>
+                          <action.icon className="w-6 h-6 text-white" />
+                        </div>
+                        <h4 className="text-lg text-white font-medium mb-2 group-hover:text-red-400 transition-colors">
+                          {action.title}
+                        </h4>
+                        <p className="text-sm text-zinc-500">
+                          {action.description}
+                        </p>
+                      </CardContent>
+                    </Card>
+                  </Link>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         {/* Site Map */}
@@ -328,6 +369,9 @@ export default function AdminDashboard() {
                 </Link>
                 <Link to="/AdminRoadmap" className="block text-zinc-400 hover:text-red-400 transition-colors text-sm">
                   → 2.0 Feature Roadmap
+                </Link>
+                <Link to="/AdminDashboardSettings" className="block text-zinc-400 hover:text-red-400 transition-colors text-sm">
+                  → Dashboard Settings
                 </Link>
                 </CardContent>
                 </Card>
