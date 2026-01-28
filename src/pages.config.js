@@ -47,6 +47,7 @@
  *
  * The mainPage value must match a key in the PAGES object exactly.
  */
+import AdminBloxofficeIntegration from './pages/AdminBloxofficeIntegration';
 import AdminBloxofficeTest from './pages/AdminBloxofficeTest';
 import AdminDashboard from './pages/AdminDashboard';
 import AdminDocumentation from './pages/AdminDocumentation';
@@ -62,10 +63,11 @@ import AdminSEO from './pages/AdminSEO';
 import AdminSettings from './pages/AdminSettings';
 import AdminWaterfall from './pages/AdminWaterfall';
 import Home from './pages/Home';
-import AdminBloxofficeIntegration from './pages/AdminBloxofficeIntegration';
+import AdminDashboardSettings from './pages/AdminDashboardSettings';
 
 
 export const PAGES = {
+    "AdminBloxofficeIntegration": AdminBloxofficeIntegration,
     "AdminBloxofficeTest": AdminBloxofficeTest,
     "AdminDashboard": AdminDashboard,
     "AdminDocumentation": AdminDocumentation,
@@ -81,7 +83,7 @@ export const PAGES = {
     "AdminSettings": AdminSettings,
     "AdminWaterfall": AdminWaterfall,
     "Home": Home,
-    "AdminBloxofficeIntegration": AdminBloxofficeIntegration,
+    "AdminDashboardSettings": AdminDashboardSettings,
 }
 
 export const pagesConfig = {
