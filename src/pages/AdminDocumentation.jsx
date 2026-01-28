@@ -37,7 +37,9 @@ export default function AdminDocumentation() {
             "SEO Management: Page-level metadata with AI-assisted generation",
             "Newsletter System: Email campaign creation and management",
             "Revenue Analytics: BLOXoffice integration for sales and revenue tracking",
-            "Marketing Tools: AI-powered content generation for campaigns and press materials"
+            "Marketing Tools: AI-powered content generation for campaigns and press materials",
+            "Waterfall & Rights Management: Investor payback tracking, distribution channel management",
+            "Merchandise Manager: Product catalog with NFT support via BLOXoffice marketplace"
           ]
         },
         {
@@ -120,6 +122,35 @@ export default function AdminDocumentation() {
             "Custom prompts with film context",
             "Copy to clipboard and download generated content"
           ]
+        },
+        {
+          title: "Waterfall & Rights Management Workflow",
+          bullets: [
+            "Create waterfall tiers with priority ordering (expense, investor, deferred, backend, profit share)",
+            "Track total obligations, amount paid, and remaining balance per tier",
+            "Calculate recoupment progress with visual indicators",
+            "Add distribution channels (FAST, TVOD, SVOD, AVOD, Theatrical, Airline, Cruise, Hotel)",
+            "Mark channels as BLOXoffice-managed for platform oversight",
+            "Set contract dates, revenue share percentages, and territory restrictions",
+            "Track channel status (pending, approved, active, inactive, rejected)",
+            "Send opt-out notices to BLOXoffice when leaving platform",
+            "Export waterfall data to Google Sheets for external analysis",
+            "Integrate with BLOXoffice revenue data for automatic attribution",
+            "Access BLOXoffice portals: artwork creation, physical media production, filmmaker dashboard",
+            "Future: Titlepool Rights Management integration for legal documents"
+          ]
+        },
+        {
+          title: "Merchandise Management Workflow",
+          bullets: [
+            "Add physical, digital, or NFT products with title, description, price, and images",
+            "Configure NFT-specific fields: contract address, metadata URL for serialized editions",
+            "Track stock quantities for physical items",
+            "Categorize products: apparel, collectible, poster, limited edition, NFT, other",
+            "Toggle active/inactive status per product",
+            "Sync products with BLOXoffice marketplace for integrated fulfillment",
+            "Set display order for storefront presentation"
+          ]
         }
       ]
     },
@@ -139,6 +170,10 @@ export default function AdminDocumentation() {
             "Revenue Analytics: BLOXoffice integration with diagnostic tool",
             "Marketing Assistant: Campaign, calendar, budget, outreach generation",
             "Publicist: Press release, social media, taglines, email, festival submission generation",
+            "Merchandise Manager: Product CRUD with image upload, pricing, stock tracking, NFT configuration",
+            "Waterfall Management: Tiered investor obligations with priority ordering and recoupment tracking",
+            "Distribution Channels: Multi-platform rights management (FAST, TVOD, SVOD, AVOD, Theatrical, etc.)",
+            "BLOXoffice Integration: Revenue sync, merchandise sync, opt-out notice system",
             "Admin Dashboard with statistics and quick actions",
             "Settings page for site configuration",
             "Roadmap page for feature planning"
@@ -156,6 +191,13 @@ export default function AdminDocumentation() {
         {
           title: "❌ Not Yet Implemented Features",
           bullets: [
+            "Titlepool Rights Management integration (planned for rights documents)",
+            "Google Sheets export for waterfall data (OAuth authorization needed)",
+            "Rights document expiration alerts and management",
+            "Automated waterfall payments from BLOXoffice revenue",
+            "Revenue attribution to specific waterfall tiers",
+            "Physical media production workflow (currently external BLOXoffice portal)",
+            "Artwork creation portal (currently external BLOXoffice portal)",
             "Automated email sequences or drip campaigns",
             "Fan engagement scoring automation (currently manual field)",
             "A/B testing for newsletters or campaigns",
@@ -172,6 +214,9 @@ export default function AdminDocumentation() {
           title: "Known Constraints & Assumptions",
           bullets: [
             "BLOXoffice API: Endpoint and authentication format requires verification with BLOXoffice support",
+            "Waterfall Payments: Manual tracking only - automated payments from BLOXoffice revenue not yet implemented",
+            "Google Sheets Export: Requires OAuth connector authorization (currently returns formatted data only)",
+            "Rights Documents: Entity exists but UI/upload workflow not implemented (future Titlepool integration)",
             "Fan Entity: Built-in User entity is separate from Fan entity (fans don't need accounts)",
             "Image Compression: Automatic for images >5MB, but no manual quality control",
             "Newsletter Targeting: Filters work, but actual sending is manual or requires custom backend function",
@@ -208,6 +253,10 @@ export default function AdminDocumentation() {
             "SEO: page_path*, meta_title*, meta_description*, meta_keywords, og_image, is_active",
             "SiteSettings: setting_key*, value*, description",
             "Newsletter: subject*, content*, status, target_tags[], target_patron_levels[], sent_count, sent_date",
+            "Merchandise: title*, product_type*, price*, image_url, stock_quantity, is_active, bloxoffice_product_id, nft_contract_address, nft_metadata_url, category, display_order",
+            "WaterfallTier: tier_name*, tier_order*, tier_type*, total_amount, amount_paid, percentage_share, recipient_name, recipient_email, is_recouped, notes",
+            "DistributionChannel: channel_name*, channel_type*, platform, status, managed_by_bloxoffice, contract_start_date, contract_end_date, revenue_share_percentage, territory, total_revenue",
+            "RightsDocument: document_name*, document_type*, file_url, expiration_date, related_channel_id, status, reminder_sent",
             "User (built-in): id, email, full_name, role (admin/user), created_date"
           ]
         },
@@ -238,7 +287,10 @@ export default function AdminDocumentation() {
           bullets: [
             "getRevenueAnalytics: Fetches data from BLOXoffice API with bearer token auth",
             "testBloxofficeConnection: Diagnostics for BLOXoffice API connectivity",
-            "generateSitemap: Creates XML sitemap from SEO entities"
+            "generateSitemap: Creates XML sitemap from SEO entities",
+            "syncMerchandise: Syncs merchandise products to BLOXoffice marketplace",
+            "sendBloxofficeOptOut: Sends opt-out notice to BLOXoffice platform",
+            "exportWaterfallToSheets: Formats waterfall data for Google Sheets export"
           ]
         },
         {
