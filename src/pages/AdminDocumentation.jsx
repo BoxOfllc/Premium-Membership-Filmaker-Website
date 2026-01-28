@@ -149,7 +149,11 @@ export default function AdminDocumentation() {
             "Categorize products: apparel, collectible, poster, limited edition, NFT, other",
             "Toggle active/inactive status per product",
             "Sync products with BLOXoffice marketplace for integrated fulfillment",
-            "Set display order for storefront presentation"
+            "Set display order for storefront presentation",
+            "Define custom product attributes (Size, Color, State, etc.) with dropdown, text, or number inputs",
+            "Configure unlimited custom options per product (e.g., T-shirt sizes: S, M, L, XL)",
+            "Mark attributes as required or optional",
+            "Attributes sync to BLOXoffice in custom_attributes object"
           ]
         }
       ]
@@ -170,7 +174,8 @@ export default function AdminDocumentation() {
             "Revenue Analytics: BLOXoffice integration with diagnostic tool",
             "Marketing Assistant: Campaign, calendar, budget, outreach generation",
             "Publicist: Press release, social media, taglines, email, festival submission generation",
-            "Merchandise Manager: Product CRUD with image upload, pricing, stock tracking, NFT configuration",
+            "Merchandise Manager: Product CRUD with image upload, pricing, stock tracking, NFT configuration, custom product attributes",
+            "Product Attributes: Flexible dropdown/text/number fields for product variants (size, color, state, etc.)",
             "Waterfall Management: Tiered investor obligations with priority ordering and recoupment tracking",
             "Distribution Channels: Multi-platform rights management (FAST, TVOD, SVOD, AVOD, Theatrical, etc.)",
             "BLOXoffice Integration: Revenue sync, merchandise sync, opt-out notice system",
@@ -253,7 +258,8 @@ export default function AdminDocumentation() {
             "SEO: page_path*, meta_title*, meta_description*, meta_keywords, og_image, is_active",
             "SiteSettings: setting_key*, value*, description",
             "Newsletter: subject*, content*, status, target_tags[], target_patron_levels[], sent_count, sent_date",
-            "Merchandise: title*, product_type*, price*, image_url, stock_quantity, is_active, bloxoffice_product_id, nft_contract_address, nft_metadata_url, category, display_order",
+            "Merchandise: title*, product_type*, price*, image_url, stock_quantity, is_active, bloxoffice_product_id, nft_contract_address, nft_metadata_url, category, display_order, custom_attributes{}",
+            "ProductAttribute: attribute_name*, attribute_type, options[], is_required, display_order, is_active",
             "WaterfallTier: tier_name*, tier_order*, tier_type*, total_amount, amount_paid, percentage_share, recipient_name, recipient_email, is_recouped, notes",
             "DistributionChannel: channel_name*, channel_type*, platform, status, managed_by_bloxoffice, contract_start_date, contract_end_date, revenue_share_percentage, territory, total_revenue",
             "RightsDocument: document_name*, document_type*, file_url, expiration_date, related_channel_id, status, reminder_sent",
@@ -356,7 +362,10 @@ export default function AdminDocumentation() {
             "Add backend functions in functions/*.js",
             "Extend Fan entity with custom fields",
             "Add new AI prompts to Marketing Assistant/Publicist",
-            "Create custom components in components/ directory"
+            "Create custom components in components/ directory",
+            "Define new product attributes for merchandise variants",
+            "Add distribution channels for new platforms (airline, cruise, hotel, etc.)",
+            "Create waterfall tiers for different investor structures"
           ]
         },
         {
@@ -387,6 +396,7 @@ export default function AdminDocumentation() {
 
   const quickLinks = [
     { title: "Base44 Documentation", url: "https://docs.base44.com", icon: ExternalLink },
+    { title: "BLOXoffice Integration", url: "/AdminBloxofficeIntegration", icon: ExternalLink },
     { title: "React Documentation", url: "https://react.dev", icon: ExternalLink },
     { title: "Tailwind CSS", url: "https://tailwindcss.com", icon: ExternalLink },
     { title: "shadcn/ui", url: "https://ui.shadcn.com", icon: ExternalLink }
@@ -481,27 +491,80 @@ export default function AdminDocumentation() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="grid md:grid-cols-4 gap-4">
+            <div className="grid md:grid-cols-5 gap-4">
               {quickLinks.map((link, index) => (
-                <a
-                  key={index}
-                  href={link.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2 p-3 rounded-lg bg-zinc-800/50 hover:bg-zinc-800 transition-colors text-zinc-300 hover:text-white"
-                >
-                  <link.icon className="w-4 h-4" />
-                  <span className="text-sm">{link.title}</span>
-                </a>
+                link.url.startsWith('http') ? (
+                  <a
+                    key={index}
+                    href={link.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2 p-3 rounded-lg bg-zinc-800/50 hover:bg-zinc-800 transition-colors text-zinc-300 hover:text-white"
+                  >
+                    <link.icon className="w-4 h-4" />
+                    <span className="text-sm">{link.title}</span>
+                  </a>
+                ) : (
+                  <Link
+                    key={index}
+                    to={link.url}
+                    className="flex items-center gap-2 p-3 rounded-lg bg-zinc-800/50 hover:bg-zinc-800 transition-colors text-zinc-300 hover:text-white"
+                  >
+                    <link.icon className="w-4 h-4" />
+                    <span className="text-sm">{link.title}</span>
+                  </Link>
+                )
               ))}
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* All Features Summary */}
+        <Card className="bg-zinc-900/50 border-zinc-800 mt-8">
+          <CardHeader>
+            <CardTitle className="text-white text-lg font-light">Complete Feature List</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid md:grid-cols-3 gap-6 text-sm">
+              <div>
+                <h4 className="text-red-400 font-medium mb-2">Content Management</h4>
+                <ul className="text-zinc-400 space-y-1">
+                  <li>• Media Manager</li>
+                  <li>• Fan Manager (Inner Circle)</li>
+                  <li>• Newsletter System</li>
+                  <li>• SEO Manager</li>
+                  <li>• Site Settings</li>
+                </ul>
+              </div>
+              <div>
+                <h4 className="text-red-400 font-medium mb-2">Business Operations</h4>
+                <ul className="text-zinc-400 space-y-1">
+                  <li>• Revenue Analytics</li>
+                  <li>• Waterfall & Rights Management</li>
+                  <li>• Merchandise Manager</li>
+                  <li>• Product Attributes System</li>
+                  <li>• BLOXoffice Integration</li>
+                </ul>
+              </div>
+              <div>
+                <h4 className="text-red-400 font-medium mb-2">Marketing & AI Tools</h4>
+                <ul className="text-zinc-400 space-y-1">
+                  <li>• AI Marketing Assistant</li>
+                  <li>• AI Publicist Toolkit</li>
+                  <li>• Campaign Planning</li>
+                  <li>• Content Generation</li>
+                  <li>• Press Release Creation</li>
+                </ul>
+              </div>
             </div>
           </CardContent>
         </Card>
 
         {/* Version Info */}
         <div className="mt-8 text-center text-zinc-600 text-sm">
-          <p>Documentation Last Updated: January 2026</p>
+          <p>Documentation Last Updated: January 28, 2026</p>
           <p className="mt-1">Platform: Base44 | Application: Seed of Doubt Filmmaker Website</p>
+          <p className="mt-1 text-zinc-700">Universal BLOXoffice Co-op Filmmaker Platform</p>
         </div>
       </div>
     </div>
