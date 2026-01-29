@@ -50,6 +50,7 @@
 import AdminBloxofficeIntegration from './pages/AdminBloxofficeIntegration';
 import AdminBloxofficeTest from './pages/AdminBloxofficeTest';
 import AdminDashboard from './pages/AdminDashboard';
+import AdminDashboardSettings from './pages/AdminDashboardSettings';
 import AdminDocumentation from './pages/AdminDocumentation';
 import AdminFans from './pages/AdminFans';
 import AdminMarketingAssistant from './pages/AdminMarketingAssistant';
@@ -63,13 +64,14 @@ import AdminSEO from './pages/AdminSEO';
 import AdminSettings from './pages/AdminSettings';
 import AdminWaterfall from './pages/AdminWaterfall';
 import Home from './pages/Home';
-import AdminDashboardSettings from './pages/AdminDashboardSettings';
+import __Layout from './Layout.jsx';
 
 
 export const PAGES = {
     "AdminBloxofficeIntegration": AdminBloxofficeIntegration,
     "AdminBloxofficeTest": AdminBloxofficeTest,
     "AdminDashboard": AdminDashboard,
+    "AdminDashboardSettings": AdminDashboardSettings,
     "AdminDocumentation": AdminDocumentation,
     "AdminFans": AdminFans,
     "AdminMarketingAssistant": AdminMarketingAssistant,
@@ -83,10 +85,10 @@ export const PAGES = {
     "AdminSettings": AdminSettings,
     "AdminWaterfall": AdminWaterfall,
     "Home": Home,
-    "AdminDashboardSettings": AdminDashboardSettings,
 }
 
 export const pagesConfig = {
     mainPage: "Home",
     Pages: PAGES,
+    Layout: __Layout,
 };
