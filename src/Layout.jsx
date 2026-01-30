@@ -11,8 +11,8 @@ export default function Layout({ children, currentPageName }) {
   const [isAdminPage, setIsAdminPage] = useState(false);
 
   // IMPORTANT: Replace these with your client's info
-  const CLIENT_IDENTIFIER = 'box_office_llc'; // Unique identifier for BLOXoffice LLC / Seed of Doubt
-  const CLIENT_NAME = 'Seed of Doubt - Box Office LLC'; // Display name
+  const CLIENT_IDENTIFIER = 'see_ofdoubt'; // Unique identifier for BLOXoffice LLC / Seed of Doubt
+  const CLIENT_NAME = 'Seed of Doubt - Available through BLOXoffice'; // Display name
   const CENTRAL_API_URL = 'https://ils.base44.app';
 
   useEffect(() => {
