@@ -3,7 +3,7 @@ import { base44 } from '@/api/base44Client';
 import { Link } from 'react-router-dom';
 import { 
   Image, Users, Mail, Settings, 
-  Upload, TrendingUp, UserPlus, FileText, BookOpen 
+  Upload, TrendingUp, UserPlus, FileText, BookOpen, Film 
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
@@ -168,6 +168,13 @@ export default function AdminDashboard() {
       icon: TrendingUp,
       href: '/AdminRoadmap',
       color: 'from-cyan-500 to-blue-500'
+    },
+    {
+      title: 'Marketing Plan',
+      description: 'Interactive Marketing & Distribution Planning tool',
+      icon: Film,
+      href: '/MarketingPlan',
+      color: 'from-red-500 to-orange-500'
     }
   ];
 
@@ -369,6 +376,9 @@ export default function AdminDashboard() {
                 </Link>
                 <Link to="/AdminRoadmap" className="block text-zinc-400 hover:text-red-400 transition-colors text-sm">
                   → 2.0 Feature Roadmap
+                </Link>
+                <Link to="/MarketingPlan" className="block text-zinc-400 hover:text-red-400 transition-colors text-sm">
+                  → Marketing & Distribution Planner
                 </Link>
                 <Link to="/AdminDashboardSettings" className="block text-zinc-400 hover:text-red-400 transition-colors text-sm">
                   → Dashboard Settings

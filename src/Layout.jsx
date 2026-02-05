@@ -33,7 +33,8 @@ export default function Layout({ children, currentPageName }) {
       'AdminBloxofficeIntegration',
       'AdminRoadmap',
       'AdminDashboardSettings',
-      'AdminBloxofficeTest'
+      'AdminBloxofficeTest',
+      'MarketingPlan'
     ];
     setIsAdminPage(adminPages.includes(currentPageName));
   }, [currentPageName]);

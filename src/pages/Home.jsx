@@ -4,6 +4,7 @@ import SEOHead from '../components/SEOHead';
 import HeroSection from '../components/home/HeroSection';
 import SynopsisSection from '../components/home/SynopsisSection';
 import PurchaseSection from '../components/home/PurchaseSection';
+import MerchandiseSection from '../components/home/MerchandiseSection';
 import GallerySection from '../components/home/GallerySection';
 import CastSection from '../components/home/CastSection';
 import NewsletterSignup from '../components/home/NewsletterSignup';
@@ -65,6 +66,7 @@ export default function Home() {
       <HeroSection trailerUrl={trailerUrl} heroImage={heroImage} />
       <SynopsisSection />
       <PurchaseSection bloxofficeUrl={bloxofficeUrl} />
+      <MerchandiseSection />
       <GallerySection images={media} />
       <CastSection />
       <NewsletterSignup />
