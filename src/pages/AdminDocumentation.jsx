@@ -155,6 +155,23 @@ export default function AdminDocumentation() {
             "Mark attributes as required or optional",
             "Attributes sync to BLOXoffice in custom_attributes object"
           ]
+        },
+        {
+          title: "External Website Merchandise Display & Purchase Workflow",
+          bullets: [
+            "Filmmaker website fetches merchandise via getBloxofficeMerchandise backend function",
+            "Function authenticates with BLOXoffice using BLOXOFFICE_API_KEY",
+            "BLOXoffice returns active PhysicalProduct items for the authenticated filmmaker",
+            "Merchandise displayed on filmmaker's home page with title, image, description, price, format",
+            "User clicks 'Buy Now' button to initiate purchase",
+            "initiateBloxofficeMerchandisePurchase backend function creates Stripe checkout session via BLOXoffice",
+            "User redirected to Stripe Checkout (hosted by BLOXoffice's Stripe account)",
+            "On successful payment, BLOXoffice webhook creates PhysicalProductPurchase record",
+            "BLOXoffice updates stock quantities and sends confirmation emails to buyer and filmmaker",
+            "Revenue split: 90% to filmmaker, 10% to BLOXoffice for external website sales",
+            "Filmmaker tracks orders via BLOXoffice dashboard (PhysicalProductPurchase entity)",
+            "All payments, fulfillment, and customer data managed by BLOXoffice platform"
+          ]
         }
       ]
     },
