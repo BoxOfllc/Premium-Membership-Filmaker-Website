@@ -178,7 +178,8 @@ export default function AdminDocumentation() {
             "Product Attributes: Flexible dropdown/text/number fields for product variants (size, color, state, etc.)",
             "Waterfall Management: Tiered investor obligations with priority ordering and recoupment tracking",
             "Distribution Channels: Multi-platform rights management (FAST, TVOD, SVOD, AVOD, Theatrical, etc.)",
-            "BLOXoffice Integration: Revenue sync, merchandise sync, opt-out notice system",
+            "BLOXoffice Integration: Full API integration for revenue sync, merchandise display/purchase, movie tickets, analytics",
+            "External Website Integration: Backend functions for displaying/purchasing merchandise and tickets from filmmaker websites",
             "Admin Dashboard with statistics and quick actions",
             "Settings page for site configuration",
             "Roadmap page for feature planning"
@@ -296,7 +297,9 @@ export default function AdminDocumentation() {
             "generateSitemap: Creates XML sitemap from SEO entities",
             "syncMerchandise: Syncs merchandise products to BLOXoffice marketplace",
             "sendBloxofficeOptOut: Sends opt-out notice to BLOXoffice platform",
-            "exportWaterfallToSheets: Formats waterfall data for Google Sheets export"
+            "exportWaterfallToSheets: Formats waterfall data for Google Sheets export",
+            "getBloxofficeMerchandise: Fetches active merchandise from BLOXoffice for display on filmmaker website",
+            "initiateBloxofficeMerchandisePurchase: Creates Stripe checkout session for merchandise via BLOXoffice"
           ]
         },
         {
@@ -307,7 +310,27 @@ export default function AdminDocumentation() {
             "Authentication: Base44 handles session management and token refresh",
             "CORS: Handled by Base44 platform",
             "Input Validation: Forms use required fields and type validation",
-            "File Uploads: Compressed before upload, no server-side validation beyond Base44"
+            "File Uploads: Compressed before upload, no server-side validation beyond Base44",
+            "BLOXoffice API Authentication: Uses FilmmakerAPIKey for secure server-to-server communication"
+          ]
+        },
+        {
+          title: "BLOXoffice Integration API",
+          bullets: [
+            "Authentication: BLOXOFFICE_API_KEY environment variable (FilmmakerAPIKey on BLOXoffice)",
+            "Base URL: https://film-plan-go.base44.app/api/functions/",
+            "listPhysicalProducts: Returns active merchandise for filmmaker (90/10 revenue split on external sales)",
+            "createMerchandiseCheckout: Creates Stripe checkout session for physical products",
+            "listSoftTickets: Returns movie ticket classes (ForeverVision, One-Time, Rental)",
+            "initiateSoftTicketPurchase: Creates Stripe checkout session for movie tickets",
+            "verifyTicketAccess: Validates QR codes/ticket codes and grants viewing access",
+            "getFilmmakerAnalyticsExternal: Returns sales analytics for filmmaker dashboards",
+            "Request Format: POST with JSON body, Authorization: Bearer <API_KEY> header",
+            "Response Format: JSON with data payload or error message",
+            "Revenue Attribution: External website sales attributed to filmmaker at 90% share",
+            "Order Tracking: PhysicalProductPurchase and SoftTicketPurchase entities on BLOXoffice",
+            "Email Notifications: Automatic buyer and filmmaker notifications on purchase",
+            "Stripe Integration: All payments processed through BLOXoffice's Stripe account"
           ]
         }
       ]
@@ -396,7 +419,7 @@ export default function AdminDocumentation() {
 
   const quickLinks = [
     { title: "Base44 Documentation", url: "https://docs.base44.com", icon: ExternalLink },
-    { title: "BLOXoffice Integration", url: "/AdminBloxofficeIntegration", icon: ExternalLink },
+    { title: "BLOXoffice Integration Specs", url: "/AdminBloxofficeIntegration", icon: ExternalLink },
     { title: "React Documentation", url: "https://react.dev", icon: ExternalLink },
     { title: "Tailwind CSS", url: "https://tailwindcss.com", icon: ExternalLink },
     { title: "shadcn/ui", url: "https://ui.shadcn.com", icon: ExternalLink }
