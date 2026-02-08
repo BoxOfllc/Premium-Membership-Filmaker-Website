@@ -437,6 +437,30 @@ export default function AdminDocumentation() {
             "Admin Access Denied: Verify user.role === 'admin' in User entity",
             "Function Errors: Check browser console and Base44 function logs"
           ]
+        },
+        {
+          title: "Filmmaker FAQ: BLOXoffice + Stripe Connect",
+          text: "Note: This version of the site does not use Stripe Connect, but when deployed as a template for other filmmakers using BLOXoffice, they will need to set up Stripe Connect for direct revenue payouts.",
+          bullets: [
+            "Q: What is Stripe Connect and why do I need it? A: Stripe Connect lets BLOXoffice pay your 80% revenue share directly to your bank via Stripe, without manual invoices or PayPal.",
+            "Q: Do I need a Stripe account first? A: Yes. You either connect your existing Stripe account or Stripe creates one for you during onboarding.",
+            "Q: Will I have my own login and control? A: Yes. You keep control of your Stripe account, see payouts, update bank details, and download reports in your own Stripe dashboard (Standard/Express account).",
+            "Q: How do payouts work? A: When someone buys a ticket to your film, BLOXoffice routes 80% of net revenue to your Stripe account on a schedule defined in Stripe (daily/weekly/monthly).",
+            "Q: What about fees? A: Card processing fees plus small Connect fees are taken out before your 80% is calculated or paid; BLOXoffice covers its own platform costs from its 10% share.",
+            "Q: What do I have to provide during onboarding? A: You'll need legal name, business type, tax information, and bank account or debit card for payouts to satisfy KYC/AML checks."
+          ]
+        },
+        {
+          title: "Step-by-Step Guide: Filmmaker Onboarding",
+          bullets: [
+            "1. Receive invite link from BLOXoffice - BLOXoffice sends you a secure 'Connect with Stripe' or 'Complete payout setup' link.",
+            "2. Open the Stripe onboarding page - Click the link; you'll land on Stripe's hosted onboarding, branded as BLOXoffice payouts.",
+            "3. Choose account type - Either sign into an existing Stripe account or create a new one. Confirm your country and business type (individual/sole proprietor, LLC, etc.).",
+            "4. Enter personal and business details - Legal name, address, date of birth. Business name and website (can be your film site or social profile if indie).",
+            "5. Provide payout details - Add a bank account or debit card for payouts. Confirm payout schedule (as allowed by BLOXoffice settings).",
+            "6. Finish and return to BLOXoffice - Once Stripe says 'Done' or 'Return to BLOXoffice,' you'll be redirected and your account is linked.",
+            "7. Verify everything is active - In BLOXoffice, your payout status should show as 'Active' or similar. In Stripe, you should see the BLOXoffice platform under 'Settings → Authorized applications' (wording may vary)."
+          ]
         }
       ]
     }
