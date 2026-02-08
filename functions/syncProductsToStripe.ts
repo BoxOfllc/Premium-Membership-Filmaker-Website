@@ -31,39 +31,74 @@ Deno.serve(async (req) => {
 
     for (const productData of products) {
       try {
-        const stripeProduct = await stripe.products.create({
-          name: productData.name,
-          description: productData.description || '',
-          metadata: {
-            ...productData.metadata,
-            campaign: productData.metadata.campaign || '',
-            referral_partner: productData.metadata.referral_partner || '',
-          },
-        });
+        let stripeProduct;
+        let stripePrice;
 
-        const stripePrice = await stripe.prices.create({
-          product: stripeProduct.id,
-          unit_amount: Math.round(productData.price * 100),
-          currency: 'usd',
-          metadata: productData.metadata,
-        });
+        if (productData.stripe_product_id) {
+          // Product exists in Stripe - update it
+          stripeProduct = await stripe.products.update(
+            productData.stripe_product_id,
+            {
+              name: productData.name,
+              description: productData.description || '',
+              metadata: productData.metadata || {},
+              tax_code: productData.tax_code || undefined,
+            }
+          );
+          
+          // Create new price (Stripe best practice)
+          stripePrice = await stripe.prices.create({
+            product: stripeProduct.id,
+            unit_amount: Math.round(productData.price * 100),
+            currency: 'usd',
+            metadata: productData.metadata || {},
+          });
 
-        await base44.entities.Merchandise.update(productData.id, {
+          await stripe.products.update(stripeProduct.id, {
+            default_price: stripePrice.id,
+          });
+
+          console.log('✓ Updated Stripe product:', stripeProduct.id, productData.name);
+
+        } else {
+          // Product doesn't exist - create new
+          stripeProduct = await stripe.products.create({
+            name: productData.name,
+            description: productData.description || '',
+            metadata: productData.metadata || {},
+            tax_code: productData.tax_code || undefined,
+          });
+
+          stripePrice = await stripe.prices.create({
+            product: stripeProduct.id,
+            unit_amount: Math.round(productData.price * 100),
+            currency: 'usd',
+            metadata: productData.metadata || {},
+          });
+
+          await stripe.products.update(stripeProduct.id, {
+            default_price: stripePrice.id,
+          });
+
+          console.log('✓ Created Stripe product:', stripeProduct.id, productData.name);
+        }
+
+        await base44.asServiceRole.entities.Merchandise.update(productData.id, {
           stripe_product_id: stripeProduct.id,
           stripe_price_id: stripePrice.id,
           last_synced: new Date().toISOString(),
         });
 
         results.push({
+          id: productData.id,
           name: productData.name,
           stripe_product_id: stripeProduct.id,
           stripe_price_id: stripePrice.id,
           success: true,
         });
 
-        console.log('✓ Created Stripe product:', stripeProduct.id, productData.name);
       } catch (error) {
-        console.error('✗ Error creating product:', productData.name, error);
+        console.error('✗ Error syncing product:', productData.name, error);
         errors.push({
           name: productData.name,
           error: error.message,
