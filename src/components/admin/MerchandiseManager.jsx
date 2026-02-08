@@ -9,7 +9,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Trash2, Download, Copy, Check, Package, Sparkles } from 'lucide-react';
+import { Trash2, Download, Copy, Check, Package, Sparkles, Pencil } from 'lucide-react';
+import { Switch } from '@/components/ui/switch';
 
 export default function MerchandiseManager() {
   const [products, setProducts] = useState([]);
@@ -17,6 +18,7 @@ export default function MerchandiseManager() {
   const [syncing, setSyncing] = useState(false);
   const [copied, setCopied] = useState(false);
   const [activeTab, setActiveTab] = useState('products');
+  const [editingProductId, setEditingProductId] = useState(null);
   
   const [formData, setFormData] = useState({
     title: '',
@@ -26,6 +28,7 @@ export default function MerchandiseManager() {
     image_url: '',
     stock_quantity: '',
     tax_code: '',
+    is_active: true,
     custom_attributes: {
       film: 'Seed of Doubt',
       edition: 'forevervision',
@@ -53,14 +56,14 @@ export default function MerchandiseManager() {
   };
 
   const addProduct = async () => {
-    const { title, price, product_type, description, image_url, stock_quantity, tax_code, custom_attributes } = formData;
+    const { title, price, product_type, description, image_url, stock_quantity, tax_code, is_active, custom_attributes } = formData;
 
     if (!title || !price || !product_type) {
       alert('Please fill in Product Name, Price, and Type');
       return;
     }
 
-    const newProduct = {
+    const productData = {
       title,
       price: parseFloat(price),
       product_type,
@@ -68,22 +71,28 @@ export default function MerchandiseManager() {
       image_url,
       stock_quantity: stock_quantity ? parseInt(stock_quantity) : null,
       tax_code: tax_code || undefined,
+      is_active,
       custom_attributes: {
         ...custom_attributes,
         campaign: custom_attributes.campaign || undefined,
         referral_partner: custom_attributes.referral_partner || undefined,
       },
-      is_active: true,
     };
 
     try {
       setLoading(true);
-      await base44.entities.Merchandise.create(newProduct);
+      if (editingProductId) {
+        await base44.entities.Merchandise.update(editingProductId, productData);
+      } else {
+        await base44.entities.Merchandise.create(productData);
+      }
       await loadProducts();
       clearForm();
+      setEditingProductId(null);
+      setActiveTab('products');
     } catch (error) {
-      console.error('Error creating product:', error);
-      alert('Error creating product: ' + error.message);
+      console.error('Error saving product:', error);
+      alert('Error saving product: ' + error.message);
     } finally {
       setLoading(false);
     }
@@ -144,6 +153,29 @@ export default function MerchandiseManager() {
     }
   };
 
+  const editProduct = (product) => {
+    setFormData({
+      title: product.title,
+      price: product.price.toString(),
+      product_type: product.product_type,
+      description: product.description || '',
+      image_url: product.image_url || '',
+      stock_quantity: product.stock_quantity ? product.stock_quantity.toString() : '',
+      tax_code: product.tax_code || '',
+      is_active: product.is_active !== undefined ? product.is_active : true,
+      custom_attributes: {
+        film: product.custom_attributes?.film || 'Seed of Doubt',
+        edition: product.custom_attributes?.edition || 'forevervision',
+        channel: product.custom_attributes?.channel || 'website_direct',
+        territory: product.custom_attributes?.territory || 'US',
+        campaign: product.custom_attributes?.campaign || '',
+        referral_partner: product.custom_attributes?.referral_partner || '',
+      },
+    });
+    setEditingProductId(product.id);
+    setActiveTab('add');
+  };
+
   const clearForm = () => {
     setFormData({
       title: '',
@@ -153,6 +185,7 @@ export default function MerchandiseManager() {
       image_url: '',
       stock_quantity: '',
       tax_code: '',
+      is_active: true,
       custom_attributes: {
         film: 'Seed of Doubt',
         edition: 'forevervision',
@@ -162,6 +195,7 @@ export default function MerchandiseManager() {
         referral_partner: '',
       },
     });
+    setEditingProductId(null);
   };
 
   const exportToJSON = () => {
@@ -293,6 +327,9 @@ export default function MerchandiseManager() {
                                 BLOXoffice Synced
                               </Badge>
                             )}
+                            <Badge variant={product.is_active ? "default" : "secondary"} className="text-xs">
+                              {product.is_active ? 'Active' : 'Inactive'}
+                            </Badge>
                           </div>
 
                           <p className="text-zinc-400 mb-4">
@@ -336,14 +373,24 @@ export default function MerchandiseManager() {
                           )}
                         </div>
 
-                        <Button
-                          onClick={() => deleteProduct(product.id)}
-                          variant="ghost"
-                          size="icon"
-                          className="text-red-400 hover:text-red-300 hover:bg-zinc-700"
-                        >
-                          <Trash2 className="h-5 w-5" />
-                        </Button>
+                        <div className="flex gap-2">
+                          <Button
+                            onClick={() => editProduct(product)}
+                            variant="ghost"
+                            size="icon"
+                            className="text-blue-400 hover:text-blue-300 hover:bg-zinc-700"
+                          >
+                            <Pencil className="h-5 w-5" />
+                          </Button>
+                          <Button
+                            onClick={() => deleteProduct(product.id)}
+                            variant="ghost"
+                            size="icon"
+                            className="text-red-400 hover:text-red-300 hover:bg-zinc-700"
+                          >
+                            <Trash2 className="h-5 w-5" />
+                          </Button>
+                        </div>
                       </div>
                     </CardContent>
                   </Card>
@@ -356,9 +403,11 @@ export default function MerchandiseManager() {
         <TabsContent value="add">
           <Card className="bg-zinc-900 border-zinc-800">
             <CardHeader>
-              <CardTitle className="text-white">Add New Product</CardTitle>
+              <CardTitle className="text-white">
+                {editingProductId ? 'Edit Product' : 'Add New Product'}
+              </CardTitle>
               <CardDescription className="text-zinc-400">
-                Create a new merchandise item or digital product
+                {editingProductId ? 'Update product details' : 'Create a new merchandise item or digital product'}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
@@ -417,6 +466,20 @@ export default function MerchandiseManager() {
                     onChange={(e) => setFormData({ ...formData, image_url: e.target.value })}
                     className="bg-zinc-800 border-zinc-700 text-white"
                   />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="isActive" className="text-zinc-300">Active Status</Label>
+                  <div className="flex items-center gap-3 pt-2">
+                    <Switch
+                      id="isActive"
+                      checked={formData.is_active}
+                      onCheckedChange={(checked) => setFormData({ ...formData, is_active: checked })}
+                    />
+                    <span className="text-sm text-zinc-400">
+                      {formData.is_active ? 'Product is active and visible' : 'Product is inactive'}
+                    </span>
+                  </div>
                 </div>
 
                 <div className="space-y-2">
@@ -551,10 +614,10 @@ export default function MerchandiseManager() {
 
               <div className="flex gap-4">
                 <Button onClick={addProduct} disabled={loading} className="bg-red-600 hover:bg-red-700">
-                  {loading ? 'Adding...' : 'Add Product'}
+                  {loading ? (editingProductId ? 'Updating...' : 'Adding...') : (editingProductId ? 'Update Product' : 'Add Product')}
                 </Button>
                 <Button onClick={clearForm} variant="outline" className="border-zinc-700 text-zinc-300 hover:bg-zinc-800">
-                  Clear Form
+                  {editingProductId ? 'Cancel Edit' : 'Clear Form'}
                 </Button>
               </div>
             </CardContent>
