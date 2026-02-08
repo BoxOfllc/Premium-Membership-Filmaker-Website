@@ -254,6 +254,10 @@ export default function MerchandiseManager() {
                     <Sparkles className="mr-2 h-4 w-4" />
                     {syncing ? 'Syncing...' : 'Sync to Stripe'}
                   </Button>
+                  <Button onClick={syncToBLOXoffice} disabled={syncing} size="sm" className="bg-blue-600 hover:bg-blue-700">
+                    <Sparkles className="mr-2 h-4 w-4" />
+                    {syncing ? 'Syncing...' : 'Sync to BLOXoffice'}
+                  </Button>
                 </div>
               </div>
             </CardHeader>
@@ -269,6 +273,9 @@ export default function MerchandiseManager() {
                 products.map((product) => (
                   <Card key={product.id} className="bg-zinc-800 border-zinc-700 hover:border-zinc-600 transition-colors">
                     <CardContent className="pt-6">
+                      {product.image_url && (
+                        <img src={product.image_url} alt={product.title} className="w-24 h-24 object-cover rounded-md mb-4" />
+                      )}
                       <div className="flex items-start justify-between">
                         <div className="flex-1">
                           <div className="flex items-center gap-3 mb-2">
@@ -279,6 +286,11 @@ export default function MerchandiseManager() {
                             {product.stripe_product_id && (
                               <Badge variant="outline" className="text-xs border-green-500 text-green-400">
                                 Stripe Synced
+                              </Badge>
+                            )}
+                            {product.bloxoffice_product_id && (
+                              <Badge variant="outline" className="text-xs border-blue-500 text-blue-400">
+                                BLOXoffice Synced
                               </Badge>
                             )}
                           </div>
@@ -397,6 +409,17 @@ export default function MerchandiseManager() {
                 </div>
 
                 <div className="space-y-2">
+                  <Label htmlFor="productImageUrl" className="text-zinc-300">Image URL</Label>
+                  <Input
+                    id="productImageUrl"
+                    placeholder="https://example.com/image.jpg"
+                    value={formData.image_url}
+                    onChange={(e) => setFormData({ ...formData, image_url: e.target.value })}
+                    className="bg-zinc-800 border-zinc-700 text-white"
+                  />
+                </div>
+
+                <div className="space-y-2">
                   <Label htmlFor="stockQuantity" className="text-zinc-300">Stock Quantity (Physical Only)</Label>
                   <Input
                     id="stockQuantity"
@@ -511,6 +534,18 @@ export default function MerchandiseManager() {
                     }
                     className="bg-zinc-800 border-zinc-700 text-white"
                   />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="taxCode" className="text-zinc-300">Stripe Tax Code (optional)</Label>
+                  <Input
+                    id="taxCode"
+                    placeholder="e.g., txcd_99000000"
+                    value={formData.tax_code}
+                    onChange={(e) => setFormData({ ...formData, tax_code: e.target.value })}
+                    className="bg-zinc-800 border-zinc-700 text-white"
+                  />
+                  <p className="text-xs text-zinc-500">Refer to <a href="https://docs.stripe.com/tax/tax-codes" target="_blank" rel="noopener noreferrer" className="underline hover:text-white">Stripe Tax Codes</a> for details.</p>
                 </div>
               </div>
 

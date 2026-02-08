@@ -20,7 +20,12 @@ export default function AdminRoadmap() {
       },
       {
         title: 'Multi-Format Purchase Options',
-        description: 'ForeverVision NFT, DVD, and VHS options with BLOXoffice integration',
+        description: 'ForeverVision NFT, Collector\'s Edition, DVD, and Blu-Ray with dual Stripe/BLOXoffice integration',
+        category: 'E-commerce'
+      },
+      {
+        title: 'Homepage Merchandise Carousel',
+        description: 'Dynamic carousel showcasing exclusive collectibles with direct purchase',
         category: 'E-commerce'
       },
       {
