@@ -23,7 +23,9 @@ export default function MerchandiseManager() {
     price: '',
     product_type: '',
     description: '',
+    image_url: '',
     stock_quantity: '',
+    tax_code: '',
     custom_attributes: {
       film: 'Seed of Doubt',
       edition: 'forevervision',
@@ -51,7 +53,7 @@ export default function MerchandiseManager() {
   };
 
   const addProduct = async () => {
-    const { title, price, product_type, description, stock_quantity, custom_attributes } = formData;
+    const { title, price, product_type, description, image_url, stock_quantity, tax_code, custom_attributes } = formData;
 
     if (!title || !price || !product_type) {
       alert('Please fill in Product Name, Price, and Type');
@@ -63,7 +65,9 @@ export default function MerchandiseManager() {
       price: parseFloat(price),
       product_type,
       description,
+      image_url,
       stock_quantity: stock_quantity ? parseInt(stock_quantity) : null,
+      tax_code: tax_code || undefined,
       custom_attributes: {
         ...custom_attributes,
         campaign: custom_attributes.campaign || undefined,
@@ -104,10 +108,12 @@ export default function MerchandiseManager() {
     try {
       const productsToSync = products.map((p) => ({
         id: p.id,
+        stripe_product_id: p.stripe_product_id,
         name: p.title,
         description: p.description,
         price: p.price,
         metadata: p.custom_attributes || {},
+        tax_code: p.tax_code || undefined,
       }));
 
       const response = await base44.functions.invoke('syncProductsToStripe', {
@@ -144,7 +150,9 @@ export default function MerchandiseManager() {
       price: '',
       product_type: '',
       description: '',
+      image_url: '',
       stock_quantity: '',
+      tax_code: '',
       custom_attributes: {
         film: 'Seed of Doubt',
         edition: 'forevervision',
