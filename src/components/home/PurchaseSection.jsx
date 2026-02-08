@@ -3,15 +3,10 @@ import { base44 } from '@/api/base44Client';
 import { motion } from 'framer-motion';
 import { ExternalLink, Disc, Sparkles, Play, Film } from 'lucide-react';
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 export default function PurchaseSection() {
   const [loading, setLoading] = useState(false);
   const [bloxofficeData, setBloxofficeData] = useState(null);
-  const [showEmailDialog, setShowEmailDialog] = useState(false);
-  const [selectedTicket, setSelectedTicket] = useState(null);
-  const [email, setEmail] = useState('');
 
   const purchaseOptions = [
     {
@@ -85,13 +80,20 @@ export default function PurchaseSection() {
   };
 
   const handlePurchase = async (option) => {
-    if (option.type === 'ticket') {
-      setSelectedTicket(option);
-      setShowEmailDialog(true);
-    } else {
-      // Stripe merchandise checkout
-      setLoading(true);
-      try {
+    setLoading(true);
+    try {
+      if (option.type === 'ticket') {
+        const response = await base44.functions.invoke('initiateBloxofficeTicketCheckout', {
+          ticketType: option.ticketType,
+          buyerEmail: ''
+        });
+
+        if (response.data && response.data.success && response.data.checkout?.checkout_url) {
+          window.location.href = response.data.checkout.checkout_url;
+        } else {
+          alert('Checkout failed. Please try again.');
+        }
+      } else {
         const merchandise = await base44.entities.Merchandise.filter({ 
           stripe_product_id: option.stripeProductId 
         });
@@ -106,36 +108,12 @@ export default function PurchaseSection() {
         } else {
           alert('Product not found. Please contact support.');
         }
-      } catch (error) {
-        console.error('Error during checkout:', error);
-        alert('Failed to initiate checkout. Please try again.');
-      } finally {
-        setLoading(false);
-      }
-    }
-  };
-
-  const handleTicketCheckout = async () => {
-    if (!email || !selectedTicket) return;
-
-    setLoading(true);
-    try {
-      const response = await base44.functions.invoke('initiateBloxofficeTicketCheckout', {
-        ticketType: selectedTicket.ticketType,
-        buyerEmail: email
-      });
-
-      if (response.data && response.data.success && response.data.checkout?.checkout_url) {
-        window.location.href = response.data.checkout.checkout_url;
-      } else {
-        alert('Checkout failed. Please try again.');
       }
     } catch (error) {
-      console.error('Error during ticket checkout:', error);
-      alert('Unable to process checkout. Please try again.');
+      console.error('Error during checkout:', error);
+      alert('Failed to initiate checkout. Please try again.');
     } finally {
       setLoading(false);
-      setShowEmailDialog(false);
     }
   };
 
@@ -255,33 +233,6 @@ export default function PurchaseSection() {
           </motion.div>
         </div>
       </section>
-
-      <Dialog open={showEmailDialog} onOpenChange={setShowEmailDialog}>
-        <DialogContent className="bg-zinc-900 border-zinc-800">
-          <DialogHeader>
-            <DialogTitle className="text-white">Enter Your Email</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4 pt-4">
-            <p className="text-zinc-400 text-sm">
-              Enter your email to proceed with purchasing {selectedTicket?.title}
-            </p>
-            <Input
-              type="email"
-              placeholder="your@email.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="bg-zinc-800 border-zinc-700 text-white"
-            />
-            <Button
-              onClick={handleTicketCheckout}
-              disabled={loading || !email}
-              className="w-full bg-red-600 hover:bg-red-700"
-            >
-              {loading ? 'Processing...' : 'Continue to Checkout'}
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
     </>
   );
 }

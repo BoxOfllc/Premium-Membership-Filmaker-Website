@@ -3,7 +3,7 @@ import { base44 } from '@/api/base44Client';
 import { Link } from 'react-router-dom';
 import { 
   ArrowLeft, Plus, Trash2, Sparkles, ExternalLink,
-  Search, Loader2, Check
+  Search, Loader2, Check, Image as ImageIcon
 } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,6 +19,9 @@ export default function AdminSEO() {
   const [showAdd, setShowAdd] = useState(false);
   const [editingPage, setEditingPage] = useState(null);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [mediaAssets, setMediaAssets] = useState([]);
+  const [showMediaPicker, setShowMediaPicker] = useState(false);
+  const [selectedImage, setSelectedImage] = useState(null);
 
   useEffect(() => {
     checkAuth();
@@ -38,13 +41,23 @@ export default function AdminSEO() {
 
   const loadSEO = async () => {
     try {
-      const data = await base44.entities.SEO.list('-created_date');
-      setSeoPages(data);
+      const [seoData, mediaData] = await Promise.all([
+        base44.entities.SEO.list('-created_date'),
+        base44.entities.MediaAsset.list('-created_date')
+      ]);
+      setSeoPages(seoData);
+      setMediaAssets(mediaData);
     } catch (error) {
       console.error('Error loading SEO:', error);
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const handleImageSelect = (asset) => {
+    setSelectedImage(asset.file_url);
+    document.getElementById('og_image').value = asset.file_url;
+    setShowMediaPicker(false);
   };
 
   const handleSubmit = async (e) => {
@@ -238,13 +251,46 @@ export default function AdminSEO() {
                     </div>
                     <div>
                       <Label htmlFor="og_image" className="text-zinc-400">Open Graph Image URL</Label>
-                      <Input
-                        id="og_image"
-                        name="og_image"
-                        placeholder="https://..."
-                        defaultValue={editingPage?.og_image}
-                        className="bg-zinc-800 border-zinc-700 text-white"
-                      />
+                      <div className="flex gap-2">
+                        <Input
+                          id="og_image"
+                          name="og_image"
+                          placeholder="https://... or select from media manager"
+                          defaultValue={editingPage?.og_image}
+                          className="bg-zinc-800 border-zinc-700 text-white flex-1"
+                        />
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={() => setShowMediaPicker(!showMediaPicker)}
+                          className="border-zinc-700 text-zinc-300 hover:bg-zinc-800"
+                        >
+                          <ImageIcon className="w-4 h-4" />
+                        </Button>
+                      </div>
+                      {showMediaPicker && (
+                        <div className="mt-2 p-3 bg-zinc-800 border border-zinc-700 rounded-lg max-h-64 overflow-y-auto">
+                          <p className="text-xs text-zinc-400 mb-2">Select from Media Manager:</p>
+                          <div className="grid grid-cols-3 gap-2">
+                            {mediaAssets.map((asset) => (
+                              <div
+                                key={asset.id}
+                                onClick={() => handleImageSelect(asset)}
+                                className="relative group cursor-pointer rounded-md overflow-hidden hover:ring-2 hover:ring-red-500 transition-all"
+                              >
+                                <img
+                                  src={asset.file_url}
+                                  alt={asset.title}
+                                  className="w-full h-20 object-cover"
+                                />
+                                <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                  <Check className="w-5 h-5 text-white" />
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
                     </div>
                     <div className="flex items-center gap-2">
                       <Switch 
