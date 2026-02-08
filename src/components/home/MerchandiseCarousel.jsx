@@ -69,9 +69,12 @@ export default function MerchandiseCarousel() {
           <span className="text-xs tracking-[0.4em] uppercase text-red-500/80 mb-4 block">
             Official Merchandise
           </span>
-          <h2 className="text-4xl md:text-5xl font-extralight text-white tracking-tight">
+          <h2 className="text-4xl md:text-5xl font-extralight text-white tracking-tight mb-4">
             Exclusive Collectibles
           </h2>
+          <a href="/Merchandise" className="inline-block text-zinc-400 hover:text-white transition-colors text-sm">
+            View Full Collection →
+          </a>
         </motion.div>
 
         <Carousel
