@@ -65,6 +65,7 @@ import AdminSettings from './pages/AdminSettings';
 import AdminWaterfall from './pages/AdminWaterfall';
 import Home from './pages/Home';
 import MarketingPlan from './pages/MarketingPlan';
+import Merchandise from './pages/Merchandise';
 import __Layout from './Layout.jsx';
 
 
@@ -87,6 +88,7 @@ export const PAGES = {
     "AdminWaterfall": AdminWaterfall,
     "Home": Home,
     "MarketingPlan": MarketingPlan,
+    "Merchandise": Merchandise,
 }
 
 export const pagesConfig = {
