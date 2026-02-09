@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export default function AdminSettings() {
   const [settings, setSettings] = useState({});
@@ -14,6 +15,7 @@ export default function AdminSettings() {
 
 
   const settingsConfig = [
+    { key: 'bloxoffice_environment', label: 'BLOXoffice Environment', description: 'Toggle between Test and Live mode. Test mode must be completed before going live.', type: 'select', options: ['test', 'live'] },
     { key: 'trailer_url', label: 'Trailer URL', description: 'YouTube or Vimeo embed URL', placeholder: 'https://www.youtube.com/embed/...' },
     { key: 'hero_image_url', label: 'Hero Image URL', description: 'Main background image for homepage', placeholder: 'https://...' },
     { key: 'bloxoffice_url', label: 'BLOXoffice URL', description: 'Link to your film on BLOXoffice', placeholder: 'https://bloxoffice.net/MovieDetails?movie=...' },
@@ -131,13 +133,32 @@ export default function AdminSettings() {
                       {config.label}
                     </Label>
                     <p className="text-xs text-zinc-600 mb-2">{config.description}</p>
-                    <Input
-                      id={config.key}
-                      value={settings[config.key] || ''}
-                      onChange={(e) => handleChange(config.key, e.target.value)}
-                      placeholder={config.placeholder}
-                      className="bg-zinc-800 border-zinc-700 text-white"
-                    />
+                    
+                    {config.type === 'select' ? (
+                      <Select
+                        value={settings[config.key] || 'test'}
+                        onValueChange={(value) => handleChange(config.key, value)}
+                      >
+                        <SelectTrigger className="bg-zinc-800 border-zinc-700 text-white">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {config.options.map((option) => (
+                            <SelectItem key={option} value={option}>
+                              {option === 'test' ? '🧪 Test Mode' : '🚀 Live Mode'}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    ) : (
+                      <Input
+                        id={config.key}
+                        value={settings[config.key] || ''}
+                        onChange={(e) => handleChange(config.key, e.target.value)}
+                        placeholder={config.placeholder}
+                        className="bg-zinc-800 border-zinc-700 text-white"
+                      />
+                    )}
                   </div>
                 ))}
 
