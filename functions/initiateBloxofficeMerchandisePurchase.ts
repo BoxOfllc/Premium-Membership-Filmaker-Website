@@ -15,7 +15,15 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Missing required fields: product_id and quantity' }, { status: 400 });
     }
 
-    const BLOXOFFICE_API_KEY = Deno.env.get('BLOXOFFICE_API_KEY');
+    // Get environment-appropriate API key
+    const settings = await base44.asServiceRole.entities.SiteSettings.filter({
+      setting_key: 'bloxoffice_environment'
+    });
+    const environment = settings && settings.length > 0 ? settings[0].value : 'live';
+    const BLOXOFFICE_API_KEY = environment === 'test' 
+      ? Deno.env.get('BLOXOFFICE_TEST_API_KEY')
+      : Deno.env.get('BLOXOFFICE_API_KEY');
+    
     if (!BLOXOFFICE_API_KEY) {
       return Response.json({ error: 'BLOXoffice API key not configured' }, { status: 500 });
     }
