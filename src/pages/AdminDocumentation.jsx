@@ -373,12 +373,15 @@ export default function AdminDocumentation() {
         {
           title: "Configuration & Environment Variables",
           bullets: [
-            "BLOXOFFICE_API_KEY: Required for BLOXoffice ticket sales and revenue analytics",
+            "BLOXOFFICE_API_KEY: Required for BLOXoffice ticket sales and revenue analytics (LIVE mode)",
+            "BLOXOFFICE_TEST_API_KEY: Required for BLOXoffice test environment (TEST mode)",
             "BLOXOFFICE_MOVIE_ID: Movie identifier for BLOXoffice (default: 6987ec81c4c27593a98b64ae)",
             "BLOXOFFICE_BASE_URL: Base URL for BLOXoffice API (https://bloxoffice.net/functions/)",
             "STRIPE_SECRET_KEY: Required for direct merchandise sales (DVD, Blu-Ray) via Stripe Checkout",
             "BASE44_APP_ID: Auto-populated by platform",
-            "Configuration via SiteSettings entity for dynamic values"
+            "Configuration via SiteSettings entity for dynamic values",
+            "Environment Mode Toggle: Stored in SiteSettings (bloxoffice_environment: 'test' or 'live')",
+            "IMPORTANT: Filmmakers must submit their BLOXoffice-generated API keys to the app admin for secure backend configuration"
           ]
         },
         {
