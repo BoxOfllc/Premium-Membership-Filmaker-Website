@@ -4,7 +4,14 @@ Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
     
-    const apiKey = Deno.env.get('BLOXOFFICE_API_KEY');
+    // Get environment-appropriate API key
+    const settings = await base44.asServiceRole.entities.SiteSettings.filter({
+      setting_key: 'bloxoffice_environment'
+    });
+    const environment = settings && settings.length > 0 ? settings[0].value : 'live';
+    const apiKey = environment === 'test' 
+      ? Deno.env.get('BLOXOFFICE_TEST_API_KEY')
+      : Deno.env.get('BLOXOFFICE_API_KEY');
     const movieId = Deno.env.get('BLOXOFFICE_MOVIE_ID') || '6987ec81c4c27593a98b64ae';
 
     if (!apiKey) {
