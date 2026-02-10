@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 
 export default function SynopsisSection() {
   return (
-    <section id="synopsis" className="relative py-32 bg-black">
+    <section id="about" className="relative py-32 bg-black">
       {/* Subtle gradient background */}
       <div className="absolute inset-0 bg-gradient-to-b from-black via-zinc-950 to-black" />
       

@@ -42,7 +42,7 @@ const crew = [
 
 export default function CastSection() {
   return (
-    <section className="relative py-32 bg-black">
+    <section id="cast" className="relative py-32 bg-black">
       <div className="max-w-6xl mx-auto px-6">
         {/* Cast */}
         <motion.div

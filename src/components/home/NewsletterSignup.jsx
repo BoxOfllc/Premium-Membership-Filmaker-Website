@@ -31,14 +31,9 @@ export default function NewsletterSignup() {
 
         // Send notification email via backend function
         try {
-          await base44.integrations.Core.SendEmail({
-            from_name: 'Seed of Doubt',
-            to: Deno.env.get('NOTIFICATION_EMAIL') || 'notifications@seedofdoubtmovie.com',
-            subject: 'New Inner Circle Signup',
-            body: `<p><strong>New subscriber to the Inner Circle:</strong></p>
-                   <p>Email: ${email.toLowerCase()}</p>
-                   <p>Name: ${name || 'Not provided'}</p>
-                   <p>Source: Website</p>`
+          await base44.functions.invoke('sendNewsletterNotification', {
+            email: email.toLowerCase(),
+            name: name || null
           });
         } catch (emailError) {
           console.error('Failed to send notification email:', emailError);
@@ -54,7 +49,7 @@ export default function NewsletterSignup() {
   };
 
   return (
-    <section className="relative py-32 bg-gradient-to-b from-zinc-950 to-black">
+    <section id="contact" className="relative py-32 bg-gradient-to-b from-zinc-950 to-black">
       <div className="max-w-2xl mx-auto px-6 text-center">
         <motion.div
           initial={{ opacity: 0, y: 30 }}

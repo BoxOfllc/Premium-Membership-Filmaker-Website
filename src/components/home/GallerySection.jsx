@@ -21,7 +21,7 @@ export default function GallerySection({ images = [] }) {
   if (displayImages.length === 0) return null;
 
   return (
-    <section className="relative py-32 bg-zinc-950">
+    <section id="gallery" className="relative py-32 bg-zinc-950">
       <div className="max-w-7xl mx-auto px-6">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
