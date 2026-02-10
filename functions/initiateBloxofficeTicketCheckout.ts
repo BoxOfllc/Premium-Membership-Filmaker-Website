@@ -8,7 +8,19 @@ Deno.serve(async (req) => {
     const origin = req.headers.get('origin');
     const allowedOrigins = ['https://seedofdoubtmovie.com', 'http://localhost:5173'];
     if (origin && !allowedOrigins.some(allowed => origin.startsWith(allowed))) {
-      return Response.json({ error: 'Forbidden' }, { status: 403 });
+      return Response.json({ error: 'Forbidden origin' }, { status: 403 });
+    }
+    
+    // Get authenticated user (if any)
+    let userEmail = null;
+    try {
+      const user = await base44.auth.me();
+      if (user && user.email) {
+        userEmail = user.email;
+      }
+    } catch (error) {
+      // User not authenticated - that's okay, we'll require email in request
+      console.log('User not authenticated, will use provided email');
     }
     
     // Get environment-appropriate API key
@@ -22,13 +34,29 @@ Deno.serve(async (req) => {
     const movieId = Deno.env.get('BLOXOFFICE_MOVIE_ID') || '6987ec81c4c27593a98b64ae';
 
     if (!apiKey) {
-      return Response.json({ error: 'BLOXoffice API key not configured' }, { status: 500 });
+      return Response.json({ 
+        success: false,
+        error: 'BLOXoffice API key not configured. Please contact support.' 
+      }, { status: 500 });
     }
 
     const { ticketType, buyerEmail } = await req.json();
 
-    if (!ticketType || !buyerEmail) {
-      return Response.json({ error: 'Ticket type and buyer email are required' }, { status: 400 });
+    // Use authenticated user email if available, otherwise require it in request
+    const finalEmail = userEmail || buyerEmail;
+
+    if (!ticketType) {
+      return Response.json({ 
+        success: false,
+        error: 'Ticket type is required' 
+      }, { status: 400 });
+    }
+
+    if (!finalEmail) {
+      return Response.json({ 
+        success: false,
+        error: 'Email address is required. Please provide your email or log in.' 
+      }, { status: 400 });
     }
 
     const response = await fetch('https://bloxoffice.net/functions/initiateFilmmakerCheckout', {
@@ -40,22 +68,32 @@ Deno.serve(async (req) => {
       body: JSON.stringify({
         movie_id: movieId,
         ticket_type: ticketType,
-        buyer_email: buyerEmail,
+        buyer_email: finalEmail,
         payment_method: 'stripe'
       })
     });
 
     if (!response.ok) {
       const errorText = await response.text();
+      console.error('BLOXoffice API error:', errorText);
       return Response.json({ 
-        error: `BLOXoffice API error: ${response.status} ${response.statusText}`,
+        success: false,
+        error: `Unable to initiate checkout. BLOXoffice API returned: ${response.status}`,
         details: errorText
       }, { status: response.status });
     }
 
     const data = await response.json();
-    return Response.json(data);
+    return Response.json({
+      success: true,
+      ...data
+    });
   } catch (error) {
-    return Response.json({ error: error.message }, { status: 500 });
+    console.error('Checkout error:', error);
+    return Response.json({ 
+      success: false,
+      error: 'An unexpected error occurred during checkout. Please try again or contact support.',
+      details: error.message 
+    }, { status: 500 });
   }
 });

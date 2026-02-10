@@ -5,7 +5,10 @@ Deno.serve(async (req) => {
   const stripeSecretKey = Deno.env.get('STRIPE_SECRET_KEY');
 
   if (!stripeSecretKey) {
-    return Response.json({ error: 'Stripe API key not configured' }, { status: 500 });
+    return Response.json({ 
+      success: false,
+      error: 'Stripe is not configured. Please contact support.' 
+    }, { status: 500 });
   }
 
   const stripe = new Stripe(stripeSecretKey, {
@@ -19,28 +22,41 @@ Deno.serve(async (req) => {
     const origin = req.headers.get('origin');
     const allowedOrigins = ['https://seedofdoubtmovie.com', 'http://localhost:5173'];
     if (origin && !allowedOrigins.some(allowed => origin.startsWith(allowed))) {
-      return Response.json({ error: 'Forbidden' }, { status: 403 });
+      return Response.json({ 
+        success: false,
+        error: 'Forbidden origin' 
+      }, { status: 403 });
     }
     
     const { productId, successUrl, cancelUrl } = await req.json();
 
     if (!productId) {
-      return Response.json({ error: 'Product ID is required' }, { status: 400 });
+      return Response.json({ 
+        success: false,
+        error: 'Product ID is required' 
+      }, { status: 400 });
     }
 
     const merchandiseItem = await base44.entities.Merchandise.filter({ id: productId });
 
     if (!merchandiseItem || merchandiseItem.length === 0) {
-      return Response.json({ error: 'Merchandise item not found' }, { status: 404 });
+      return Response.json({ 
+        success: false,
+        error: 'Product not found' 
+      }, { status: 404 });
     }
 
     const product = merchandiseItem[0];
 
     if (!product.stripe_price_id) {
-      return Response.json({ error: 'Product does not have a Stripe Price ID' }, { status: 400 });
+      return Response.json({ 
+        success: false,
+        error: 'This product is not yet available for purchase. The administrator needs to sync it to Stripe first. Please contact support or try again later.',
+        hint: 'Missing Stripe Price ID - Admin: Use "Sync to Stripe" in Merchandise Manager'
+      }, { status: 400 });
     }
 
-    const origin = req.headers.get('origin') || 'https://seedofdoubtmovie.com';
+    const requestOrigin = req.headers.get('origin') || 'https://seedofdoubtmovie.com';
 
     const session = await stripe.checkout.sessions.create({
       line_items: [
@@ -50,8 +66,8 @@ Deno.serve(async (req) => {
         },
       ],
       mode: 'payment',
-      success_url: successUrl || `${origin}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: cancelUrl || `${origin}/checkout/cancel`,
+      success_url: successUrl || `${requestOrigin}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: cancelUrl || `${requestOrigin}/checkout/cancel`,
       metadata: {
         product_id: product.id,
         product_title: product.title,
@@ -60,9 +76,28 @@ Deno.serve(async (req) => {
       },
     });
 
-    return Response.json({ sessionUrl: session.url });
+    return Response.json({ 
+      success: true,
+      sessionUrl: session.url 
+    });
   } catch (error) {
     console.error('Error creating Stripe checkout session:', error);
-    return Response.json({ error: error.message }, { status: 500 });
+    
+    // More specific error messages based on Stripe error types
+    let userMessage = 'An unexpected error occurred during checkout. Please try again.';
+    
+    if (error.type === 'StripeInvalidRequestError') {
+      userMessage = 'Invalid payment configuration. Please contact support.';
+    } else if (error.type === 'StripeAPIError') {
+      userMessage = 'Payment service temporarily unavailable. Please try again in a moment.';
+    } else if (error.type === 'StripeConnectionError') {
+      userMessage = 'Unable to connect to payment service. Please check your internet connection.';
+    }
+    
+    return Response.json({ 
+      success: false,
+      error: userMessage,
+      details: error.message 
+    }, { status: 500 });
   }
 });
