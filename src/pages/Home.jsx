@@ -64,6 +64,7 @@ export default function Home() {
         keywords={seo?.meta_keywords || "psychological thriller, independent film, seed of doubt, thriller movie, suspense film, Jon L. Julsrud, indie cinema, psychological drama"}
         image={seo?.og_image || media[0]?.file_url}
       />
+      <Navigation />
       <HeroSection trailerUrl={trailerUrl} heroImage={heroImage} />
       <SynopsisSection />
       <PurchaseSection />

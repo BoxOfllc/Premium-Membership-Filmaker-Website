@@ -7,66 +7,94 @@ import { Button } from "@/components/ui/button";
 export default function PurchaseSection() {
   const [loading, setLoading] = useState(false);
   const [bloxofficeData, setBloxofficeData] = useState(null);
-
-  const purchaseOptions = [
-    {
-      id: 'forevervision',
-      type: 'ticket',
-      ticketType: 'forevervision',
-      title: 'ForeverVision™',
-      subtitle: 'NFT Ticket',
-      description: 'Own the film forever on blockchain. Stream unlimited times.',
-      icon: Sparkles,
-      color: 'from-purple-500 to-pink-500',
-      borderColor: 'border-purple-500/30',
-      hoverBg: 'hover:bg-purple-500/10',
-      featured: true,
-      badge: 'Recommended',
-      stripeProductId: 'prod_TwB51mniE56ni7'
-    },
-    {
-      id: 'collector',
-      type: 'ticket',
-      ticketType: 'one_time',
-      title: 'Collector\'s Edition',
-      subtitle: 'Watch Now + DVD + NFT',
-      description: 'One-time viewing with collectible NFT and physical DVD.',
-      icon: Film,
-      color: 'from-amber-500 to-orange-500',
-      borderColor: 'border-amber-500/30',
-      hoverBg: 'hover:bg-amber-500/10',
-      badge: 'Bundle',
-      stripeProductId: 'prod_TwB5BrPVWnqXC4'
-    },
-    {
-      id: 'dvd',
-      type: 'merchandise',
-      title: 'DVD',
-      subtitle: 'Physical Edition',
-      description: 'High-quality DVD with special features and commentary.',
-      icon: Disc,
-      color: 'from-zinc-500 to-zinc-600',
-      borderColor: 'border-zinc-500/30',
-      hoverBg: 'hover:bg-zinc-500/10',
-      stripeProductId: 'prod_TwBnIuwPv4XnOR'
-    },
-    {
-      id: 'bluray',
-      type: 'merchandise',
-      title: 'Blu-Ray',
-      subtitle: 'HD Physical Edition',
-      description: 'Experience the film in stunning high-definition with exclusive content.',
-      icon: Disc,
-      color: 'from-blue-500 to-blue-600',
-      borderColor: 'border-blue-500/30',
-      hoverBg: 'hover:bg-blue-500/10',
-      stripeProductId: 'prod_TwC162SptVTqTC'
-    }
-  ];
+  const [purchaseOptions, setPurchaseOptions] = useState([]);
 
   useEffect(() => {
+    fetchPurchaseOptions();
     fetchBloxofficeData();
   }, []);
+
+  const fetchPurchaseOptions = async () => {
+    try {
+      // Fetch merchandise items that should appear in "Choose Your Format"
+      const merchandise = await base44.entities.Merchandise.filter({ 
+        is_active: true 
+      });
+
+      // Map merchandise to purchase options format
+      const options = merchandise
+        .filter(item => item.category === 'digital_streaming' || item.category === 'physical_media' || item.category === 'nft')
+        .map(item => {
+          let icon, color, borderColor, hoverBg, badge, type, ticketType;
+
+          // Map product types to display configuration
+          switch (item.product_type) {
+            case 'digital_forevervision':
+              icon = Sparkles;
+              color = 'from-purple-500 to-pink-500';
+              borderColor = 'border-purple-500/30';
+              hoverBg = 'hover:bg-purple-500/10';
+              badge = 'Recommended';
+              type = 'ticket';
+              ticketType = 'forevervision';
+              break;
+            case 'digital_collector_watch_now':
+              icon = Film;
+              color = 'from-amber-500 to-orange-500';
+              borderColor = 'border-amber-500/30';
+              hoverBg = 'hover:bg-amber-500/10';
+              badge = 'Bundle';
+              type = 'ticket';
+              ticketType = 'one_time';
+              break;
+            case 'physical_dvd':
+              icon = Disc;
+              color = 'from-zinc-500 to-zinc-600';
+              borderColor = 'border-zinc-500/30';
+              hoverBg = 'hover:bg-zinc-500/10';
+              type = 'merchandise';
+              break;
+            case 'physical_bluray':
+              icon = Disc;
+              color = 'from-blue-500 to-blue-600';
+              borderColor = 'border-blue-500/30';
+              hoverBg = 'hover:bg-blue-500/10';
+              type = 'merchandise';
+              break;
+            default:
+              icon = Play;
+              color = 'from-zinc-500 to-zinc-600';
+              borderColor = 'border-zinc-500/30';
+              hoverBg = 'hover:bg-zinc-500/10';
+              type = 'merchandise';
+          }
+
+          return {
+            id: item.id,
+            type,
+            ticketType,
+            title: item.title,
+            subtitle: item.custom_attributes?.subtitle || '',
+            description: item.description || '',
+            icon,
+            color,
+            borderColor,
+            hoverBg,
+            badge,
+            featured: item.product_type === 'digital_forevervision',
+            stripeProductId: item.stripe_product_id,
+            bloxofficeProductId: item.bloxoffice_product_id,
+            price: item.price,
+            displayOrder: item.display_order || 0
+          };
+        })
+        .sort((a, b) => a.displayOrder - b.displayOrder);
+
+      setPurchaseOptions(options);
+    } catch (error) {
+      console.error('Error fetching purchase options:', error);
+    }
+  };
 
   const fetchBloxofficeData = async () => {
     try {
@@ -94,19 +122,11 @@ export default function PurchaseSection() {
           alert('Checkout failed. Please try again.');
         }
       } else {
-        const merchandise = await base44.entities.Merchandise.filter({ 
-          stripe_product_id: option.stripeProductId 
+        const response = await base44.functions.invoke('initiateStripeCheckout', { 
+          productId: option.id 
         });
-        
-        if (merchandise && merchandise.length > 0) {
-          const response = await base44.functions.invoke('initiateStripeCheckout', { 
-            productId: merchandise[0].id 
-          });
-          if (response.data && response.data.sessionUrl) {
-            window.location.href = response.data.sessionUrl;
-          }
-        } else {
-          alert('Product not found. Please contact support.');
+        if (response.data && response.data.sessionUrl) {
+          window.location.href = response.data.sessionUrl;
         }
       }
     } catch (error) {
@@ -120,10 +140,14 @@ export default function PurchaseSection() {
   const getPrice = (option) => {
     if (option.type === 'ticket' && bloxofficeData?.pricing) {
       const pricing = bloxofficeData.pricing[option.ticketType];
-      return pricing ? `$${pricing.price}` : 'See Details';
+      return pricing ? `$${pricing.price}` : option.price ? `$${option.price}` : 'See Details';
     }
-    return null;
+    return option.price ? `$${option.price}` : null;
   };
+
+  if (purchaseOptions.length === 0) {
+    return null;
+  }
 
   return (
     <>
