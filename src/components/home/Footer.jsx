@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Film, Instagram, Twitter, Facebook, Youtube } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
+import { createPageUrl } from '@/utils';
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
@@ -87,6 +88,9 @@ export default function Footer() {
             <a href="https://bloxoffice.net/MovieDetails?movie=69116c639c61c6c65ecae6b6" target="_blank" rel="noopener noreferrer" className="text-zinc-500 hover:text-white transition-colors">
               BLOXoffice
             </a>
+            <Link to={createPageUrl('Merchandise')} className="text-zinc-500 hover:text-white transition-colors">
+              Merchandise
+            </Link>
             <a href="#" className="text-zinc-500 hover:text-white transition-colors">
               Press Kit
             </a>

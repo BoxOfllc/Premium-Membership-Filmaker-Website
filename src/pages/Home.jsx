@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import SEOHead from '../components/SEOHead';
+import Navigation from '../components/home/Navigation';
 import HeroSection from '../components/home/HeroSection';
 import SynopsisSection from '../components/home/SynopsisSection';
 import PurchaseSection from '../components/home/PurchaseSection';
