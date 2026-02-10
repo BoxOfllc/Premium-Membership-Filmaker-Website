@@ -24,11 +24,18 @@ export default function MerchandiseManager() {
     title: '',
     price: '',
     product_type: '',
+    category: '',
     description: '',
     image_url: '',
     stock_quantity: '',
     tax_code: '',
     is_active: true,
+    preorder_settings: {
+      is_preorder: false,
+      collect_payment_upfront: false,
+      release_date: '',
+      preorder_message: '',
+    },
     custom_attributes: {
       film: 'Seed of Doubt',
       edition: 'forevervision',
@@ -56,10 +63,10 @@ export default function MerchandiseManager() {
   };
 
   const addProduct = async () => {
-    const { title, price, product_type, description, image_url, stock_quantity, tax_code, is_active, custom_attributes } = formData;
+    const { title, price, product_type, category, description, image_url, stock_quantity, tax_code, is_active, preorder_settings, custom_attributes } = formData;
 
-    if (!title || !price || !product_type) {
-      alert('Please fill in Product Name, Price, and Type');
+    if (!title || !price || !product_type || !category) {
+      alert('Please fill in Product Name, Price, Type, and Category');
       return;
     }
 
@@ -67,11 +74,18 @@ export default function MerchandiseManager() {
       title,
       price: parseFloat(price),
       product_type,
+      category,
       description,
       image_url,
       stock_quantity: stock_quantity ? parseInt(stock_quantity) : null,
       tax_code: tax_code || undefined,
       is_active,
+      preorder_settings: {
+        is_preorder: preorder_settings.is_preorder,
+        collect_payment_upfront: preorder_settings.collect_payment_upfront,
+        release_date: preorder_settings.release_date || undefined,
+        preorder_message: preorder_settings.preorder_message || undefined,
+      },
       custom_attributes: {
         ...custom_attributes,
         campaign: custom_attributes.campaign || undefined,
@@ -158,11 +172,18 @@ export default function MerchandiseManager() {
       title: product.title,
       price: product.price.toString(),
       product_type: product.product_type,
+      category: product.category || '',
       description: product.description || '',
       image_url: product.image_url || '',
       stock_quantity: product.stock_quantity ? product.stock_quantity.toString() : '',
       tax_code: product.tax_code || '',
       is_active: product.is_active !== undefined ? product.is_active : true,
+      preorder_settings: {
+        is_preorder: product.preorder_settings?.is_preorder || false,
+        collect_payment_upfront: product.preorder_settings?.collect_payment_upfront || false,
+        release_date: product.preorder_settings?.release_date || '',
+        preorder_message: product.preorder_settings?.preorder_message || '',
+      },
       custom_attributes: {
         film: product.custom_attributes?.film || 'Seed of Doubt',
         edition: product.custom_attributes?.edition || 'forevervision',
@@ -181,11 +202,18 @@ export default function MerchandiseManager() {
       title: '',
       price: '',
       product_type: '',
+      category: '',
       description: '',
       image_url: '',
       stock_quantity: '',
       tax_code: '',
       is_active: true,
+      preorder_settings: {
+        is_preorder: false,
+        collect_payment_upfront: false,
+        release_date: '',
+        preorder_message: '',
+      },
       custom_attributes: {
         film: 'Seed of Doubt',
         edition: 'forevervision',
@@ -264,9 +292,10 @@ export default function MerchandiseManager() {
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="grid w-full grid-cols-2 bg-zinc-900">
+        <TabsList className="grid w-full grid-cols-3 bg-zinc-900">
           <TabsTrigger value="products">Products</TabsTrigger>
           <TabsTrigger value="add">Add Product</TabsTrigger>
+          <TabsTrigger value="preorders">Pre-Orders</TabsTrigger>
         </TabsList>
 
         <TabsContent value="products" className="space-y-4">
@@ -440,7 +469,13 @@ export default function MerchandiseManager() {
                   <Label htmlFor="productType" className="text-zinc-300">Product Type</Label>
                   <Select
                     value={formData.product_type}
-                    onValueChange={(value) => setFormData({ ...formData, product_type: value })}
+                    onValueChange={(value) => {
+                      let newCategory = '';
+                      if (value.startsWith('digital')) newCategory = 'digital_streaming';
+                      else if (value.startsWith('physical')) newCategory = 'physical_media';
+                      else if (value === 'merchandise') newCategory = 'merchandise';
+                      setFormData({ ...formData, product_type: value, category: newCategory });
+                    }}
                   >
                     <SelectTrigger id="productType" className="bg-zinc-800 border-zinc-700 text-white">
                       <SelectValue placeholder="Select type..." />
@@ -455,6 +490,16 @@ export default function MerchandiseManager() {
                       <SelectItem value="merchandise">Merchandise</SelectItem>
                     </SelectContent>
                   </Select>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="productCategory" className="text-zinc-300">Category (auto-set from Product Type)</Label>
+                  <Input
+                    id="productCategory"
+                    value={formData.category}
+                    readOnly
+                    className="bg-zinc-800 border-zinc-700 text-white opacity-70 cursor-not-allowed"
+                  />
                 </div>
 
                 <div className="space-y-2">
@@ -506,8 +551,78 @@ export default function MerchandiseManager() {
                   />
                 </div>
 
-                <div className="md:col-span-2 pt-4">
-                  <h3 className="text-lg font-semibold mb-4 text-white">
+                <div className="md:col-span-2 pt-4 border-t border-zinc-700">
+                  <h3 className="text-lg font-semibold mb-4 text-white pt-4">
+                    Pre-Order Settings
+                  </h3>
+                </div>
+
+                <div className="md:col-span-2 space-y-4">
+                  <div className="flex items-center gap-3">
+                    <Switch
+                      id="isPreorder"
+                      checked={formData.preorder_settings.is_preorder}
+                      onCheckedChange={(checked) => setFormData({
+                        ...formData,
+                        preorder_settings: { ...formData.preorder_settings, is_preorder: checked }
+                      })}
+                    />
+                    <Label htmlFor="isPreorder" className="text-zinc-300">
+                      Enable Pre-Order for this product
+                    </Label>
+                  </div>
+
+                  {formData.preorder_settings.is_preorder && (
+                    <>
+                      <div className="flex items-center gap-3">
+                        <Switch
+                          id="collectPayment"
+                          checked={formData.preorder_settings.collect_payment_upfront}
+                          onCheckedChange={(checked) => setFormData({
+                            ...formData,
+                            preorder_settings: { ...formData.preorder_settings, collect_payment_upfront: checked }
+                          })}
+                        />
+                        <Label htmlFor="collectPayment" className="text-zinc-300">
+                          Collect payment upfront (if disabled, only registers interest)
+                        </Label>
+                      </div>
+
+                      <div className="grid md:grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                          <Label htmlFor="releaseDate" className="text-zinc-300">Expected Release Date</Label>
+                          <Input
+                            id="releaseDate"
+                            type="date"
+                            value={formData.preorder_settings.release_date}
+                            onChange={(e) => setFormData({
+                              ...formData,
+                              preorder_settings: { ...formData.preorder_settings, release_date: e.target.value }
+                            })}
+                            className="bg-zinc-800 border-zinc-700 text-white"
+                          />
+                        </div>
+
+                        <div className="space-y-2">
+                          <Label htmlFor="preorderMessage" className="text-zinc-300">Pre-Order Message (optional)</Label>
+                          <Input
+                            id="preorderMessage"
+                            placeholder="Available Q2 2026"
+                            value={formData.preorder_settings.preorder_message}
+                            onChange={(e) => setFormData({
+                              ...formData,
+                              preorder_settings: { ...formData.preorder_settings, preorder_message: e.target.value }
+                            })}
+                            className="bg-zinc-800 border-zinc-700 text-white"
+                          />
+                        </div>
+                      </div>
+                    </>
+                  )}
+                </div>
+
+                <div className="md:col-span-2 pt-4 border-t border-zinc-700">
+                  <h3 className="text-lg font-semibold mb-4 text-white pt-4">
                     Stripe Metadata (for tracking & analytics)
                   </h3>
                 </div>
@@ -623,7 +738,184 @@ export default function MerchandiseManager() {
             </CardContent>
           </Card>
         </TabsContent>
+
+        <TabsContent value="preorders">
+          <PreOrderInterestManager />
+        </TabsContent>
       </Tabs>
     </div>
+  );
+}
+
+function PreOrderInterestManager() {
+  const [preOrders, setPreOrders] = useState([]);
+  const [merchandise, setMerchandise] = useState({});
+  const [loading, setLoading] = useState(true);
+  const [filterStatus, setFilterStatus] = useState('all');
+
+  useEffect(() => {
+    loadPreOrders();
+  }, []);
+
+  const loadPreOrders = async () => {
+    setLoading(true);
+    try {
+      const [preOrdersList, merchandiseList] = await Promise.all([
+        base44.entities.PreOrderInterest.list(),
+        base44.entities.Merchandise.list()
+      ]);
+      
+      const merchandiseMap = {};
+      merchandiseList.forEach(item => {
+        merchandiseMap[item.id] = item;
+      });
+      
+      setPreOrders(preOrdersList || []);
+      setMerchandise(merchandiseMap);
+    } catch (error) {
+      console.error('Error loading pre-orders:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const updatePreOrderStatus = async (id, newStatus) => {
+    try {
+      const updateData = { status: newStatus };
+      if (newStatus === 'notified') {
+        updateData.notified_date = new Date().toISOString();
+      } else if (newStatus === 'converted') {
+        updateData.converted_date = new Date().toISOString();
+      }
+      
+      await base44.entities.PreOrderInterest.update(id, updateData);
+      await loadPreOrders();
+    } catch (error) {
+      console.error('Error updating pre-order:', error);
+      alert('Failed to update pre-order status');
+    }
+  };
+
+  const filteredPreOrders = filterStatus === 'all' 
+    ? preOrders 
+    : preOrders.filter(po => po.status === filterStatus);
+
+  const preOrdersByProduct = {};
+  filteredPreOrders.forEach(po => {
+    if (!preOrdersByProduct[po.merchandise_id]) {
+      preOrdersByProduct[po.merchandise_id] = [];
+    }
+    preOrdersByProduct[po.merchandise_id].push(po);
+  });
+
+  if (loading) {
+    return <div className="text-center text-zinc-500 py-12">Loading pre-orders...</div>;
+  }
+
+  return (
+    <Card className="bg-zinc-900 border-zinc-800">
+      <CardHeader>
+        <div className="flex items-center justify-between">
+          <div>
+            <CardTitle className="text-white">Pre-Order Interest</CardTitle>
+            <CardDescription className="text-zinc-400">
+              Manage customer pre-order requests
+            </CardDescription>
+          </div>
+          <Select value={filterStatus} onValueChange={setFilterStatus}>
+            <SelectTrigger className="w-48 bg-zinc-800 border-zinc-700 text-white">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent className="bg-zinc-800 border-zinc-700">
+              <SelectItem value="all">All Statuses</SelectItem>
+              <SelectItem value="pending">Pending</SelectItem>
+              <SelectItem value="notified">Notified</SelectItem>
+              <SelectItem value="converted">Converted</SelectItem>
+              <SelectItem value="cancelled">Cancelled</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-6">
+        {Object.keys(preOrdersByProduct).length === 0 ? (
+          <Alert className="bg-zinc-800 border-zinc-700">
+            <Package className="h-4 w-4" />
+            <AlertDescription className="text-zinc-300">
+              No pre-order requests yet
+            </AlertDescription>
+          </Alert>
+        ) : (
+          Object.keys(preOrdersByProduct).map(merchandiseId => {
+            const product = merchandise[merchandiseId];
+            const orders = preOrdersByProduct[merchandiseId];
+            
+            return (
+              <div key={merchandiseId} className="space-y-3">
+                <h3 className="text-lg font-semibold text-white border-b border-zinc-700 pb-2">
+                  {product?.title || 'Unknown Product'} ({orders.length} requests)
+                </h3>
+                <div className="space-y-2">
+                  {orders.map(order => (
+                    <Card key={order.id} className="bg-zinc-800 border-zinc-700">
+                      <CardContent className="p-4">
+                        <div className="grid md:grid-cols-5 gap-4 items-center">
+                          <div>
+                            <p className="text-sm text-zinc-500">Customer</p>
+                            <p className="text-white">{order.customer_name || 'No name'}</p>
+                            <p className="text-xs text-zinc-400">{order.customer_email}</p>
+                          </div>
+                          <div>
+                            <p className="text-sm text-zinc-500">Quantity</p>
+                            <p className="text-white">{order.quantity}</p>
+                          </div>
+                          <div>
+                            <p className="text-sm text-zinc-500">Date</p>
+                            <p className="text-white text-xs">
+                              {new Date(order.created_date).toLocaleDateString()}
+                            </p>
+                          </div>
+                          <div>
+                            <p className="text-sm text-zinc-500">Status</p>
+                            <Badge variant={order.status === 'pending' ? 'default' : 'secondary'}>
+                              {order.status}
+                            </Badge>
+                          </div>
+                          <div className="flex gap-2">
+                            {order.status === 'pending' && (
+                              <Button
+                                size="sm"
+                                onClick={() => updatePreOrderStatus(order.id, 'notified')}
+                                className="bg-blue-600 hover:bg-blue-700"
+                              >
+                                Mark Notified
+                              </Button>
+                            )}
+                            {order.status === 'notified' && (
+                              <Button
+                                size="sm"
+                                onClick={() => updatePreOrderStatus(order.id, 'converted')}
+                                className="bg-green-600 hover:bg-green-700"
+                              >
+                                Mark Converted
+                              </Button>
+                            )}
+                          </div>
+                        </div>
+                        {order.notes && (
+                          <div className="mt-3 pt-3 border-t border-zinc-700">
+                            <p className="text-xs text-zinc-500">Notes:</p>
+                            <p className="text-sm text-zinc-300">{order.notes}</p>
+                          </div>
+                        )}
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              </div>
+            );
+          })
+        )}
+      </CardContent>
+    </Card>
   );
 }
