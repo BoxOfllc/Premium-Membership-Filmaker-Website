@@ -14,6 +14,13 @@ Deno.serve(async (req) => {
 
   try {
     const base44 = createClientFromRequest(req);
+
+    // Validate origin to prevent abuse
+    const origin = req.headers.get('origin');
+    const allowedOrigins = ['https://seedofdoubtmovie.com', 'http://localhost:5173'];
+    if (origin && !allowedOrigins.some(allowed => origin.startsWith(allowed))) {
+      return Response.json({ error: 'Forbidden' }, { status: 403 });
+    }
     
     const { productId, successUrl, cancelUrl } = await req.json();
 

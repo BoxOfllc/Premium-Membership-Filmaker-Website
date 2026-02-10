@@ -29,16 +29,20 @@ export default function NewsletterSignup() {
           is_subscribed: true
         });
 
-        // Send notification email
-        await base44.integrations.Core.SendEmail({
-          from_name: 'Seed of Doubt',
-          to: 'BoxOfficeLLC@gmail.com',
-          subject: 'New Inner Circle Signup',
-          body: `<p><strong>New subscriber to the Inner Circle:</strong></p>
-                 <p>Email: ${email.toLowerCase()}</p>
-                 <p>Name: ${name || 'Not provided'}</p>
-                 <p>Source: Website</p>`
-        });
+        // Send notification email via backend function
+        try {
+          await base44.integrations.Core.SendEmail({
+            from_name: 'Seed of Doubt',
+            to: Deno.env.get('NOTIFICATION_EMAIL') || 'notifications@seedofdoubtmovie.com',
+            subject: 'New Inner Circle Signup',
+            body: `<p><strong>New subscriber to the Inner Circle:</strong></p>
+                   <p>Email: ${email.toLowerCase()}</p>
+                   <p>Name: ${name || 'Not provided'}</p>
+                   <p>Source: Website</p>`
+          });
+        } catch (emailError) {
+          console.error('Failed to send notification email:', emailError);
+        }
       }
       
       setStatus('success');

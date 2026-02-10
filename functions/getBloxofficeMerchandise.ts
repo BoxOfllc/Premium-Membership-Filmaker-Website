@@ -3,11 +3,6 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me();
-
-    if (!user) {
-      return Response.json({ error: 'Unauthorized' }, { status: 401 });
-    }
 
     // Get environment-appropriate API key
     const settings = await base44.asServiceRole.entities.SiteSettings.filter({
@@ -31,7 +26,6 @@ Deno.serve(async (req) => {
         'Authorization': `Bearer ${BLOXOFFICE_API_KEY}`
       },
       body: JSON.stringify({
-        filmmaker_email: user.email,
         is_active: true
       })
     });

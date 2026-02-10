@@ -14,7 +14,7 @@ export default function Navigation() {
           </div>
           
           <div className="flex items-center gap-8">
-            <a href="#" className="text-zinc-400 hover:text-white transition-colors text-sm">About</a>
+            <a href="#about" className="text-zinc-400 hover:text-white transition-colors text-sm">About</a>
             <a href="#gallery" className="text-zinc-400 hover:text-white transition-colors text-sm">Gallery</a>
             <a href="#cast" className="text-zinc-400 hover:text-white transition-colors text-sm">Cast</a>
             <Link to={createPageUrl('Merchandise')} className="text-zinc-400 hover:text-white transition-colors text-sm">

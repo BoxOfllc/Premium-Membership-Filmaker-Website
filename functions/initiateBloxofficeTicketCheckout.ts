@@ -3,6 +3,13 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
+
+    // Validate origin to prevent abuse
+    const origin = req.headers.get('origin');
+    const allowedOrigins = ['https://seedofdoubtmovie.com', 'http://localhost:5173'];
+    if (origin && !allowedOrigins.some(allowed => origin.startsWith(allowed))) {
+      return Response.json({ error: 'Forbidden' }, { status: 403 });
+    }
     
     // Get environment-appropriate API key
     const settings = await base44.asServiceRole.entities.SiteSettings.filter({
