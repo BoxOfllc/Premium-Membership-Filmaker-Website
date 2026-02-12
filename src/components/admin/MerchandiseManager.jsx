@@ -35,6 +35,9 @@ export default function MerchandiseManager() {
       collect_payment_upfront: false,
       release_date: '',
       preorder_message: '',
+      merchandise_type: '',
+      converts_to_soft_ticket: false,
+      soft_ticket_id: '',
     },
     custom_attributes: {
       film: 'Seed of Doubt',
@@ -85,6 +88,9 @@ export default function MerchandiseManager() {
         collect_payment_upfront: preorder_settings.collect_payment_upfront,
         release_date: preorder_settings.release_date || undefined,
         preorder_message: preorder_settings.preorder_message || undefined,
+        merchandise_type: preorder_settings.merchandise_type || undefined,
+        converts_to_soft_ticket: preorder_settings.converts_to_soft_ticket,
+        soft_ticket_id: preorder_settings.soft_ticket_id || undefined,
       },
       custom_attributes: {
         ...custom_attributes,
@@ -183,6 +189,9 @@ export default function MerchandiseManager() {
         collect_payment_upfront: product.preorder_settings?.collect_payment_upfront || false,
         release_date: product.preorder_settings?.release_date || '',
         preorder_message: product.preorder_settings?.preorder_message || '',
+        merchandise_type: product.preorder_settings?.merchandise_type || '',
+        converts_to_soft_ticket: product.preorder_settings?.converts_to_soft_ticket || false,
+        soft_ticket_id: product.preorder_settings?.soft_ticket_id || '',
       },
       custom_attributes: {
         film: product.custom_attributes?.film || 'Seed of Doubt',
@@ -193,6 +202,20 @@ export default function MerchandiseManager() {
         referral_partner: product.custom_attributes?.referral_partner || '',
       },
     });
+
+    // Ensure category is correctly set based on product_type when editing
+    let newCategory = '';
+    if (product.product_type) {
+      if (product.product_type.startsWith('digital')) {
+        newCategory = 'digital_streaming';
+      } else if (product.product_type.startsWith('physical')) {
+        newCategory = 'physical_media';
+      } else if (product.product_type === 'merchandise') {
+        newCategory = 'merchandise';
+      }
+    }
+    setFormData(prev => ({ ...prev, category: newCategory }));
+
     setEditingProductId(product.id);
     setActiveTab('add');
   };
@@ -213,6 +236,9 @@ export default function MerchandiseManager() {
         collect_payment_upfront: false,
         release_date: '',
         preorder_message: '',
+        merchandise_type: '',
+        converts_to_soft_ticket: false,
+        soft_ticket_id: '',
       },
       custom_attributes: {
         film: 'Seed of Doubt',
@@ -587,6 +613,60 @@ export default function MerchandiseManager() {
                           Collect payment upfront (if disabled, only registers interest)
                         </Label>
                       </div>
+
+                      <div className="space-y-2">
+                        <Label htmlFor="preorderMerchandiseType" className="text-zinc-300">Pre-Order Merchandise Type</Label>
+                        <Select
+                          value={formData.preorder_settings.merchandise_type}
+                          onValueChange={(value) => setFormData({
+                            ...formData,
+                            preorder_settings: { ...formData.preorder_settings, merchandise_type: value }
+                          })}
+                        >
+                          <SelectTrigger id="preorderMerchandiseType" className="bg-zinc-800 border-zinc-700 text-white">
+                            <SelectValue placeholder="Select type..." />
+                          </SelectTrigger>
+                          <SelectContent className="bg-zinc-800 border-zinc-700">
+                            <SelectItem value="physical">Physical</SelectItem>
+                            <SelectItem value="digital_ticket">Digital Ticket</SelectItem>
+                            <SelectItem value="screening">Screening</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+
+                      {formData.preorder_settings.merchandise_type === 'digital_ticket' && (
+                        <>
+                          <div className="flex items-center gap-3">
+                            <Switch
+                              id="convertsToSoftTicket"
+                              checked={formData.preorder_settings.converts_to_soft_ticket}
+                              onCheckedChange={(checked) => setFormData({
+                                ...formData,
+                                preorder_settings: { ...formData.preorder_settings, converts_to_soft_ticket: checked }
+                              })}
+                            />
+                            <Label htmlFor="convertsToSoftTicket" className="text-zinc-300">
+                              Converts to Soft Ticket upon release
+                            </Label>
+                          </div>
+
+                          {formData.preorder_settings.converts_to_soft_ticket && (
+                            <div className="space-y-2">
+                              <Label htmlFor="softTicketId" className="text-zinc-300">Soft Ticket ID (e.g., 'forevervision-ticket-id')</Label>
+                              <Input
+                                id="softTicketId"
+                                placeholder="forevervision-ticket-id"
+                                value={formData.preorder_settings.soft_ticket_id}
+                                onChange={(e) => setFormData({
+                                  ...formData,
+                                  preorder_settings: { ...formData.preorder_settings, soft_ticket_id: e.target.value }
+                                })}
+                                className="bg-zinc-800 border-zinc-700 text-white"
+                              />
+                            </div>
+                          )}
+                        </>
+                      )}
 
                       <div className="grid md:grid-cols-2 gap-4">
                         <div className="space-y-2">
