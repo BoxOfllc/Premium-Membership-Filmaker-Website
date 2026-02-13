@@ -62,14 +62,14 @@ import AdminRevenueAnalytics from './pages/AdminRevenueAnalytics';
 import AdminRoadmap from './pages/AdminRoadmap';
 import AdminSEO from './pages/AdminSEO';
 import AdminSettings from './pages/AdminSettings';
+import AdminTicketAnalytics from './pages/AdminTicketAnalytics';
 import AdminWaterfall from './pages/AdminWaterfall';
+import BuyTicket from './pages/BuyTicket';
 import Home from './pages/Home';
 import MarketingPlan from './pages/MarketingPlan';
 import Merchandise from './pages/Merchandise';
 import WatchFilm from './pages/WatchFilm';
-import BuyTicket from './pages/BuyTicket';
 import WatchMovie from './pages/WatchMovie';
-import AdminTicketAnalytics from './pages/AdminTicketAnalytics';
 import __Layout from './Layout.jsx';
 
 
@@ -89,14 +89,14 @@ export const PAGES = {
     "AdminRoadmap": AdminRoadmap,
     "AdminSEO": AdminSEO,
     "AdminSettings": AdminSettings,
+    "AdminTicketAnalytics": AdminTicketAnalytics,
     "AdminWaterfall": AdminWaterfall,
+    "BuyTicket": BuyTicket,
     "Home": Home,
     "MarketingPlan": MarketingPlan,
     "Merchandise": Merchandise,
     "WatchFilm": WatchFilm,
-    "BuyTicket": BuyTicket,
     "WatchMovie": WatchMovie,
-    "AdminTicketAnalytics": AdminTicketAnalytics,
 }
 
 export const pagesConfig = {

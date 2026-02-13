@@ -3,10 +3,9 @@ import React, { useState } from 'react';
 export default function BuyTicket() {
   const [selectedTicket, setSelectedTicket] = useState('forevervision');
 
-  // TODO: Replace these with ACTUAL embed codes from BLOXoffice team
   const config = {
-    forevervision_iframe: `<iframe src="https://tvstartupcms.com/clients/REPLACE_WITH_ACTUAL_URL" width="100%" height="600" frameBorder="0"></iframe>`,
-    sevenday_iframe: `<iframe src="https://tvstartupcms.com/clients/REPLACE_WITH_ACTUAL_URL" width="100%" height="600" frameBorder="0"></iframe>`,
+    forevervision_iframe: `<iframe src="https://tvstartupcms.com/clients/f4429ed9-1978-4c8d-84c5-f9420451774f/purchase-video.html?categoryId=f5f9ca2f-e955-49e3-98e7-6111e17cc234&isOrderProcessing=true" frameBorder="0" width="100%" height="600" />`,
+    sevenday_iframe: `<iframe src="https://tvstartupcms.com/clients/f4429ed9-1978-4c8d-84c5-f9420451774f/purchase-video.html?categoryId=6ee064b3-8aa2-4666-bcb5-11dd883d2f2e&isOrderProcessing=true" frameBorder="0" width="100%" height="600" />`,
   };
 
   return (
