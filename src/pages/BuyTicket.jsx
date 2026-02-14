@@ -4,8 +4,16 @@ export default function BuyTicket() {
   const [selectedTicket, setSelectedTicket] = useState('forevervision');
 
   const config = {
-    forevervision_iframe: `<iframe src="https://tvstartupcms.com/clients/f4429ed9-1978-4c8d-84c5-f9420451774f/purchase-video.html?categoryId=f5f9ca2f-e955-49e3-98e7-6111e17cc234&isOrderProcessing=true" frameBorder="0" width="100%" height="600" />`,
-    sevenday_iframe: `<iframe src="https://tvstartupcms.com/clients/f4429ed9-1978-4c8d-84c5-f9420451774f/purchase-video.html?categoryId=6ee064b3-8aa2-4666-bcb5-11dd883d2f2e&isOrderProcessing=true" frameBorder="0" width="100%" height="600" />`,
+    forevervision: {
+      stripeLink: 'https://buy.stripe.com/14A5kD25Wdkaf9egvB24001',
+      productId: 'prod_TwB51mniE56ni7',
+      priceId: 'price_1SyIisIhzzBVSp0XpMrVVqId',
+    },
+    sevenday: {
+      stripeLink: 'https://buy.stripe.com/aFa28rbGw5RI9OU4MT24000',
+      productId: 'prod_TwB5BrPVWnqXC4',
+      priceId: 'price_1SyIiuIhzzBVSp0X9QFdgJRO',
+    },
   };
 
   return (
