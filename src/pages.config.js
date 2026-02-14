@@ -70,6 +70,7 @@ import MarketingPlan from './pages/MarketingPlan';
 import Merchandise from './pages/Merchandise';
 import WatchFilm from './pages/WatchFilm';
 import WatchMovie from './pages/WatchMovie';
+import VideoPlayer from './pages/VideoPlayer';
 import __Layout from './Layout.jsx';
 
 
@@ -97,6 +98,7 @@ export const PAGES = {
     "Merchandise": Merchandise,
     "WatchFilm": WatchFilm,
     "WatchMovie": WatchMovie,
+    "VideoPlayer": VideoPlayer,
 }
 
 export const pagesConfig = {
