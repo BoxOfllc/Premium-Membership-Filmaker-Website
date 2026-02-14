@@ -85,19 +85,18 @@ export default function BuyTicket() {
         </ul>
       </div>
 
-      {/* TVstartup Checkout Iframe */}
-      <div className="purchase-iframe-container bg-white rounded-lg shadow-xl overflow-hidden">
-        {selectedTicket === 'forevervision' && (
-          <div
-            dangerouslySetInnerHTML={{ __html: config.forevervision_iframe }}
-          />
-        )}
-
-        {selectedTicket === 'sevenday' && (
-          <div
-            dangerouslySetInnerHTML={{ __html: config.sevenday_iframe }}
-          />
-        )}
+      {/* Purchase Button */}
+      <div className="text-center">
+        <a
+          href={selectedTicket === 'forevervision' 
+            ? config.forevervision.stripeLink 
+            : config.sevenday.stripeLink}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-block bg-red-600 hover:bg-red-700 text-white px-12 py-6 text-xl font-bold rounded-lg shadow-xl transition-all hover:scale-105"
+        >
+          Purchase {selectedTicket === 'forevervision' ? 'ForeverVision Ticket' : '7-Day Rental'}
+        </a>
       </div>
 
       {/* Help Text */}
@@ -112,13 +111,7 @@ export default function BuyTicket() {
         </p>
       </div>
 
-      <style>{`
-        .purchase-iframe-container iframe {
-          width: 100%;
-          min-height: 600px;
-          border: none;
-        }
-      `}</style>
+
     </div>
   );
 }
