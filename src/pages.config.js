@@ -68,9 +68,9 @@ import BuyTicket from './pages/BuyTicket';
 import Home from './pages/Home';
 import MarketingPlan from './pages/MarketingPlan';
 import Merchandise from './pages/Merchandise';
+import VideoPlayer from './pages/VideoPlayer';
 import WatchFilm from './pages/WatchFilm';
 import WatchMovie from './pages/WatchMovie';
-import VideoPlayer from './pages/VideoPlayer';
 import __Layout from './Layout.jsx';
 
 
@@ -96,9 +96,9 @@ export const PAGES = {
     "Home": Home,
     "MarketingPlan": MarketingPlan,
     "Merchandise": Merchandise,
+    "VideoPlayer": VideoPlayer,
     "WatchFilm": WatchFilm,
     "WatchMovie": WatchMovie,
-    "VideoPlayer": VideoPlayer,
 }
 
 export const pagesConfig = {

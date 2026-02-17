@@ -1,23 +1,44 @@
 // pages/WatchFilm.jsx
-// Cinematic movie player for Seed of Doubt
-// Phase 1: Focus on UX/UI excellence (ticketgating comes in Phase 2)
+// Cinematic movie player with ticket validation
+// Requires valid ticket code to watch
 
 import React, { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { base44 } from '@/api/base44Client';
 import { ArrowLeft, Maximize, Minimize } from 'lucide-react';
 
 export default function WatchFilm() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const ticketFromUrl = searchParams.get('ticket');
+
   const playerRef = useRef(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
   const [showControls, setShowControls] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const controlsTimeoutRef = useRef(null);
+  
+  // Ticket validation states
+  const [ticketCode, setTicketCode] = useState(ticketFromUrl || '');
+  const [validating, setValidating] = useState(false);
+  const [accessGranted, setAccessGranted] = useState(false);
+  const [movieData, setMovieData] = useState(null);
 
+  // Auto-validate if ticket in URL
   useEffect(() => {
-    // Initialize Clappr player
-    loadClapprPlayer();
+    if (ticketFromUrl) {
+      validateTicket(ticketFromUrl);
+    } else {
+      setIsLoading(false);
+    }
+  }, [ticketFromUrl]);
+
+  // Initialize player when access granted
+  useEffect(() => {
+    if (accessGranted && movieData) {
+      loadClapprPlayer();
+    }
 
     // Cleanup on unmount
     return () => {
@@ -25,7 +46,33 @@ export default function WatchFilm() {
         window.clapprPlayer.destroy();
       }
     };
-  }, []);
+  }, [accessGranted, movieData]);
+
+  const validateTicket = async (code) => {
+    setValidating(true);
+    setError(null);
+
+    try {
+      const response = await base44.functions.invoke('validateTicket', {
+        ticket_code: code
+      });
+
+      if (response.data.access_granted) {
+        setAccessGranted(true);
+        setMovieData(response.data.movie_data);
+        setIsLoading(false);
+      } else {
+        setError(response.data.error || 'Invalid ticket code');
+        setIsLoading(false);
+      }
+    } catch (err) {
+      console.error('Validation error:', err);
+      setError('Failed to validate ticket - please try again');
+      setIsLoading(false);
+    } finally {
+      setValidating(false);
+    }
+  };
 
   const loadClapprPlayer = async () => {
     try {
@@ -34,10 +81,10 @@ export default function WatchFilm() {
         await loadScript('https://vod-lb-cdn.tvstartupengine.com/tvs-asset/library/clappr.min.js');
       }
 
-      // Initialize player with enhanced configuration
+      // Initialize player with stream from validated ticket
       window.clapprPlayer = new window.Clappr.Player({
         parentId: '#video_holder',
-        source: 'https://vod-lb-cdn.tvstartupengine.com/tvs-vod/prod/media/5b6de909-626f-4885-b817-f79a2005d9f5/42a33e97-436d-45a8-b246-7a1a411968c3/videos/c273771e-d117-4519-a4a3-81b5b7d91099/output/media-2/stream.m3u8',
+        source: movieData.stream_url,
         width: '100%',
         height: '100%',
         autoPlay: false,
@@ -109,6 +156,59 @@ export default function WatchFilm() {
       setIsFullscreen(false);
     }
   };
+
+  // Ticket entry form
+  if (!accessGranted) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-900 via-purple-900 to-gray-900 px-4">
+        <div className="max-w-md w-full bg-white rounded-2xl shadow-2xl p-8">
+          <div className="text-center mb-8">
+            <h1 className="text-3xl font-bold mb-2">Enter Your Ticket Code</h1>
+            <p className="text-gray-600">
+              Use the code from your email or scan your QR code
+            </p>
+          </div>
+
+          <div className="space-y-4">
+            <input
+              type="text"
+              value={ticketCode}
+              onChange={(e) => setTicketCode(e.target.value.toUpperCase())}
+              placeholder="SEED-FV-A1B2"
+              className="w-full px-4 py-4 border-2 border-gray-300 rounded-lg text-center text-xl font-mono tracking-wider focus:border-purple-500 focus:outline-none"
+              maxLength={17}
+              disabled={validating}
+            />
+
+            <button
+              onClick={() => validateTicket(ticketCode)}
+              disabled={validating || !ticketCode}
+              className="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-4 px-6 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            >
+              {validating ? 'Validating...' : 'Watch Now'}
+            </button>
+
+            {error && (
+              <div className="p-4 bg-red-50 border border-red-200 text-red-700 rounded-lg">
+                <p className="font-semibold">Error</p>
+                <p className="text-sm">{error}</p>
+              </div>
+            )}
+
+            <div className="text-center text-sm text-gray-600 pt-4 border-t">
+              <p>Don't have a ticket?</p>
+              <a
+                href="/BuyTicket"
+                className="text-purple-600 hover:text-purple-700 font-semibold hover:underline"
+              >
+                Purchase one now →
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div 

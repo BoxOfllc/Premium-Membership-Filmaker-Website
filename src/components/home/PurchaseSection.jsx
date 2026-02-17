@@ -108,33 +108,8 @@ export default function PurchaseSection() {
   };
 
   const handlePurchase = async (option) => {
-    setLoading(true);
-    try {
-      if (option.type === 'ticket') {
-        const response = await base44.functions.invoke('initiateBloxofficeTicketCheckout', {
-          ticketType: option.ticketType,
-          buyerEmail: ''
-        });
-
-        if (response.data && response.data.success && response.data.checkout?.checkout_url) {
-          window.location.href = response.data.checkout.checkout_url;
-        } else {
-          alert('Checkout failed. Please try again.');
-        }
-      } else {
-        const response = await base44.functions.invoke('initiateStripeCheckout', { 
-          productId: option.id 
-        });
-        if (response.data && response.data.sessionUrl) {
-          window.location.href = response.data.sessionUrl;
-        }
-      }
-    } catch (error) {
-      console.error('Error during checkout:', error);
-      alert('Failed to initiate checkout. Please try again.');
-    } finally {
-      setLoading(false);
-    }
+    // Direct to BuyTicket page for now - simplified flow
+    window.location.href = '/BuyTicket';
   };
 
   const getPrice = (option) => {

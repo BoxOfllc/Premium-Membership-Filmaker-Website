@@ -143,7 +143,7 @@ export default function HeroSection({ trailerUrl, heroImage }) {
                 </Button>
               )}
               <Button 
-                onClick={scrollToContent}
+                onClick={() => window.location.href = '/BuyTicket'}
                 className="px-8 py-6 text-base bg-red-600 hover:bg-red-700 text-white"
               >
                 Get Your Ticket
