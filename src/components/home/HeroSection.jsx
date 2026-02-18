@@ -3,9 +3,11 @@ import { motion } from 'framer-motion';
 import { Play, ChevronDown, Volume2, VolumeX } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
+import TicketPurchaseModal from './TicketPurchaseModal';
 
 export default function HeroSection({ trailerUrl, heroImage }) {
   const [showTrailer, setShowTrailer] = useState(false);
+  const [showTicketModal, setShowTicketModal] = useState(false);
   const [scrollY, setScrollY] = useState(0);
   const [isMuted, setIsMuted] = useState(true);
   const [isMobile, setIsMobile] = useState(false);
@@ -143,7 +145,7 @@ export default function HeroSection({ trailerUrl, heroImage }) {
                 </Button>
               )}
               <Button 
-                onClick={() => window.location.href = '/BuyTicket'}
+                onClick={() => setShowTicketModal(true)}
                 className="px-8 py-6 text-base bg-red-600 hover:bg-red-700 text-white"
               >
                 Get Your Ticket
@@ -198,6 +200,9 @@ export default function HeroSection({ trailerUrl, heroImage }) {
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* Ticket Purchase Modal */}
+      <TicketPurchaseModal open={showTicketModal} onOpenChange={setShowTicketModal} />
     </>
   );
 }

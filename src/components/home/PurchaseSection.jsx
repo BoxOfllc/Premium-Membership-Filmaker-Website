@@ -3,11 +3,13 @@ import { base44 } from '@/api/base44Client';
 import { motion } from 'framer-motion';
 import { ExternalLink, Disc, Sparkles, Play, Film } from 'lucide-react';
 import { Button } from "@/components/ui/button";
+import TicketPurchaseModal from './TicketPurchaseModal';
 
 export default function PurchaseSection() {
   const [loading, setLoading] = useState(false);
   const [bloxofficeData, setBloxofficeData] = useState(null);
   const [purchaseOptions, setPurchaseOptions] = useState([]);
+  const [showTicketModal, setShowTicketModal] = useState(false);
 
   useEffect(() => {
     fetchPurchaseOptions();
@@ -108,8 +110,13 @@ export default function PurchaseSection() {
   };
 
   const handlePurchase = async (option) => {
-    // Direct to BuyTicket page for now - simplified flow
-    window.location.href = '/BuyTicket';
+    if (option.type === 'ticket') {
+      // Open ticket modal for digital tickets
+      setShowTicketModal(true);
+    } else {
+      // Direct to BuyTicket for physical merchandise
+      window.location.href = '/BuyTicket';
+    }
   };
 
   const getPrice = (option) => {
@@ -232,6 +239,9 @@ export default function PurchaseSection() {
           </motion.div>
         </div>
       </section>
+
+      {/* Ticket Purchase Modal */}
+      <TicketPurchaseModal open={showTicketModal} onOpenChange={setShowTicketModal} />
     </>
   );
 }
