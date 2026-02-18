@@ -128,14 +128,19 @@ export default function AdminDocumentation() {
           bullets: [
             "Create waterfall tiers with priority ordering (expense, investor, deferred, backend, profit share)",
             "Track total obligations, amount paid, and remaining balance per tier",
-            "Calculate recoupment progress with visual indicators",
+            "Record payments via 'Record Payment' dialog with automatic recoupment status updates",
+            "Calculate recoupment progress with visual progress bars and percentage indicators",
+            "Automatic tier status changes to 'Recouped' when fully paid",
             "Add distribution channels (FAST, TVOD, SVOD, AVOD, Theatrical, Airline, Cruise, Hotel)",
+            "Log channel revenue via 'Log Revenue' dialog to track income per distribution source",
             "Mark channels as BLOXoffice-managed for platform oversight",
             "Set contract dates, revenue share percentages, and territory restrictions",
             "Track channel status (pending, approved, active, inactive, rejected)",
+            "Revenue Overview dashboard with real-time BLOXoffice sync and refresh button",
+            "Display total revenue, total obligations, amount paid, and available balance",
+            "Error handling for BLOXoffice API connection issues with clear user feedback",
             "Send opt-out notices to BLOXoffice when leaving platform",
             "Export waterfall data to Google Sheets for external analysis",
-            "Integrate with BLOXoffice revenue data for automatic attribution",
             "Access BLOXoffice portals: artwork creation, physical media production, filmmaker dashboard",
             "Future: Titlepool Rights Management integration for legal documents"
           ]
@@ -196,8 +201,9 @@ export default function AdminDocumentation() {
             "Stripe Checkout Integration: Seamless payment processing for DVD and Blu-Ray merchandise directly on filmmaker's site",
             "BLOXoffice Ticket Integration: ForeverVision NFT and Collector's Edition purchases via BLOXoffice API with 90/10 revenue split",
             "Product Attributes: Flexible dropdown/text/number fields for product variants (size, color, state, etc.)",
-            "Waterfall Management: Tiered investor obligations with priority ordering and recoupment tracking",
-            "Distribution Channels: Multi-platform rights management (FAST, TVOD, SVOD, AVOD, Theatrical, etc.)",
+            "Waterfall Management: Tiered investor obligations with payment tracking, automatic recoupment status, and revenue overview dashboard",
+            "Distribution Channels: Multi-platform rights management with revenue logging per channel (FAST, TVOD, SVOD, AVOD, Theatrical, etc.)",
+            "BLOXoffice Revenue Sync: Real-time revenue data with manual refresh button and error handling",
             "BLOXoffice Integration: Full API integration for revenue sync, merchandise display/purchase, movie tickets, analytics",
             "External Website Integration: Backend functions for displaying/purchasing merchandise and tickets from filmmaker websites",
             "Admin Dashboard with statistics and quick actions",
@@ -312,7 +318,7 @@ export default function AdminDocumentation() {
         {
           title: "Backend Functions",
           bullets: [
-            "getRevenueAnalytics: Fetches analytics from BLOXoffice API (https://bloxoffice.net/functions/getFilmmakerAnalytics)",
+            "getRevenueAnalytics: Fetches analytics from BLOXoffice API with error handling (returns totalRevenue, sales data, payouts)",
             "testBloxofficeConnection: Diagnostics for BLOXoffice API connectivity",
             "generateSitemap: Creates XML sitemap from SEO entities",
             "syncProductsToStripe: Syncs merchandise to Stripe with duplicate prevention and tax code support",
@@ -664,7 +670,7 @@ export default function AdminDocumentation() {
 
         {/* Version Info */}
         <div className="mt-8 text-center text-zinc-600 text-sm">
-          <p>Documentation Last Updated: January 28, 2026</p>
+          <p>Documentation Last Updated: February 18, 2026</p>
           <p className="mt-1">Platform: Base44 | Application: Seed of Doubt Filmmaker Website</p>
           <p className="mt-1 text-zinc-700">Universal BLOXoffice Co-op Filmmaker Platform</p>
         </div>
