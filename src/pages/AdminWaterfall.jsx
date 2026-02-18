@@ -947,7 +947,7 @@ export default function AdminWaterfall() {
                       >
                         <DollarSign className="w-4 h-4 mr-2" />
                         Log Revenue
-                      </div>
+                      </Button>
                     </CardContent>
                   </Card>
                 ))}
