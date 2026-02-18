@@ -5,7 +5,7 @@ import {
   ArrowLeft, Plus, Trash2, Edit, ExternalLink, 
   TrendingDown, DollarSign, Loader2, FileText,
   CheckCircle2, AlertCircle, Download, Upload,
-  FileSpreadsheet, Bell, Shield, Database
+  FileSpreadsheet, Bell, Shield, Database, RefreshCw
 } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -30,6 +30,12 @@ export default function AdminWaterfall() {
   const [editingChannel, setEditingChannel] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [activeTab, setActiveTab] = useState('waterfall');
+  const [showPaymentDialog, setShowPaymentDialog] = useState(false);
+  const [paymentTier, setPaymentTier] = useState(null);
+  const [showRevenueDialog, setShowRevenueDialog] = useState(false);
+  const [revenueChannel, setRevenueChannel] = useState(null);
+  const [refreshing, setRefreshing] = useState(false);
+  const [revenueError, setRevenueError] = useState(null);
 
   useEffect(() => {
     checkAuth();
@@ -47,6 +53,21 @@ export default function AdminWaterfall() {
     }
   };
 
+  const loadRevenueData = async () => {
+    try {
+      setRevenueError(null);
+      const response = await base44.functions.invoke('getRevenueAnalytics');
+      if (response.data && response.data.success !== false) {
+        setRevenueData(response.data);
+      } else {
+        setRevenueError(response.data?.error || 'Failed to load revenue data');
+      }
+    } catch (error) {
+      console.error('Error loading revenue:', error);
+      setRevenueError(error.message || 'Failed to connect to BLOXoffice');
+    }
+  };
+
   const loadData = async () => {
     try {
       const [tiersData, channelsData, docsData] = await Promise.all([
@@ -60,17 +81,18 @@ export default function AdminWaterfall() {
       setDocuments(docsData);
 
       // Load revenue data from BLOXoffice
-      try {
-        const response = await base44.functions.invoke('getRevenueAnalytics');
-        setRevenueData(response.data);
-      } catch (error) {
-        console.error('Error loading revenue:', error);
-      }
+      await loadRevenueData();
     } catch (error) {
       console.error('Error loading data:', error);
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const refreshRevenue = async () => {
+    setRefreshing(true);
+    await loadRevenueData();
+    setRefreshing(false);
   };
 
   const handleAddTier = async (e) => {
@@ -208,6 +230,58 @@ export default function AdminWaterfall() {
       loadData();
     } catch (error) {
       console.error('Error deleting:', error);
+    }
+  };
+
+  const handleRecordPayment = async (e) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+
+    const formData = new FormData(e.target);
+    const paymentAmount = parseFloat(formData.get('payment_amount'));
+    
+    try {
+      const newAmountPaid = (paymentTier.amount_paid || 0) + paymentAmount;
+      const isFullyRecouped = newAmountPaid >= (paymentTier.total_amount || 0);
+
+      await base44.entities.WaterfallTier.update(paymentTier.id, {
+        amount_paid: newAmountPaid,
+        is_recouped: isFullyRecouped
+      });
+      
+      setShowPaymentDialog(false);
+      setPaymentTier(null);
+      loadData();
+    } catch (error) {
+      console.error('Error recording payment:', error);
+      alert('Error recording payment: ' + error.message);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleRecordChannelRevenue = async (e) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+
+    const formData = new FormData(e.target);
+    const revenueAmount = parseFloat(formData.get('revenue_amount'));
+    
+    try {
+      const newTotalRevenue = (revenueChannel.total_revenue || 0) + revenueAmount;
+
+      await base44.entities.DistributionChannel.update(revenueChannel.id, {
+        total_revenue: newTotalRevenue
+      });
+      
+      setShowRevenueDialog(false);
+      setRevenueChannel(null);
+      loadData();
+    } catch (error) {
+      console.error('Error recording revenue:', error);
+      alert('Error recording revenue: ' + error.message);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -582,6 +656,29 @@ export default function AdminWaterfall() {
       {/* Revenue Overview */}
       <div className="border-b border-zinc-800 bg-zinc-900/50">
         <div className="max-w-7xl mx-auto px-6 py-6">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-sm text-zinc-400 font-medium">Revenue Overview</h3>
+            <Button
+              onClick={refreshRevenue}
+              disabled={refreshing}
+              variant="ghost"
+              size="sm"
+              className="text-zinc-400 hover:text-white"
+            >
+              <RefreshCw className={`w-4 h-4 mr-2 ${refreshing ? 'animate-spin' : ''}`} />
+              Refresh from BLOXoffice
+            </Button>
+          </div>
+          
+          {revenueError ? (
+            <div className="bg-red-900/20 border border-red-500/30 rounded-lg p-4 mb-4">
+              <div className="flex items-center gap-2 text-red-400">
+                <AlertCircle className="w-4 h-4" />
+                <span className="text-sm">{revenueError}</span>
+              </div>
+            </div>
+          ) : null}
+
           <div className="grid grid-cols-4 gap-6">
             <div>
               <p className="text-xs text-zinc-500 mb-1">Total Revenue (BLOXoffice)</p>
@@ -671,6 +768,18 @@ export default function AdminWaterfall() {
                             )}
                           </div>
                           <div className="flex gap-2">
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => {
+                                setPaymentTier(tier);
+                                setShowPaymentDialog(true);
+                              }}
+                              className="border-green-700 text-green-300 hover:bg-green-900/20"
+                            >
+                              <DollarSign className="w-4 h-4 mr-1" />
+                              Record Payment
+                            </Button>
                             <Button
                               size="icon"
                               variant="ghost"
@@ -821,12 +930,23 @@ export default function AdminWaterfall() {
                             </span>
                           </div>
                         )}
-                        {channel.total_revenue > 0 && (
-                          <div className="flex justify-between pt-2 border-t border-zinc-800">
-                            <span className="text-zinc-500">Revenue:</span>
-                            <span className="text-green-400 font-medium">{formatCurrency(channel.total_revenue)}</span>
-                          </div>
-                        )}
+                        <div className="flex justify-between pt-2 border-t border-zinc-800">
+                          <span className="text-zinc-500">Revenue:</span>
+                          <span className="text-green-400 font-medium">{formatCurrency(channel.total_revenue || 0)}</span>
+                        </div>
+                      </div>
+
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => {
+                          setRevenueChannel(channel);
+                          setShowRevenueDialog(true);
+                        }}
+                        className="w-full mt-3 border-green-700 text-green-300 hover:bg-green-900/20"
+                      >
+                        <DollarSign className="w-4 h-4 mr-2" />
+                        Log Revenue
                       </div>
                     </CardContent>
                   </Card>
@@ -1013,6 +1133,115 @@ export default function AdminWaterfall() {
             <DialogTitle className="text-white">Edit Distribution Channel</DialogTitle>
           </DialogHeader>
           {editingChannel && <ChannelForm channel={editingChannel} onSubmit={handleUpdateChannel} />}
+        </DialogContent>
+      </Dialog>
+
+      {/* Record Payment Dialog */}
+      <Dialog open={showPaymentDialog} onOpenChange={setShowPaymentDialog}>
+        <DialogContent className="bg-zinc-900 border-zinc-800 max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-white">Record Payment</DialogTitle>
+          </DialogHeader>
+          {paymentTier && (
+            <form onSubmit={handleRecordPayment} className="space-y-4">
+              <div className="bg-zinc-800/50 rounded-lg p-4 space-y-2">
+                <p className="text-sm text-zinc-400">Tier:</p>
+                <p className="text-white font-medium">{paymentTier.tier_name}</p>
+                <div className="grid grid-cols-2 gap-4 mt-3 pt-3 border-t border-zinc-700">
+                  <div>
+                    <p className="text-xs text-zinc-500">Already Paid</p>
+                    <p className="text-white">{formatCurrency(paymentTier.amount_paid || 0)}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-zinc-500">Remaining</p>
+                    <p className="text-red-400">{formatCurrency((paymentTier.total_amount || 0) - (paymentTier.amount_paid || 0))}</p>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <Label className="text-zinc-400">Payment Amount *</Label>
+                <Input
+                  name="payment_amount"
+                  type="number"
+                  step="0.01"
+                  required
+                  placeholder="0.00"
+                  className="bg-zinc-800 border-zinc-700 text-white"
+                />
+              </div>
+
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setShowPaymentDialog(false)}
+                  className="flex-1 border-zinc-700 text-zinc-300"
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="flex-1 bg-green-600 hover:bg-green-700"
+                >
+                  {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Record Payment'}
+                </Button>
+              </div>
+            </form>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Record Channel Revenue Dialog */}
+      <Dialog open={showRevenueDialog} onOpenChange={setShowRevenueDialog}>
+        <DialogContent className="bg-zinc-900 border-zinc-800 max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-white">Log Channel Revenue</DialogTitle>
+          </DialogHeader>
+          {revenueChannel && (
+            <form onSubmit={handleRecordChannelRevenue} className="space-y-4">
+              <div className="bg-zinc-800/50 rounded-lg p-4 space-y-2">
+                <p className="text-sm text-zinc-400">Channel:</p>
+                <p className="text-white font-medium">{revenueChannel.channel_name}</p>
+                <div className="mt-3 pt-3 border-t border-zinc-700">
+                  <p className="text-xs text-zinc-500">Current Total Revenue</p>
+                  <p className="text-green-400 text-lg">{formatCurrency(revenueChannel.total_revenue || 0)}</p>
+                </div>
+              </div>
+
+              <div>
+                <Label className="text-zinc-400">Revenue Amount *</Label>
+                <Input
+                  name="revenue_amount"
+                  type="number"
+                  step="0.01"
+                  required
+                  placeholder="0.00"
+                  className="bg-zinc-800 border-zinc-700 text-white"
+                />
+                <p className="text-xs text-zinc-500 mt-1">Enter the additional revenue to log for this channel</p>
+              </div>
+
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setShowRevenueDialog(false)}
+                  className="flex-1 border-zinc-700 text-zinc-300"
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="flex-1 bg-green-600 hover:bg-green-700"
+                >
+                  {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Log Revenue'}
+                </Button>
+              </div>
+            </form>
+          )}
         </DialogContent>
       </Dialog>
     </div>
