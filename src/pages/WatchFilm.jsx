@@ -84,12 +84,12 @@ export default function WatchFilm() {
       // Initialize player with stream from validated ticket
       window.clapprPlayer = new window.Clappr.Player({
         parentId: '#video_holder',
-        source: movieData.stream_url,
+        source: movieData.video_url,
         width: '100%',
         height: '100%',
         autoPlay: false,
         mute: false,
-        poster: '', // Add poster image URL later
+        poster: movieData.poster || '',
         playback: {
           controls: true,
           playInline: true,
