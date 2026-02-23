@@ -66,8 +66,10 @@ Deno.serve(async (req) => {
         return Response.json({ error: 'BLOXoffice not configured' }, { status: 500 });
       }
 
-      // Register ticket purchase with BLOXoffice
+      // Register ticket purchase with BLOXoffice using confirmed API contract
       try {
+        const customerName = session.customer_details?.name || '';
+        
         const bloxofficeResponse = await fetch('https://bloxoffice.net/functions/registerExternalTicketPurchase', {
           method: 'POST',
           headers: {
@@ -76,14 +78,19 @@ Deno.serve(async (req) => {
           },
           body: JSON.stringify({
             movie_id: movieId,
-            ticket_type: ticketType,
+            ticket_type: ticketType, // 'forevervision', 'sevenday', 'one_time', 'platform_rental'
             buyer_email: customerEmail,
-            external_payment_id: session.payment_intent,
-            external_payment_method: 'stripe_direct',
-            amount_paid: session.amount_total / 100, // Convert cents to dollars
-            currency: session.currency,
-            product_name: productName,
-            purchase_date: new Date().toISOString()
+            buyer_name: customerName,
+            payment_reference_id: session.payment_intent || session.id, // Payment Intent ID or Session ID
+            purchase_date: new Date(session.created * 1000).toISOString(),
+            purchase_price: session.amount_total / 100, // Convert cents to dollars
+            purchase_metadata: {
+              stripe_customer_id: session.customer || null,
+              stripe_checkout_session_id: session.id,
+              product_name: productName,
+              currency: session.currency
+            },
+            stripe_account_type: 'filmmaker_direct' // Required: identifies external purchase origin
           })
         });
 
@@ -102,7 +109,7 @@ Deno.serve(async (req) => {
         return Response.json({ 
           success: true, 
           message: 'Ticket registered with BLOXoffice',
-          ticket_code: bloxofficeData.ticket_code 
+          data: bloxofficeData.data // Contains ticket_id, access_code, movie_title, ticket_type, buyer_email, purchase_price
         });
 
       } catch (error) {
