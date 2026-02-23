@@ -221,8 +221,26 @@ export default function AdminDocumentation() {
           ]
         },
         {
+          title: "⚠️ Critical Issue: Ticketing Purchase Flow (RESOLVED - Testing Required)",
+          text: "UPDATED 2026-02-23: The ticketing purchase system has been reconfigured to address BLOXoffice tracking issues.",
+          bullets: [
+            "PROBLEM IDENTIFIED: Original BuyTicket page used direct Stripe payment links, bypassing BLOXoffice tracking entirely",
+            "ROOT CAUSE: initiateBloxofficeTicketCheckout function existed but wasn't integrated into the purchase flow",
+            "SOLUTION IMPLEMENTED: BuyTicket page now uses initiateBloxofficeTicketCheckout backend function as primary purchase method",
+            "DUAL PURCHASE OPTIONS: Users can toggle between BLOXoffice checkout (recommended, with tracking) and direct Stripe links (legacy fallback)",
+            "STRIPE WEBHOOK HANDLER: Created syncStripeWebhook function to register direct Stripe purchases with BLOXoffice retroactively",
+            "REQUIRED SETUP: Filmmaker must configure STRIPE_WEBHOOK_SECRET and add webhook endpoint to Stripe dashboard",
+            "TESTING NEEDED: End-to-end purchase flow must be tested in preview environment (allowedOrigins updated to include preview domain)",
+            "EXPECTED BEHAVIOR: BLOXoffice checkout should generate ticket codes, send emails, and grant film access through BLOXoffice platform",
+            "FALLBACK MECHANISM: If BLOXoffice checkout fails, users can still use direct Stripe links (webhook will attempt to sync)",
+            "DOCUMENTATION: This fix documented in Feature Status section for future developer reference"
+          ]
+        },
+        {
           title: "❌ Not Yet Implemented Features",
           bullets: [
+            "Stripe Webhook Registration: STRIPE_WEBHOOK_SECRET must be set and webhook configured in Stripe dashboard pointing to /functions/syncStripeWebhook",
+            "BLOXoffice External Registration API: registerExternalTicketPurchase endpoint may not exist yet on BLOXoffice (confirmation needed)",
             "Titlepool Rights Management integration (planned for rights documents)",
             "Google Sheets export for waterfall data (OAuth authorization needed)",
             "Rights document expiration alerts and management",
@@ -245,6 +263,11 @@ export default function AdminDocumentation() {
         {
           title: "Known Constraints & Assumptions",
           bullets: [
+            "TICKETING CRITICAL PATH: Direct Stripe purchases require webhook handler (syncStripeWebhook) to sync with BLOXoffice - webhook must be configured in Stripe dashboard",
+            "BLOXoffice API Dependencies: registerExternalTicketPurchase endpoint may need to be created on BLOXoffice side to handle direct Stripe webhook registrations",
+            "Dual Purchase Modes: BuyTicket page supports both BLOXoffice integrated checkout (recommended) and direct Stripe links (fallback with webhook sync)",
+            "Email Collection Required: BLOXoffice checkout requires email upfront for ticket delivery and access management",
+            "Preview Domain Access: initiateBloxofficeTicketCheckout now allows preview--seed-of-doubt.base44.app for testing",
             "BLOXoffice API: Endpoint and authentication format requires verification with BLOXoffice support",
             "Waterfall Payments: Manual tracking only - automated payments from BLOXoffice revenue not yet implemented",
             "Google Sheets Export: Requires OAuth connector authorization (currently returns formatted data only)",
@@ -254,6 +277,22 @@ export default function AdminDocumentation() {
             "Newsletter Targeting: Filters work, but actual sending is manual or requires custom backend function",
             "SEO: Meta tags update on page load, but no server-side rendering for bots",
             "Media Assets: No CDN or optimization beyond upload-time compression"
+          ]
+        },
+        {
+          title: "Testing Checklist: Ticketing Purchase Flow",
+          text: "CRITICAL: These tests must be completed to verify the ticketing system works correctly.",
+          bullets: [
+            "1. Test BLOXoffice Checkout Flow: Enter email, click Purchase, verify redirect to BLOXoffice Stripe checkout",
+            "2. Test Ticket Code Generation: Complete purchase, verify ticket code arrives via email from BLOXoffice",
+            "3. Test Film Access: Use ticket code on WatchFilm page, verify video player loads and allows viewing",
+            "4. Test Direct Stripe Fallback: Toggle to direct Stripe link, complete purchase, verify webhook registers with BLOXoffice",
+            "5. Test Webhook Handler: Configure Stripe webhook, trigger test payment, check function logs for BLOXoffice registration",
+            "6. Test Preview Environment: Verify purchases work from preview--seed-of-doubt.base44.app domain",
+            "7. Test Error Handling: Try invalid emails, network failures, BLOXoffice API errors - verify graceful fallback messages",
+            "8. Test Email Validation: Verify proper email format required before purchase attempt",
+            "9. Verify BLOXoffice Dashboard: Check that purchases appear in BLOXoffice filmmaker dashboard for revenue tracking",
+            "10. End-to-End User Journey: Complete full flow from homepage → buy ticket → receive code → watch film"
           ]
         }
       ]
@@ -325,7 +364,9 @@ export default function AdminDocumentation() {
             "syncProductsToBLOXoffice: Syncs physical products to BLOXoffice marketplace",
             "initiateStripeCheckout: Creates Stripe checkout session for filmmaker's own merchandise (DVD, Blu-Ray)",
             "getBloxofficeTicketData: Fetches movie and ticket data from BLOXoffice (https://bloxoffice.net/functions/getMovieDataAPI)",
-            "initiateBloxofficeTicketCheckout: Initiates BLOXoffice ticket purchase (ForeverVision, Collector's Edition)",
+            "initiateBloxofficeTicketCheckout: Initiates BLOXoffice ticket purchase (ForeverVision, Collector's Edition) - NOW INTEGRATED IN BuyTicket PAGE",
+            "syncStripeWebhook: NEW - Handles Stripe webhook events for direct payment link purchases, registers tickets with BLOXoffice retroactively (requires STRIPE_WEBHOOK_SECRET)",
+            "validateTicket: Backend proxy for BLOXoffice ticket validation, grants film access based on ticket code verification",
             "sendBloxofficeOptOut: Sends opt-out notice to BLOXoffice platform",
             "exportWaterfallToSheets: Formats waterfall data for Google Sheets export"
           ]
@@ -384,10 +425,12 @@ export default function AdminDocumentation() {
             "BLOXOFFICE_MOVIE_ID: Movie identifier for BLOXoffice (default: 6987ec81c4c27593a98b64ae)",
             "BLOXOFFICE_BASE_URL: Base URL for BLOXoffice API (https://bloxoffice.net/functions/)",
             "STRIPE_SECRET_KEY: Required for direct merchandise sales (DVD, Blu-Ray) via Stripe Checkout",
+            "STRIPE_WEBHOOK_SECRET: CRITICAL - Required for syncStripeWebhook to verify authentic Stripe events and register direct purchases with BLOXoffice",
             "BASE44_APP_ID: Auto-populated by platform",
             "Configuration via SiteSettings entity for dynamic values",
             "Environment Mode Toggle: Stored in SiteSettings (bloxoffice_environment: 'test' or 'live')",
-            "IMPORTANT: Filmmakers must submit their BLOXoffice-generated API keys to the app admin for secure backend configuration"
+            "IMPORTANT: Filmmakers must submit their BLOXoffice-generated API keys to the app admin for secure backend configuration",
+            "WEBHOOK SETUP: Filmmaker must add webhook endpoint URL (e.g., https://seedofdoubtmovie.com/functions/syncStripeWebhook) to Stripe dashboard, listening for checkout.session.completed events"
           ]
         },
         {
