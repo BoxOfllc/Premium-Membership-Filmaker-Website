@@ -10,6 +10,7 @@ export default function PurchaseSection() {
   const [bloxofficeData, setBloxofficeData] = useState(null);
   const [purchaseOptions, setPurchaseOptions] = useState([]);
   const [showTicketModal, setShowTicketModal] = useState(false);
+  const [modalTicketType, setModalTicketType] = useState(null);
 
   useEffect(() => {
     fetchPurchaseOptions();
@@ -111,7 +112,7 @@ export default function PurchaseSection() {
 
   const handlePurchase = async (option) => {
     if (option.type === 'ticket') {
-      // Open ticket modal for digital tickets
+      setModalTicketType(option.ticketType || 'forevervision');
       setShowTicketModal(true);
     } else {
       // Direct to BuyTicket for physical merchandise
@@ -157,7 +158,7 @@ export default function PurchaseSection() {
             </p>
           </motion.div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 justify-items-center max-w-4xl mx-auto">
             {purchaseOptions.map((option, index) => (
               <motion.div
                 key={option.id}
@@ -241,7 +242,7 @@ export default function PurchaseSection() {
       </section>
 
       {/* Ticket Purchase Modal */}
-      <TicketPurchaseModal open={showTicketModal} onOpenChange={setShowTicketModal} />
+      <TicketPurchaseModal open={showTicketModal} onOpenChange={setShowTicketModal} initialTicketType={modalTicketType} />
     </>
   );
 }

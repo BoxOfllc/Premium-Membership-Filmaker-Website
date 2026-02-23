@@ -2,8 +2,15 @@ import React, { useState } from 'react';
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { X, Sparkles, Film, Check } from 'lucide-react';
 
-export default function TicketPurchaseModal({ open, onOpenChange }) {
-  const [selectedTicket, setSelectedTicket] = useState('forevervision');
+export default function TicketPurchaseModal({ open, onOpenChange, initialTicketType }) {
+  const [selectedTicket, setSelectedTicket] = useState(initialTicketType || 'forevervision');
+
+  // Update selection when modal opens with a different initial type
+  React.useEffect(() => {
+    if (open && initialTicketType) {
+      setSelectedTicket(initialTicketType);
+    }
+  }, [open, initialTicketType]);
 
   const config = {
     forevervision: {

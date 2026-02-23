@@ -1,204 +1,166 @@
 import React, { useState } from 'react';
-import { base44 } from '@/api/base44Client';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Loader2 } from 'lucide-react';
+import { Check, Sparkles, Film } from 'lucide-react';
 
 export default function BuyTicket() {
   const [selectedTicket, setSelectedTicket] = useState('forevervision');
-  const [email, setEmail] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
-  const [useDirectStripe, setUseDirectStripe] = useState(false);
 
   const config = {
     forevervision: {
       stripeLink: 'https://buy.stripe.com/14A5kD25Wdkaf9egvB24001',
-      productId: 'prod_TwB51mniE56ni7',
-      priceId: 'price_1SyIisIhzzBVSp0XpMrVVqId',
+      icon: Sparkles,
+      name: 'ForeverVision',
+      subtitle: 'Lifetime Access',
+      color: 'purple',
+      benefits: [
+        'Unlimited lifetime viewing',
+        'Instant access code via email',
+        'QR code for easy redemption',
+        'Watch on web or Roku'
+      ]
     },
     sevenday: {
       stripeLink: 'https://buy.stripe.com/aFa28rbGw5RI9OU4MT24000',
-      productId: 'prod_TwB5BrPVWnqXC4',
-      priceId: 'price_1SyIiuIhzzBVSp0X9QFdgJRO',
-    },
-  };
-
-  const handleBLOXofficePurchase = async () => {
-    if (!email) {
-      setError('Please enter your email address');
-      return;
-    }
-
-    setLoading(true);
-    setError('');
-
-    try {
-      const response = await base44.functions.invoke('initiateBloxofficeTicketCheckout', {
-        ticketType: selectedTicket,
-        buyerEmail: email
-      });
-
-      if (response.data.success && response.data.checkout_url) {
-        // Redirect to BLOXoffice checkout
-        window.location.href = response.data.checkout_url;
-      } else {
-        setError(response.data.error || 'Failed to initiate checkout');
-      }
-    } catch (err) {
-      console.error('Checkout error:', err);
-      setError('An error occurred. Please try again or use direct Stripe checkout.');
-    } finally {
-      setLoading(false);
+      icon: Film,
+      name: '7-Day Pass',
+      subtitle: 'One Week Access',
+      color: 'red',
+      benefits: [
+        '7 days of unlimited viewing',
+        'Instant access code via email',
+        'QR code for easy redemption',
+        'Watch on web or Roku'
+      ]
     }
   };
+
+  const currentTicket = config[selectedTicket];
+  const Icon = currentTicket.icon;
 
   return (
-    <div className="container mx-auto py-12 px-4 max-w-4xl">
-      {/* Header */}
-      <div className="text-center mb-12">
-        <h1 className="text-4xl font-bold mb-4">Get Your Ticket</h1>
-        <p className="text-gray-600 text-lg">
-          Choose your viewing experience for Seed of Doubt
-        </p>
-      </div>
-
-      {/* Ticket Type Selector */}
-      <div className="flex gap-4 mb-8 justify-center">
-        <button
-          onClick={() => setSelectedTicket('forevervision')}
-          className={`px-8 py-4 rounded-lg font-semibold transition-all ${
-            selectedTicket === 'forevervision'
-              ? 'bg-purple-600 text-white shadow-lg scale-105'
-              : 'bg-gray-200 text-gray-800 hover:bg-gray-300'
-          }`}
-        >
-          <div className="text-xl mb-1">ForeverVision</div>
-          <div className="text-sm opacity-90">Lifetime Access</div>
-        </button>
-
-        <button
-          onClick={() => setSelectedTicket('sevenday')}
-          className={`px-8 py-4 rounded-lg font-semibold transition-all ${
-            selectedTicket === 'sevenday'
-              ? 'bg-purple-600 text-white shadow-lg scale-105'
-              : 'bg-gray-200 text-gray-800 hover:bg-gray-300'
-          }`}
-        >
-          <div className="text-xl mb-1">7-Day Pass</div>
-          <div className="text-sm opacity-90">One Week Access</div>
-        </button>
-      </div>
-
-      {/* Ticket Benefits */}
-      <div className="bg-gradient-to-r from-purple-50 to-blue-50 p-6 rounded-lg mb-8">
-        <h3 className="text-xl font-bold mb-4">
-          {selectedTicket === 'forevervision' ? 'ForeverVision Benefits:' : '7-Day Pass Benefits:'}
-        </h3>
-        <ul className="space-y-2">
-          <li className="flex items-start">
-            <span className="text-purple-600 mr-2">✓</span>
-            <span>Instant access code via email</span>
-          </li>
-          <li className="flex items-start">
-            <span className="text-purple-600 mr-2">✓</span>
-            <span>QR code for easy redemption</span>
-          </li>
-          <li className="flex items-start">
-            <span className="text-purple-600 mr-2">✓</span>
-            <span>Watch on web or Roku</span>
-          </li>
-          {selectedTicket === 'forevervision' ? (
-            <li className="flex items-start">
-              <span className="text-purple-600 mr-2">✓</span>
-              <span className="font-semibold">Unlimited lifetime viewing</span>
-            </li>
-          ) : (
-            <li className="flex items-start">
-              <span className="text-purple-600 mr-2">✓</span>
-              <span className="font-semibold">7 days of unlimited viewing</span>
-            </li>
-          )}
-        </ul>
-      </div>
-
-      {/* Email Input - Required for BLOXoffice Integration */}
-      {!useDirectStripe && (
-        <div className="mb-6">
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            Email Address *
-          </label>
-          <Input
-            type="email"
-            placeholder="your@email.com"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="max-w-md mx-auto"
-            required
-          />
-          {error && (
-            <p className="text-red-600 text-sm mt-2 text-center">{error}</p>
-          )}
+    <div className="min-h-screen bg-zinc-950 flex items-center justify-center px-4 py-12">
+      <div className="relative max-w-3xl w-full">
+        {/* Background Effects */}
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <div className="absolute top-0 right-0 w-96 h-96 bg-purple-500/5 rounded-full blur-3xl" />
+          <div className="absolute bottom-0 left-0 w-96 h-96 bg-red-500/5 rounded-full blur-3xl" />
         </div>
-      )}
 
-      {/* Purchase Button - BLOXoffice Integration (Recommended) */}
-      <div className="text-center space-y-4">
-        {!useDirectStripe ? (
-          <div>
-            <Button
-              onClick={handleBLOXofficePurchase}
-              disabled={loading || !email}
-              className="bg-red-600 hover:bg-red-700 text-white px-12 py-6 text-xl font-bold rounded-lg shadow-xl transition-all hover:scale-105 disabled:opacity-50"
-            >
-              {loading ? (
-                <>
-                  <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-                  Processing...
-                </>
-              ) : (
-                <>Purchase {selectedTicket === 'forevervision' ? 'ForeverVision Ticket' : '7-Day Rental'}</>
-              )}
-            </Button>
-            <p className="text-xs text-gray-500 mt-3">
-              Powered by BLOXoffice • Instant access code via email
-            </p>
+        <div className="relative z-10 p-8">
+          {/* Header */}
+          <div className="text-center mb-8">
+            <h2 className="text-3xl font-light text-white mb-2">Get Your Ticket</h2>
+            <p className="text-zinc-400">Choose your viewing experience for Seed of Doubt</p>
           </div>
-        ) : (
+
+          {/* Ticket Selection */}
+          <div className="grid md:grid-cols-2 gap-4 mb-8">
+            <button
+              onClick={() => setSelectedTicket('forevervision')}
+              className={`
+                relative p-6 rounded-xl transition-all
+                ${selectedTicket === 'forevervision'
+                  ? 'bg-purple-600/20 border-2 border-purple-500 scale-[1.02]'
+                  : 'bg-zinc-900/50 border-2 border-zinc-800 hover:border-zinc-700'
+                }
+              `}
+            >
+              <div className="flex items-start gap-4">
+                <div className={`
+                  w-12 h-12 rounded-xl flex items-center justify-center
+                  ${selectedTicket === 'forevervision' ? 'bg-purple-500/20' : 'bg-zinc-800'}
+                `}>
+                  <Sparkles className={`w-6 h-6 ${selectedTicket === 'forevervision' ? 'text-purple-400' : 'text-zinc-500'}`} />
+                </div>
+                <div className="flex-1 text-left">
+                  <h3 className="text-lg font-semibold text-white mb-1">ForeverVision</h3>
+                  <p className="text-sm text-zinc-400">Lifetime Access</p>
+                </div>
+                {selectedTicket === 'forevervision' && (
+                  <div className="w-6 h-6 rounded-full bg-purple-500 flex items-center justify-center">
+                    <Check className="w-4 h-4 text-white" />
+                  </div>
+                )}
+              </div>
+            </button>
+
+            <button
+              onClick={() => setSelectedTicket('sevenday')}
+              className={`
+                relative p-6 rounded-xl transition-all
+                ${selectedTicket === 'sevenday'
+                  ? 'bg-red-600/20 border-2 border-red-500 scale-[1.02]'
+                  : 'bg-zinc-900/50 border-2 border-zinc-800 hover:border-zinc-700'
+                }
+              `}
+            >
+              <div className="flex items-start gap-4">
+                <div className={`
+                  w-12 h-12 rounded-xl flex items-center justify-center
+                  ${selectedTicket === 'sevenday' ? 'bg-red-500/20' : 'bg-zinc-800'}
+                `}>
+                  <Film className={`w-6 h-6 ${selectedTicket === 'sevenday' ? 'text-red-400' : 'text-zinc-500'}`} />
+                </div>
+                <div className="flex-1 text-left">
+                  <h3 className="text-lg font-semibold text-white mb-1">7-Day Pass</h3>
+                  <p className="text-sm text-zinc-400">One Week Access</p>
+                </div>
+                {selectedTicket === 'sevenday' && (
+                  <div className="w-6 h-6 rounded-full bg-red-500 flex items-center justify-center">
+                    <Check className="w-4 h-4 text-white" />
+                  </div>
+                )}
+              </div>
+            </button>
+          </div>
+
+          {/* Benefits */}
+          <div className="bg-zinc-900/50 rounded-xl p-6 border border-zinc-800 mb-8">
+            <h3 className="text-white font-semibold mb-4 flex items-center gap-2">
+              <Icon className={`w-5 h-5 ${currentTicket.color === 'purple' ? 'text-purple-400' : 'text-red-400'}`} />
+              {currentTicket.name} Benefits:
+            </h3>
+            <ul className="space-y-3">
+              {currentTicket.benefits.map((benefit, index) => (
+                <li key={index} className="flex items-start gap-3 text-zinc-300">
+                  <Check className={`w-5 h-5 ${currentTicket.color === 'purple' ? 'text-purple-400' : 'text-red-400'} flex-shrink-0 mt-0.5`} />
+                  <span>{benefit}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Purchase Button */}
           <a
-            href={selectedTicket === 'forevervision' 
-              ? config.forevervision.stripeLink 
-              : config.sevenday.stripeLink}
+            href={currentTicket.stripeLink}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-block bg-red-600 hover:bg-red-700 text-white px-12 py-6 text-xl font-bold rounded-lg shadow-xl transition-all hover:scale-105"
+            className={`
+              block w-full py-5 text-center text-lg font-bold rounded-xl
+              bg-gradient-to-r transition-all hover:scale-[1.02]
+              ${selectedTicket === 'forevervision'
+                ? 'from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800'
+                : 'from-red-600 to-red-700 hover:from-red-700 hover:to-red-800'
+              }
+              text-white shadow-xl
+            `}
           >
-            Purchase {selectedTicket === 'forevervision' ? 'ForeverVision Ticket' : '7-Day Rental'}
+            Purchase {currentTicket.name}
           </a>
-        )}
 
-        {/* Toggle between BLOXoffice and Direct Stripe */}
-        <button
-          onClick={() => setUseDirectStripe(!useDirectStripe)}
-          className="text-sm text-purple-600 hover:underline"
-        >
-          {useDirectStripe ? '← Use BLOXoffice Checkout (Recommended)' : 'Use Direct Stripe Link →'}
-        </button>
+          {/* Help Text */}
+          <div className="mt-6 text-center">
+            <p className="text-sm text-zinc-500">
+              After purchase, you'll receive an email with your ticket code and QR code.
+            </p>
+            <p className="text-xs text-zinc-600 mt-2">
+              Questions? Email{' '}
+              <a href="mailto:support@seedofdoubtmovie.com" className="text-purple-400 hover:underline">
+                support@seedofdoubtmovie.com
+              </a>
+            </p>
+          </div>
+        </div>
       </div>
-
-      {/* Help Text */}
-      <div className="mt-8 text-center text-sm text-gray-600">
-        <p>
-          After purchase, you'll receive an email with your ticket code and QR code.
-        </p>
-        <p className="mt-2">
-          Questions? Email <a href="mailto:support@seedofdoubtmovie.com" className="text-purple-600 hover:underline">
-            support@seedofdoubtmovie.com
-          </a>
-        </p>
-      </div>
-
-
     </div>
   );
 }
