@@ -3,16 +3,11 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me();
-
-    if (!user) {
-      return Response.json({ error: 'Unauthorized' }, { status: 401 });
-    }
 
     const { product_id, quantity, customer_email, customer_name } = await req.json();
 
-    if (!product_id || !quantity) {
-      return Response.json({ error: 'Missing required fields: product_id and quantity' }, { status: 400 });
+    if (!product_id || !quantity || !customer_email) {
+      return Response.json({ error: 'Missing required fields: product_id, quantity, and customer_email' }, { status: 400 });
     }
 
     // Get environment-appropriate API key
@@ -29,7 +24,6 @@ Deno.serve(async (req) => {
     }
 
     // Call BLOXoffice backend function to create checkout session
-    // Note: This assumes BLOXoffice exposes a 'createMerchandiseCheckout' function
     const response = await fetch('https://film-plan-go.base44.app/api/functions/createMerchandiseCheckout', {
       method: 'POST',
       headers: {
@@ -39,8 +33,8 @@ Deno.serve(async (req) => {
       body: JSON.stringify({
         product_id,
         quantity,
-        customer_email: customer_email || user.email,
-        customer_name: customer_name || user.full_name,
+        customer_email,
+        customer_name: customer_name || '',
         success_url: `${new URL(req.url).origin}/Home?purchase=success`,
         cancel_url: `${new URL(req.url).origin}/Home?purchase=cancelled`
       })

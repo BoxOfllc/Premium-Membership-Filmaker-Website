@@ -1,11 +1,10 @@
-// Backend Proxy for Analytics
-// KEEPS API KEY SECURE - Frontend calls this, this calls BLOXoffice
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
 
 Deno.serve(async (req) => {
   const corsHeaders = {
     'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Methods': 'GET, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type',
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization',
     'Content-Type': 'application/json',
   };
 
@@ -14,6 +13,17 @@ Deno.serve(async (req) => {
   }
 
   try {
+    // Authenticate and verify admin role
+    const base44 = createClientFromRequest(req);
+    const user = await base44.auth.me();
+
+    if (!user || user.role !== 'admin') {
+      return new Response(
+        JSON.stringify({ success: false, error: 'Unauthorized: Admin access required' }),
+        { status: 403, headers: corsHeaders }
+      );
+    }
+
     // Get credentials from environment (SECURE!)
     const BLOXOFFICE_API_KEY = Deno.env.get('BLOXOFFICE_API_KEY');
     const BLOXOFFICE_API_URL = Deno.env.get('BLOXOFFICE_BASE_URL');

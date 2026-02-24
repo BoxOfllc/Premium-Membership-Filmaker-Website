@@ -31,12 +31,19 @@ Deno.serve(async (req) => {
     const apiKey = environment === 'test' 
       ? Deno.env.get('BLOXOFFICE_TEST_API_KEY')
       : Deno.env.get('BLOXOFFICE_API_KEY');
-    const movieId = Deno.env.get('BLOXOFFICE_MOVIE_ID') || '6987ec81c4c27593a98b64ae';
+    const movieId = Deno.env.get('BLOXOFFICE_MOVIE_ID');
 
     if (!apiKey) {
       return Response.json({ 
         success: false,
         error: 'BLOXoffice API key not configured. Please contact support.' 
+      }, { status: 500 });
+    }
+
+    if (!movieId) {
+      return Response.json({ 
+        success: false,
+        error: 'BLOXOFFICE_MOVIE_ID not configured. Please contact support.' 
       }, { status: 500 });
     }
 

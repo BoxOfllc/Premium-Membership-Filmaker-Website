@@ -59,11 +59,16 @@ Deno.serve(async (req) => {
       const bloxofficeApiKey = environment === 'test' 
         ? Deno.env.get('BLOXOFFICE_TEST_API_KEY')
         : Deno.env.get('BLOXOFFICE_API_KEY');
-      const movieId = Deno.env.get('BLOXOFFICE_MOVIE_ID') || '6987ec81c4c27593a98b64ae';
+      const movieId = Deno.env.get('BLOXOFFICE_MOVIE_ID');
 
       if (!bloxofficeApiKey) {
         console.error('BLOXoffice API key not configured');
         return Response.json({ error: 'BLOXoffice not configured' }, { status: 500 });
+      }
+
+      if (!movieId) {
+        console.error('BLOXOFFICE_MOVIE_ID not configured');
+        return Response.json({ error: 'BLOXOFFICE_MOVIE_ID not configured' }, { status: 500 });
       }
 
       // Register ticket purchase with BLOXoffice using confirmed API contract
