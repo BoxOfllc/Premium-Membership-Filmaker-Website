@@ -115,7 +115,7 @@ export default function DocFeatures() {
           "Distribution channels: FAST/TVOD/SVOD/AVOD/Theatrical/Airline/Cruise/Hotel/Other",
           "Log revenue per channel, set contract dates, revenue share %, territory restrictions",
           "Mark channels as managed_by_bloxoffice for platform oversight",
-          "Revenue Overview dashboard syncs with BLOXoffice via getRevenueAnalytics (with Content-Type validation)",
+          "Revenue Overview dashboard syncs with BLOXoffice via getRevenueAnalytics (tolerant JSON parsing, object→array transformation for charts)",
           "Send opt-out notice: tries BLOXoffice API first, falls back to email if 502/500 (sendBloxofficeOptOut)",
           "Export waterfall data to Google Sheets format (exportWaterfallToSheets — requires OAuth, currently returns formatted data)"
         ]}

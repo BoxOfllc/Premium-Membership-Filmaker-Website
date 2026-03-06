@@ -180,7 +180,7 @@ export default function AdminDocumentation() {
 
         {/* Version */}
         <div className="mt-8 text-center text-zinc-600 text-sm">
-          <p>Documentation Last Updated: March 6, 2026</p>
+          <p>Documentation Last Updated: March 6, 2026 (Batch 4 — Post-Integration Accuracy Pass)</p>
           <p className="mt-1">Platform: Base44 | Application: Seed of Doubt Filmmaker Website</p>
           <p className="mt-1 text-zinc-700">Universal BLOXoffice Co-op Filmmaker Template v1.0 (Beta)</p>
         </div>

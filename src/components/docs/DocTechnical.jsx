@@ -72,8 +72,8 @@ export default function DocTechnical() {
         subsections={[
           {
             title: "getRevenueAnalytics",
-            text: "Admin-only. Fetches analytics from BLOXoffice getFilmmakerAnalytics. Uses Bearer auth. Environment-aware (test/live via SiteSettings). Content-Type validation prevents HTML SPA fallback parsing. SDK: 0.8.20.",
-            code: "POST https://bloxoffice.net/functions/getFilmmakerAnalytics\nAuth: Bearer {API_KEY}\nBody: { period: '30d', include_revenue: true }"
+            text: "Admin-only. Fetches analytics from BLOXoffice getFilmmakerAnalytics. Uses Bearer auth. Environment-aware (test/live via SiteSettings). Parses body as JSON regardless of Content-Type (BLOXoffice returns text/plain for valid JSON). Falls back to 502 only if JSON.parse fails. SDK: 0.8.20.",
+            code: "POST https://bloxoffice.net/functions/getFilmmakerAnalytics\nAuth: Bearer {API_KEY}\nBody: { period: '30d', include_revenue: true }\n\nResponse includes aliased fields:\n  totalRevenue, netRevenue, totalSales, revenueByType, revenueOverTime, payoutHistory"
           },
           {
             title: "getBloxofficeTicketData",
@@ -131,7 +131,8 @@ export default function DocTechnical() {
           },
           {
             title: "testBloxofficeConnection",
-            text: "Admin-only. Diagnostic tool — tests apiStatus health check (no auth), getFilmmakerAnalytics (Bearer auth), and getMovieDataAPI (Bearer auth). Environment-aware. SDK: 0.8.20."
+            text: "Admin-only. Diagnostic tool — tests apiStatus health check (no auth), getFilmmakerAnalytics (Bearer auth), and getMovieDataAPI (Bearer auth). Environment-aware. Parses JSON from any Content-Type. Returns summary with pass/fail counts. SDK: 0.8.20.",
+            code: "Tests: apiStatus (GET, no auth), getFilmmakerAnalytics (POST, Bearer), getMovieDataAPI (POST, Bearer)\nAll 3 tests passing as of 2026-03-06"
           },
           {
             title: "getAnalytics",
@@ -219,11 +220,11 @@ export default function DocTechnical() {
             ]
           },
           {
-            title: "Recently Fixed Endpoints",
+            title: "Recently Fixed Endpoints (All Confirmed Working 2026-03-06)",
             bullets: [
-              "getFilmmakerAnalytics — FIXED. Was 403 due to API key hash mismatch. Now supports Bearer + X-API-Key, period param alias, aliased response fields.",
-              "receiveOptOutNotice — FIXED. Was 502 (function was named receiveFilmmakerOptOut). New function created matching our expected name.",
-              "apiStatus — NEW. Health check endpoint returning full API directory. No auth required."
+              "getFilmmakerAnalytics — FIXED & VERIFIED. Was 403 (API key hash mismatch). Now supports Bearer + X-API-Key, period param alias, aliased response fields (totalRevenue, netRevenue, revenueByType, etc.). Returns text/plain Content-Type for valid JSON.",
+              "receiveOptOutNotice — FIXED & VERIFIED. Was 502 (function was named receiveFilmmakerOptOut). New function created matching our expected name with payload translation.",
+              "apiStatus — NEW & VERIFIED. Health check endpoint returning full API directory with all endpoint schemas. No auth required. GET or POST."
             ]
           },
           {

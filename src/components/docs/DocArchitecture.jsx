@@ -59,7 +59,7 @@ export default function DocArchitecture() {
           },
           {
             title: "Data Flow: Admin Analytics",
-            text: "Admin opens Revenue Analytics → Frontend calls base44.functions.invoke('getRevenueAnalytics') → Backend verifies admin role, fetches env-appropriate API key (test/live via SiteSettings), POSTs to BLOXoffice getFilmmakerAnalytics → Validates response Content-Type is JSON → Returns parsed data → Frontend renders charts"
+            text: "Admin opens Revenue Analytics → Frontend calls base44.functions.invoke('getRevenueAnalytics') → Backend verifies admin role, fetches env-appropriate API key (test/live via SiteSettings), POSTs to BLOXoffice getFilmmakerAnalytics → Parses response body as JSON (tolerates text/plain Content-Type) → Returns parsed data → Frontend transforms object-format data to chart-friendly arrays → Renders KPIs, time-series, pie/bar charts"
           }
         ]}
       />

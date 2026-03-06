@@ -109,7 +109,7 @@ export default function DocOperations() {
         subsections={[
           {
             title: "Revenue Analytics Not Loading",
-            text: "Use /AdminBloxofficeTest diagnostic tool. Check: (1) SiteSettings bloxoffice_environment set correctly, (2) appropriate API key exists in secrets, (3) BLOXoffice getFilmmakerAnalytics endpoint status. Currently returns 403 — fix in progress on BLOXoffice side."
+            text: "Use /AdminBloxofficeTest diagnostic tool (all 3 tests should pass). Check: (1) SiteSettings bloxoffice_environment set correctly, (2) appropriate API key exists in secrets, (3) BLOXoffice getFilmmakerAnalytics endpoint returning JSON. Note: BLOXoffice returns text/plain Content-Type for valid JSON — our function handles this."
           },
           {
             title: "Ticket Purchase Fails",
