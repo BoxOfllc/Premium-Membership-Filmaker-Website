@@ -90,7 +90,7 @@ export default function AdminDocumentation() {
             "AI-assisted generation of meta tags based on page context",
             "Toggle active/inactive status per page",
             "Dynamic meta tag injection on public pages via SEOHead component",
-            "Automatic sitemap generation at /functions/generateSitemap"
+            "Automatic sitemap generation at /functions/generateSitemap using canonical base URL https://www.seedofdoubtmovie.com"
           ]
         },
         {
@@ -430,7 +430,7 @@ export default function AdminDocumentation() {
           bullets: [
             "BLOXOFFICE_API_KEY: Required for BLOXoffice ticket sales and revenue analytics (LIVE mode)",
             "BLOXOFFICE_TEST_API_KEY: Required for BLOXoffice test environment (TEST mode)",
-            "BLOXOFFICE_MOVIE_ID: Movie identifier for BLOXoffice (default: 6987ec81c4c27593a98b64ae)",
+            "BLOXOFFICE_MOVIE_ID: Movie identifier for BLOXoffice (REQUIRED - set in environment secrets, no default/fallback)",
             "BLOXOFFICE_BASE_URL: Base URL for BLOXoffice API (https://bloxoffice.net/functions/)",
             "STRIPE_SECRET_KEY: Required for direct merchandise sales (DVD, Blu-Ray) via Stripe Checkout",
             "STRIPE_WEBHOOK_SECRET: CRITICAL - Required for syncStripeWebhook to verify authentic Stripe events and register direct purchases with BLOXoffice",
@@ -479,7 +479,8 @@ export default function AdminDocumentation() {
         {
           title: "Known Limitations",
           bullets: [
-            "No server-side rendering for SEO (meta tags update client-side)",
+            "Canonical URL format: https://www.seedofdoubtmovie.com/PageName — enforced in sitemap, SEOHead, and all internal links",
+            "No server-side rendering for SEO (meta tags update client-side, canonical tags injected dynamically)",
             "CSV import processes serially (can be slow for large files)",
             "Image compression happens on upload only (no batch optimization)",
             "Newsletter sending requires loop per recipient (no batch API)",
@@ -721,7 +722,7 @@ export default function AdminDocumentation() {
 
         {/* Version Info */}
         <div className="mt-8 text-center text-zinc-600 text-sm">
-          <p>Documentation Last Updated: February 23, 2026</p>
+          <p>Documentation Last Updated: March 6, 2026</p>
           <p className="mt-1">Platform: Base44 | Application: Seed of Doubt Filmmaker Website</p>
           <p className="mt-1 text-zinc-700">Universal BLOXoffice Co-op Filmmaker Platform</p>
         </div>
