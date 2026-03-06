@@ -1,4 +1,4 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.4';
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.20';
 
 Deno.serve(async (req) => {
     try {
@@ -7,7 +7,8 @@ Deno.serve(async (req) => {
         // Fetch SEO pages
         const seoPages = await base44.asServiceRole.entities.SEO.filter({ is_active: true });
 
-        const baseUrl = 'https://seedofdoubt.film';
+        // CANONICAL base URL — all URLs must use this exact format
+        const baseUrl = 'https://www.seedofdoubtmovie.com';
         const currentDate = new Date().toISOString().split('T')[0];
 
         // Build sitemap XML
@@ -22,8 +23,25 @@ Deno.serve(async (req) => {
         sitemap += `    <priority>1.0</priority>\n`;
         sitemap += `  </url>\n`;
 
-        // Add other pages from SEO entity
+        // Static public pages
+        const staticPages = [
+            { path: '/BuyTicket', priority: '0.9', changefreq: 'weekly' },
+            { path: '/Merchandise', priority: '0.8', changefreq: 'weekly' },
+            { path: '/WatchFilm', priority: '0.7', changefreq: 'monthly' },
+        ];
+
+        for (const page of staticPages) {
+            sitemap += `  <url>\n`;
+            sitemap += `    <loc>${baseUrl}${page.path}</loc>\n`;
+            sitemap += `    <lastmod>${currentDate}</lastmod>\n`;
+            sitemap += `    <changefreq>${page.changefreq}</changefreq>\n`;
+            sitemap += `    <priority>${page.priority}</priority>\n`;
+            sitemap += `  </url>\n`;
+        }
+
+        // Add other pages from SEO entity (skip /Home since already added)
         for (const page of seoPages) {
+            if (page.page_path === '/Home') continue;
             sitemap += `  <url>\n`;
             sitemap += `    <loc>${baseUrl}${page.page_path}</loc>\n`;
             sitemap += `    <lastmod>${currentDate}</lastmod>\n`;

@@ -1,17 +1,33 @@
 import { useEffect } from 'react';
 
+const CANONICAL_BASE = 'https://www.seedofdoubtmovie.com';
+
 export default function SEOHead({ 
   title, 
   description, 
   keywords, 
   image,
-  url = window.location.href 
+  pagePath
 }) {
   useEffect(() => {
+    // Build canonical URL from page path
+    const canonicalUrl = pagePath 
+      ? `${CANONICAL_BASE}${pagePath.startsWith('/') ? '' : '/'}${pagePath}`
+      : `${CANONICAL_BASE}${window.location.pathname}`;
+
     // Update title
     if (title) {
       document.title = title;
     }
+
+    // Update or create canonical link tag
+    let canonicalLink = document.querySelector('link[rel="canonical"]');
+    if (!canonicalLink) {
+      canonicalLink = document.createElement('link');
+      canonicalLink.setAttribute('rel', 'canonical');
+      document.head.appendChild(canonicalLink);
+    }
+    canonicalLink.setAttribute('href', canonicalUrl);
 
     // Update or create meta tags
     const updateMetaTag = (name, content, property = false) => {
@@ -37,7 +53,7 @@ export default function SEOHead({
     updateMetaTag('og:title', title, true);
     updateMetaTag('og:description', description, true);
     updateMetaTag('og:image', image, true);
-    updateMetaTag('og:url', url, true);
+    updateMetaTag('og:url', canonicalUrl, true);
     updateMetaTag('og:type', 'website', true);
 
     // Twitter Card tags
@@ -45,7 +61,7 @@ export default function SEOHead({
     updateMetaTag('twitter:title', title);
     updateMetaTag('twitter:description', description);
     updateMetaTag('twitter:image', image);
-  }, [title, description, keywords, image, url]);
+  }, [title, description, keywords, image, pagePath]);
 
   return null;
 }
