@@ -158,6 +158,11 @@ export default function BuyTicket() {
                 support@seedofdoubtmovie.com
               </a>
             </p>
+            <p className="text-xs text-zinc-700 mt-3">
+              <a href="https://www.seedofdoubtmovie.com/Home" className="hover:text-zinc-400 transition-colors">
+                ← Back to Seed of Doubt
+              </a>
+            </p>
           </div>
         </div>
       </div>

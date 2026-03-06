@@ -72,7 +72,7 @@ export default function MerchandiseCarousel() {
           <h2 className="text-4xl md:text-5xl font-extralight text-white tracking-tight mb-4">
             Exclusive Collectibles
           </h2>
-          <a href="/Merchandise" className="inline-block text-zinc-400 hover:text-white transition-colors text-sm">
+          <a href="https://www.seedofdoubtmovie.com/Merchandise" className="inline-block text-zinc-400 hover:text-white transition-colors text-sm">
             View Full Collection →
           </a>
         </motion.div>

@@ -20,7 +20,7 @@ Deno.serve(async (req) => {
 
     // Validate origin to prevent abuse
     const origin = req.headers.get('origin');
-    const allowedOrigins = ['https://seedofdoubtmovie.com', 'http://localhost:5173'];
+    const allowedOrigins = ['https://www.seedofdoubtmovie.com', 'https://seedofdoubtmovie.com', 'http://localhost:5173', 'https://preview--seed-of-doubt.base44.app'];
     if (origin && !allowedOrigins.some(allowed => origin.startsWith(allowed))) {
       return Response.json({ 
         success: false,
@@ -56,7 +56,7 @@ Deno.serve(async (req) => {
       }, { status: 400 });
     }
 
-    const requestOrigin = req.headers.get('origin') || 'https://seedofdoubtmovie.com';
+    const requestOrigin = req.headers.get('origin') || 'https://www.seedofdoubtmovie.com';
 
     const session = await stripe.checkout.sessions.create({
       line_items: [

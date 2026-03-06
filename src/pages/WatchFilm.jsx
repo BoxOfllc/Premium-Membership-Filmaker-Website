@@ -198,7 +198,7 @@ export default function WatchFilm() {
             <div className="text-center text-sm text-gray-600 pt-4 border-t">
               <p>Don't have a ticket?</p>
               <a
-                href="/BuyTicket"
+                href="https://www.seedofdoubtmovie.com/BuyTicket"
                 className="text-purple-600 hover:text-purple-700 font-semibold hover:underline"
               >
                 Purchase one now →

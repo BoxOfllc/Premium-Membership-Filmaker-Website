@@ -63,6 +63,7 @@ export default function Home() {
         description={seo?.meta_description || "Watch Seed of Doubt, a gripping psychological thriller about a couple trapped by their therapist. Available now on BLOXoffice. Independent cinema at its finest."}
         keywords={seo?.meta_keywords || "psychological thriller, independent film, seed of doubt, thriller movie, suspense film, Jon L. Julsrud, indie cinema, psychological drama"}
         image={seo?.og_image || media[0]?.file_url}
+        pagePath="/Home"
       />
       <Navigation />
       <HeroSection trailerUrl={trailerUrl} heroImage={heroImage} />
