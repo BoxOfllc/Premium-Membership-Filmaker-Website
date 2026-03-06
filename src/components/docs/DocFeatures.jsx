@@ -1,0 +1,184 @@
+import React from 'react';
+import DocSection from './DocSection';
+
+export default function DocFeatures() {
+  return (
+    <div className="space-y-6">
+      <DocSection
+        title="User Roles & Permissions"
+        bullets={[
+          "Admin: Full access to all /Admin* pages, entity CRUD, backend function invocation, system configuration",
+          "User (Regular): Can view public pages (Home, BuyTicket, WatchFilm, Merchandise). Can submit bug reports. Cannot access admin pages.",
+          "Unauthenticated: Can view all public pages, submit newsletter signups (creates Fan entity), submit pre-order interest. Cannot submit bug reports.",
+          "Built-in User Entity: Managed by Base44 — id, email, full_name, role (admin/user), created_date",
+          "Entity RLS: Most entities have role-based read/write restrictions. Fans, BugReports, PreOrderInterest allow public create but admin-only read/update/delete.",
+          "Backend Functions: Admin-only functions verify user.role === 'admin' and return 401. Public-facing functions (validateTicket, registerPreOrderInterest) have origin validation instead."
+        ]}
+      />
+
+      <DocSection
+        title="Fan Management Workflow"
+        bullets={[
+          "Add fans manually (email required, name/source/patron_level/tags optional)",
+          "Import via CSV with AI-powered extraction (Core.ExtractDataFromUploadedFile)",
+          "Duplicate detection on email, name, or address with resolution (skip/replace/keep both)",
+          "Advanced segmentation filters: source, patron level, tags, engagement, donations, subscription status",
+          "Export filtered fan lists to CSV",
+          "Track engagement: donations, trailer views, engagement scores (currently manual)",
+          "Newsletter signup on public site creates Fan with source='website', is_subscribed=true"
+        ]}
+      />
+
+      <DocSection
+        title="Media Management Workflow"
+        bullets={[
+          "Upload images/videos — automatic browser-side compression for images >5MB",
+          "Edit metadata post-upload: title, type (key_art/poster/still/behind_scenes/trailer/press_kit), description, display_order",
+          "Toggle is_featured for homepage gallery display, is_downloadable for press kit inclusion",
+          "Public gallery renders featured assets in masonry layout with lightbox viewer",
+          "File storage via Base44 Core.UploadFile integration"
+        ]}
+      />
+
+      <DocSection
+        title="Ticketing & Film Access Workflow"
+        text="Dual-mode purchase system supporting both BLOXoffice-managed checkout and direct Stripe links."
+        subsections={[
+          {
+            title: "BLOXoffice Checkout (Primary)",
+            bullets: [
+              "User enters email on BuyTicket page → selects ticket type (ForeverVision NFT / Collector's Edition)",
+              "Frontend invokes initiateBloxofficeTicketCheckout backend function",
+              "Function fetches env-appropriate API key, POSTs to BLOXoffice initiateFilmmakerCheckout",
+              "BLOXoffice creates Stripe session on THEIR Stripe account (90/10 revenue split)",
+              "User redirected to Stripe Checkout → completes payment",
+              "BLOXoffice generates ticket code (BLOX-MOVIEID-FV-XXXXXX), sends to buyer via email",
+              "User enters ticket code on WatchFilm page → validated via validateTicket proxy → grants access"
+            ]
+          },
+          {
+            title: "Direct Stripe Fallback + Webhook Sync",
+            bullets: [
+              "Toggle on BuyTicket page enables direct Stripe payment links",
+              "On purchase completion, Stripe fires checkout.session.completed webhook",
+              "syncStripeWebhook function validates signature (STRIPE_WEBHOOK_SECRET), extracts metadata",
+              "POSTs purchase data to BLOXoffice registerExternalTicketPurchase endpoint",
+              "BLOXoffice creates SoftTicketPurchase record with purchase_source='external_direct'",
+              "Returns ticket_id, access_code for buyer"
+            ]
+          },
+          {
+            title: "Film Access (WatchFilm / WatchMovie / VideoPlayer)",
+            bullets: [
+              "User enters ticket code → frontend calls validateTicket backend function",
+              "Function POSTs to BLOXoffice validateSoftTicket using X-API-Key header",
+              "BLOXoffice returns valid/invalid + movie_data with video_url if access granted",
+              "Frontend renders video player with Clappr.js / .m3u8 stream from TVstartup/Roku",
+              "Supports ForeverVision (lifetime), One-Time Watch (expires), Rental (time-limited)"
+            ]
+          }
+        ]}
+      />
+
+      <DocSection
+        title="Merchandise & E-Commerce Workflow"
+        subsections={[
+          {
+            title: "Admin Merchandise Management",
+            bullets: [
+              "Create products: title, type (digital_forevervision/physical_bluray/physical_dvd/physical_vhs/merchandise), price, description, image",
+              "Configure NFT fields: contract address, metadata URL for serialized editions",
+              "Define custom ProductAttributes: dropdown/text/number inputs (size, color, state, etc.)",
+              "Sync to Stripe: creates Stripe Product + Price, stores stripe_product_id and stripe_price_id",
+              "Sync to BLOXoffice: pushes products to BLOXoffice marketplace with NFT config",
+              "Pre-order support: set is_preorder, release_date, collect_payment_upfront, converts_to_soft_ticket"
+            ]
+          },
+          {
+            title: "Public Purchase Flow (Filmmaker Site)",
+            bullets: [
+              "Homepage MerchandiseCarousel displays active products fetched from getBloxofficeMerchandise",
+              "User clicks Buy → initiateStripeCheckout creates Stripe session on filmmaker's own Stripe account",
+              "Physical products (DVD, Blu-Ray) use filmmaker's Stripe; tickets use BLOXoffice's Stripe",
+              "Pre-order items: registerPreOrderInterest function captures email/name/quantity, sends confirmation email"
+            ]
+          }
+        ]}
+      />
+
+      <DocSection
+        title="Waterfall & Rights Management Workflow"
+        bullets={[
+          "Create waterfall tiers (expense/investor/deferred/backend/profit_share) with priority ordering",
+          "Track obligations: total_amount, amount_paid, is_recouped — auto-status on full payment",
+          "Record payments via dialog with amount and notes",
+          "Distribution channels: FAST/TVOD/SVOD/AVOD/Theatrical/Airline/Cruise/Hotel/Other",
+          "Log revenue per channel, set contract dates, revenue share %, territory restrictions",
+          "Mark channels as managed_by_bloxoffice for platform oversight",
+          "Revenue Overview dashboard syncs with BLOXoffice via getRevenueAnalytics (with Content-Type validation)",
+          "Send opt-out notice: tries BLOXoffice API first, falls back to email if 502/500 (sendBloxofficeOptOut)",
+          "Export waterfall data to Google Sheets format (exportWaterfallToSheets — requires OAuth, currently returns formatted data)"
+        ]}
+      />
+
+      <DocSection
+        title="Newsletter & Email Workflow"
+        bullets={[
+          "Create newsletters with subject, HTML content (rich editor), target filters (tags, patron levels)",
+          "Status tracking: draft → scheduled → sent",
+          "Sending uses Core.SendEmail per recipient (no batch API — loops serially)",
+          "Admin email notifications for new fan signups via sendNewsletterNotification function",
+          "All emails sent from Base44 platform email (configurable from_name)"
+        ]}
+      />
+
+      <DocSection
+        title="SEO & Sitemap Workflow"
+        bullets={[
+          "Create SEO metadata per page path: meta_title, meta_description, meta_keywords, og_image",
+          "AI-assisted meta tag generation via Core.InvokeLLM",
+          "Toggle is_active per page — inactive SEO records hidden from non-admin users",
+          "Dynamic injection on public pages via SEOHead component (client-side, not SSR)",
+          "Canonical URL format: https://www.seedofdoubtmovie.com/PageName",
+          "Automatic XML sitemap at /functions/generateSitemap using canonical base URL"
+        ]}
+      />
+
+      <DocSection
+        title="Marketing & AI Tools Workflow"
+        bullets={[
+          "Marketing Assistant: AI-generated campaign strategies, content calendars, budget plans, outreach templates via Core.InvokeLLM",
+          "Publicist Toolkit: AI-generated press releases, social posts, taglines, email pitches, festival submissions",
+          "Marketing Plan: Interactive budget planner with union considerations (SAG/DGA/WGA/IATSE/Teamsters), saves to MarketingPlanData entity",
+          "All AI content: copy to clipboard, download, and regenerate functionality"
+        ]}
+      />
+
+      <DocSection
+        title="Bug Tracking & Issue Reporting"
+        text="Dual-system for internal bug reports and external API issue tracking."
+        subsections={[
+          {
+            title: "User Bug Reports (BugReport entity)",
+            bullets: [
+              "Floating bug button on public pages (visible when maintenance plan active via ILS API check)",
+              "BugReportDialog captures: title, description, email, page URL, user agent, optional screenshot + file attachments",
+              "Screenshot auto-captured via html2canvas library",
+              "Report saved to BugReport entity (status: new) + email notification to independentlogisticsservices@gmail.com",
+              "Admin views/manages reports on AdminBloxofficeReport page → Bug Reports tab (status: new/in_progress/resolved/closed)"
+            ]
+          },
+          {
+            title: "BLOXoffice API Issue Tracking",
+            bullets: [
+              "Documented on AdminBloxofficeReport page → BLOXoffice API Issues tab",
+              "Tracks 3 known issues: Revenue Analytics 403, Opt-Out 502→500, Waterfall Revenue (depends on #1)",
+              "Updated with BLOXoffice team's response and fix status",
+              "Includes confirmed working endpoints and general recommendations"
+            ]
+          }
+        ]}
+      />
+    </div>
+  );
+}
