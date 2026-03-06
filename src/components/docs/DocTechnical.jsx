@@ -131,11 +131,11 @@ export default function DocTechnical() {
           },
           {
             title: "testBloxofficeConnection",
-            text: "Admin-only. Diagnostic tool for BLOXoffice API connectivity."
+            text: "Admin-only. Diagnostic tool — tests apiStatus health check (no auth), getFilmmakerAnalytics (Bearer auth), and getMovieDataAPI (Bearer auth). Environment-aware. SDK: 0.8.20."
           },
           {
             title: "getAnalytics",
-            text: "Admin-only. Legacy analytics function — may have header inconsistencies. See getRevenueAnalytics for current implementation."
+            text: "Admin-only. Legacy analytics function — uses X-API-Key header and BLOXOFFICE_BASE_URL. Superseded by getRevenueAnalytics which uses Bearer auth and hardcoded endpoint. Consider deprecating."
           },
           {
             title: "sendNewsletterNotification",
@@ -219,11 +219,17 @@ export default function DocTechnical() {
             ]
           },
           {
-            title: "Endpoints With Known Issues",
+            title: "Recently Fixed Endpoints",
             bullets: [
-              "getFilmmakerAnalytics — Returns 403 / HTML-with-200. Fix in progress by BLOXoffice.",
-              "receiveOptOutNotice — Returns 500. Function exists but has runtime error. BLOXoffice working on fix.",
-              "syncMerchandise — Unverified. May not be deployed yet.",
+              "getFilmmakerAnalytics — FIXED. Was 403 due to API key hash mismatch. Now supports Bearer + X-API-Key, period param alias, aliased response fields.",
+              "receiveOptOutNotice — FIXED. Was 502 (function was named receiveFilmmakerOptOut). New function created matching our expected name.",
+              "apiStatus — NEW. Health check endpoint returning full API directory. No auth required."
+            ]
+          },
+          {
+            title: "Endpoints Still Unverified",
+            bullets: [
+              "syncMerchandise — Unverified. May not be deployed yet on BLOXoffice.",
               "listPhysicalProducts — Currently on film-plan-go.base44.app, needs migration to bloxoffice.net"
             ]
           },

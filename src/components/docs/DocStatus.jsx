@@ -71,8 +71,8 @@ export default function DocStatus() {
         <CardContent>
           <ul className="space-y-2">
             {[
-              "Revenue Analytics: Fully coded but BLOXoffice getFilmmakerAnalytics endpoint returns 403 (fix in progress on BLOXoffice side). Shows $0 fallback.",
-              "Opt-Out Notice: sendBloxofficeOptOut function works, but BLOXoffice receiveOptOutNotice returns 500. Email fallback is operational. Needs Contract Manager integration on BLOXoffice side.",
+              "Revenue Analytics: BLOXoffice getFilmmakerAnalytics endpoint FIXED (was 403 due to API key hash mismatch). Our dashboard should now auto-populate. Verify with /AdminBloxofficeTest diagnostics.",
+              "Opt-Out Notice: BLOXoffice receiveOptOutNotice endpoint FIXED (was 502 — function was named differently). Our sendBloxofficeOptOut should now use API path instead of email fallback.",
               "Newsletter Sending: Email creation works, bulk sending loops Core.SendEmail per recipient (no batch API). Slow for large lists.",
               "Google Sheets Export: exportWaterfallToSheets returns formatted data but OAuth connector not authorized — requires Google Sheets app connector setup.",
               "Merchandise BLOXoffice Sync: syncMerchandise function coded but BLOXoffice syncMerchandise endpoint unverified. Uses older SDK version (0.8.6).",
@@ -103,7 +103,11 @@ export default function DocStatus() {
               "RESOLVED 2026-02-23: Ticketing purchase flow fully integrated with BLOXoffice. registerExternalTicketPurchase endpoint confirmed live. Stripe webhook operational.",
               "RESOLVED 2026-03-06: Bug Report tool rewired from external ILS API to local BugReport entity + email notification. Reports now persist in database and appear in admin panel.",
               "RESOLVED 2026-03-06: getRevenueAnalytics hardened with Content-Type validation to catch BLOXoffice HTML-with-200-status SPA fallback issue.",
-              "RESOLVED 2026-03-06: AdminBloxofficeReport refactored into tabbed view with BLOXoffice API Issues + Bug Reports tabs."
+              "RESOLVED 2026-03-06: AdminBloxofficeReport refactored into tabbed view with BLOXoffice API Issues + Bug Reports tabs.",
+              "RESOLVED 2026-03-06: BLOXoffice Issue #1 & #3 — getFilmmakerAnalytics 403 fixed. Root cause: API key hash mismatch (searched raw key instead of SHA-256 hash). BLOXoffice added hashAPIKey(), CORS, dual auth headers, period param alias, and response field aliases.",
+              "RESOLVED 2026-03-06: BLOXoffice Issue #2 — receiveOptOutNotice 502 fixed. Root cause: endpoint was named receiveFilmmakerOptOut. BLOXoffice created new function matching our expected name with payload translation.",
+              "NEW 2026-03-06: BLOXoffice deployed apiStatus health check endpoint (GET/POST, no auth). Diagnostic tool updated to use it.",
+              "UPDATED 2026-03-06: testBloxofficeConnection function rewritten to test apiStatus, getFilmmakerAnalytics, and getMovieDataAPI with environment-aware API keys."
             ].map((text, i) => (
               <StatusItem key={i} icon={CheckCircle2} iconClass="text-blue-400" text={text} />
             ))}
