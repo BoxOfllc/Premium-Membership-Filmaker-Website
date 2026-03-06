@@ -35,8 +35,8 @@ Deno.serve(async (req) => {
         quantity,
         customer_email,
         customer_name: customer_name || '',
-        success_url: `${new URL(req.url).origin}/Home?purchase=success`,
-        cancel_url: `${new URL(req.url).origin}/Home?purchase=cancelled`
+        success_url: 'https://www.seedofdoubtmovie.com/Home?purchase=success',
+        cancel_url: 'https://www.seedofdoubtmovie.com/Home?purchase=cancelled'
       })
     });
 
