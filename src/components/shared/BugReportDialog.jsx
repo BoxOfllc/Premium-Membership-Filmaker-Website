@@ -22,7 +22,7 @@ export default function BugReportDialog({ open, onOpenChange, clientName }) {
     userAgent: navigator.userAgent
   });
 
-  const CENTRAL_API_URL = 'https://ils.base44.app';
+  const BUG_REPORT_EMAIL = 'independentlogisticsservices@gmail.com';
 
   const captureScreenshot = async () => {
     try {
@@ -102,26 +102,46 @@ export default function BugReportDialog({ open, onOpenChange, clientName }) {
         }
       }
 
-      // Send to central ILS app
-      toast.info('Sending bug report...');
-      const response = await fetch(`${CENTRAL_API_URL}/api/functions/sendBugReportEmail`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          client_name: clientName,
-          title: formData.title,
-          description: formData.description,
-          user_email: formData.userEmail,
-          page: formData.page,
-          user_agent: formData.userAgent,
-          screenshot_url: screenshotUrl,
-          attachment_urls: fileUrls,
-          timestamp: new Date().toISOString()
-        })
+      // Save bug report to local database
+      toast.info('Saving bug report...');
+      await base44.entities.BugReport.create({
+        title: formData.title,
+        description: formData.description,
+        reporter_email: formData.userEmail || null,
+        page: formData.page,
+        user_agent: formData.userAgent,
+        screenshot_url: screenshotUrl,
+        attachment_urls: fileUrls,
+        status: 'new',
+        priority: 'medium'
       });
 
-      if (!response.ok) {
-        throw new Error('Failed to send bug report');
+      // Send email notification
+      toast.info('Sending email notification...');
+      const emailBody = `
+        <h2>New Bug Report: ${formData.title}</h2>
+        <p><strong>App:</strong> ${clientName}</p>
+        <p><strong>Page:</strong> ${formData.page}</p>
+        <p><strong>Reporter:</strong> ${formData.userEmail || 'Anonymous'}</p>
+        <p><strong>Browser:</strong> ${formData.userAgent}</p>
+        <hr />
+        <h3>Description</h3>
+        <p>${formData.description.replace(/\n/g, '<br />')}</p>
+        ${screenshotUrl ? `<h3>Screenshot</h3><p><a href="${screenshotUrl}">View Screenshot</a></p>` : ''}
+        ${fileUrls.length > 0 ? `<h3>Attachments</h3><ul>${fileUrls.map(u => `<li><a href="${u}">${u}</a></li>`).join('')}</ul>` : ''}
+        <hr />
+        <p><em>Submitted: ${new Date().toLocaleString()}</em></p>
+        <p><em>View all bug reports in the admin dashboard at /AdminBloxofficeReport</em></p>
+      `;
+
+      try {
+        await base44.integrations.Core.SendEmail({
+          to: BUG_REPORT_EMAIL,
+          subject: `[Bug Report] ${formData.title} — ${clientName}`,
+          body: emailBody
+        });
+      } catch (emailErr) {
+        console.warn('Email notification failed, but bug report was saved:', emailErr);
       }
 
       toast.success('Bug report submitted successfully!');
