@@ -1,4 +1,4 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.20';
 
 Deno.serve(async (req) => {
     try {
@@ -37,10 +37,21 @@ Deno.serve(async (req) => {
             const errorText = await response.text();
             return Response.json({ 
                 error: `BLOXoffice API error: ${response.status} ${response.statusText}`,
-                details: errorText,
+                details: errorText.substring(0, 200),
                 endpoint: 'https://bloxoffice.net/functions/getFilmmakerAnalytics',
                 method: 'POST'
             }, { status: response.status });
+        }
+
+        // Validate Content-Type before parsing — BLOXoffice may return HTML (SPA fallback) with 200 status
+        const contentType = response.headers.get('content-type') || '';
+        if (!contentType.includes('application/json')) {
+            const bodyPreview = await response.text();
+            return Response.json({ 
+                error: 'BLOXoffice returned non-JSON response (possible SPA fallback)',
+                details: `Content-Type: ${contentType}. Body preview: ${bodyPreview.substring(0, 150)}`,
+                endpoint: 'https://bloxoffice.net/functions/getFilmmakerAnalytics'
+            }, { status: 502 });
         }
 
         const data = await response.json();
