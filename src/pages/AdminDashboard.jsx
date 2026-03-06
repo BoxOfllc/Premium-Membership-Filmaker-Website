@@ -163,6 +163,13 @@ export default function AdminDashboard() {
       color: 'from-blue-500 to-indigo-500'
     },
     {
+      title: 'BLOXoffice Issue Report',
+      description: 'API issues report for the BLOXoffice dev team',
+      icon: FileText,
+      href: '/AdminBloxofficeReport',
+      color: 'from-red-500 to-pink-500'
+    },
+    {
       title: '2.0 Roadmap',
       description: 'View implemented and planned features',
       icon: TrendingUp,
@@ -379,6 +386,9 @@ export default function AdminDashboard() {
                 </Link>
                 <Link to="/MarketingPlan" className="block text-zinc-400 hover:text-red-400 transition-colors text-sm">
                   → Marketing & Distribution Planner
+                </Link>
+                <Link to="/AdminBloxofficeReport" className="block text-zinc-400 hover:text-red-400 transition-colors text-sm">
+                  → BLOXoffice Issue Report
                 </Link>
                 <Link to="/AdminDashboardSettings" className="block text-zinc-400 hover:text-red-400 transition-colors text-sm">
                   → Dashboard Settings

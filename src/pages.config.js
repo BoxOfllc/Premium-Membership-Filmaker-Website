@@ -71,6 +71,7 @@ import Merchandise from './pages/Merchandise';
 import VideoPlayer from './pages/VideoPlayer';
 import WatchFilm from './pages/WatchFilm';
 import WatchMovie from './pages/WatchMovie';
+import AdminBloxofficeReport from './pages/AdminBloxofficeReport';
 import __Layout from './Layout.jsx';
 
 
@@ -99,6 +100,7 @@ export const PAGES = {
     "VideoPlayer": VideoPlayer,
     "WatchFilm": WatchFilm,
     "WatchMovie": WatchMovie,
+    "AdminBloxofficeReport": AdminBloxofficeReport,
 }
 
 export const pagesConfig = {

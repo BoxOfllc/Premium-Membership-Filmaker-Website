@@ -290,11 +290,15 @@ export default function AdminWaterfall() {
     
     setIsSubmitting(true);
     try {
-      await base44.functions.invoke('sendBloxofficeOptOut');
-      alert('Opt-out notice sent to BLOXoffice successfully');
+      const response = await base44.functions.invoke('sendBloxofficeOptOut');
+      if (response.data?.fallback_email_sent) {
+        alert('The BLOXoffice opt-out endpoint is not yet available. A fallback opt-out email has been sent to the BLOXoffice support team on your behalf. They will follow up within 5 business days.');
+      } else {
+        alert('Opt-out notice sent to BLOXoffice successfully');
+      }
     } catch (error) {
       console.error('Error sending opt-out:', error);
-      alert('Error sending opt-out notice: ' + error.message);
+      alert('Error sending opt-out notice. Please try again or contact BLOXoffice support directly at support@bloxoffice.net');
     } finally {
       setIsSubmitting(false);
     }
@@ -671,10 +675,13 @@ export default function AdminWaterfall() {
           </div>
           
           {revenueError ? (
-            <div className="bg-red-900/20 border border-red-500/30 rounded-lg p-4 mb-4">
-              <div className="flex items-center gap-2 text-red-400">
-                <AlertCircle className="w-4 h-4" />
-                <span className="text-sm">{revenueError}</span>
+            <div className="bg-amber-900/20 border border-amber-500/30 rounded-lg p-4 mb-4">
+              <div className="flex items-start gap-2 text-amber-400">
+                <AlertCircle className="w-4 h-4 mt-0.5" />
+                <div>
+                  <span className="text-sm">BLOXoffice analytics connection issue</span>
+                  <p className="text-xs text-zinc-500 mt-1">Revenue data from BLOXoffice is temporarily unavailable. Local waterfall data is still functional. <Link to="/AdminBloxofficeTest" className="text-blue-400 underline">Run Diagnostics</Link></p>
+                </div>
               </div>
             </div>
           ) : null}

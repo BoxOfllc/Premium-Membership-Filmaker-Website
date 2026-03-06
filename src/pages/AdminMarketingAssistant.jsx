@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { 
   ArrowLeft, Sparkles, Megaphone, Calendar, DollarSign, 
   Mail, Copy, Download, Loader2, CheckCircle2, Target,
-  TrendingUp, Users, FileText
+  TrendingUp, Users, FileText, ExternalLink
 } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -565,6 +565,43 @@ Make it professional, compelling, and tailored for ${outreachType} purposes. Inc
 
           {/* Output Panel */}
           <div>
+            {/* BLOXoffice Ecosystem Companion Tools */}
+            <Card className="bg-zinc-900 border-zinc-800 mb-6">
+              <CardHeader className="pb-3">
+                <CardTitle className="text-white font-light text-sm flex items-center gap-2">
+                  <TrendingUp className="w-4 h-4 text-red-400" />
+                  BLOXoffice Ecosystem — Companion Tools
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-2">
+                <a 
+                  href="https://film-plan-go.base44.app/" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-between p-3 bg-zinc-800/50 rounded-lg hover:bg-zinc-800 transition-colors group"
+                >
+                  <div>
+                    <p className="text-white text-sm font-medium">Film Plan & Go</p>
+                    <p className="text-xs text-zinc-500">Production planning and logistics for filmmakers</p>
+                  </div>
+                  <ExternalLink className="w-4 h-4 text-zinc-600 group-hover:text-zinc-400" />
+                </a>
+                <a 
+                  href="https://film-fest-pro.base44.app/" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-between p-3 bg-zinc-800/50 rounded-lg hover:bg-zinc-800 transition-colors group"
+                >
+                  <div>
+                    <p className="text-white text-sm font-medium">Film Fest Pro</p>
+                    <p className="text-xs text-zinc-500">Film festival submission tracking and management</p>
+                  </div>
+                  <ExternalLink className="w-4 h-4 text-zinc-600 group-hover:text-zinc-400" />
+                </a>
+                <p className="text-xs text-zinc-600 pt-1">Part of the BLOXoffice independent filmmaker ecosystem</p>
+              </CardContent>
+            </Card>
+
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-lg text-white font-light">Generated Content</h2>
               {generatedContent && (

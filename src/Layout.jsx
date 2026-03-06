@@ -34,6 +34,7 @@ export default function Layout({ children, currentPageName }) {
       'AdminRoadmap',
       'AdminDashboardSettings',
       'AdminBloxofficeTest',
+      'AdminBloxofficeReport',
       'MarketingPlan'
     ];
     setIsAdminPage(adminPages.includes(currentPageName));

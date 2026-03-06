@@ -22,6 +22,7 @@ export default function AdminSEO() {
   const [mediaAssets, setMediaAssets] = useState([]);
   const [showMediaPicker, setShowMediaPicker] = useState(false);
   const [selectedImage, setSelectedImage] = useState(null);
+  const [isAutoSuggesting, setIsAutoSuggesting] = useState(false);
 
   useEffect(() => {
     checkAuth();
@@ -132,6 +133,75 @@ export default function AdminSEO() {
     }
   };
 
+  const handleAutoSuggestSEO = async () => {
+    setIsAutoSuggesting(true);
+    try {
+      // Known public pages in the app
+      const allPages = ['/Home', '/BuyTicket', '/Merchandise', '/WatchFilm', '/WatchMovie', '/VideoPlayer'];
+      const existingPaths = seoPages.map(p => p.page_path);
+      const missingPages = allPages.filter(p => !existingPaths.includes(p));
+
+      if (missingPages.length === 0) {
+        alert('All known pages already have SEO configurations!');
+        setIsAutoSuggesting(false);
+        return;
+      }
+
+      const result = await base44.integrations.Core.InvokeLLM({
+        prompt: `Generate SEO metadata for the following pages of an independent psychological thriller film website. The film is available on BLOXoffice for streaming and physical media purchase. Generate compelling, search-optimized content for each page.
+
+Pages needing SEO: ${missingPages.join(', ')}
+
+Page descriptions:
+- /Home: Main landing page with trailer, synopsis, cast, and purchase options
+- /BuyTicket: Page to purchase streaming tickets (lifetime or time-limited)
+- /Merchandise: Physical and digital merchandise store (DVD, Blu-ray, VHS, posters)
+- /WatchFilm: Ticket-gated video player for watching the film
+- /WatchMovie: Alternative ticket-gated video player
+- /VideoPlayer: Direct video playback page
+
+Return SEO data for ONLY these pages: ${missingPages.join(', ')}`,
+        response_json_schema: {
+          type: "object",
+          properties: {
+            pages: {
+              type: "array",
+              items: {
+                type: "object",
+                properties: {
+                  page_path: { type: "string" },
+                  meta_title: { type: "string" },
+                  meta_description: { type: "string" },
+                  meta_keywords: { type: "string" }
+                },
+                required: ["page_path", "meta_title", "meta_description", "meta_keywords"]
+              }
+            }
+          }
+        }
+      });
+
+      if (result?.pages && result.pages.length > 0) {
+        for (const page of result.pages) {
+          await base44.entities.SEO.create({
+            page_path: page.page_path,
+            meta_title: page.meta_title,
+            meta_description: page.meta_description,
+            meta_keywords: page.meta_keywords,
+            is_active: true
+          });
+        }
+        alert(`Created SEO configurations for ${result.pages.length} pages!`);
+        loadSEO();
+      }
+    } catch (error) {
+      console.error('Error auto-suggesting SEO:', error);
+      alert('Error generating SEO suggestions. Please try again.');
+    } finally {
+      setIsAutoSuggesting(false);
+    }
+  };
+
   const toggleActive = async (page) => {
     try {
       await base44.entities.SEO.update(page.id, {
@@ -162,7 +232,7 @@ export default function AdminSEO() {
             </div>
             <div className="flex gap-2">
               <a 
-                href={`${window.location.origin}/functions/generateSitemap`}
+                href={`${window.location.origin}/api/functions/generateSitemap`}
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -171,6 +241,19 @@ export default function AdminSEO() {
                   View Sitemap
                 </Button>
               </a>
+              <Button
+                variant="outline"
+                className="border-purple-700 text-purple-300 hover:bg-purple-900/20"
+                onClick={handleAutoSuggestSEO}
+                disabled={isAutoSuggesting}
+              >
+                {isAutoSuggesting ? (
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                ) : (
+                  <Sparkles className="w-4 h-4 mr-2" />
+                )}
+                AI Suggest All Pages
+              </Button>
               <Dialog open={showAdd} onOpenChange={(open) => {
                 setShowAdd(open);
                 if (!open) setEditingPage(null);
