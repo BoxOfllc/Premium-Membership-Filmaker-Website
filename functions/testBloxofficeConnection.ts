@@ -1,4 +1,4 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.4';
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.20';
 
 Deno.serve(async (req) => {
     try {
@@ -9,71 +9,145 @@ Deno.serve(async (req) => {
             return Response.json({ error: 'Unauthorized' }, { status: 401 });
         }
 
-        const apiKey = Deno.env.get("BLOXOFFICE_API_KEY");
-        
-        // Diagnostic info
+        // Get environment-appropriate API key
+        const settings = await base44.asServiceRole.entities.SiteSettings.filter({
+            setting_key: 'bloxoffice_environment'
+        });
+        const environment = settings && settings.length > 0 ? settings[0].value : 'live';
+        const apiKey = environment === 'test' 
+            ? Deno.env.get('BLOXOFFICE_TEST_API_KEY')
+            : Deno.env.get('BLOXOFFICE_API_KEY');
+        const movieId = Deno.env.get('BLOXOFFICE_MOVIE_ID');
+
         const diagnostics = {
+            environment,
             apiKeyExists: !!apiKey,
             apiKeyLength: apiKey ? apiKey.length : 0,
             apiKeyPrefix: apiKey ? apiKey.substring(0, 8) + '...' : 'not set',
+            movieIdExists: !!movieId,
+            movieId: movieId || 'not set',
             timestamp: new Date().toISOString()
         };
 
         if (!apiKey) {
             return Response.json({ 
                 success: false,
-                error: 'BLOXOFFICE_API_KEY not configured',
-                diagnostics 
+                error: `${environment.toUpperCase()} BLOXOFFICE API key not configured`,
+                diagnostics,
+                tests: []
             });
         }
 
-        // Test different possible endpoints
-        const endpoints = [
-            'https://bloxoffice.net/api/filmmaker/analytics',
-            'https://bloxoffice.net/api/v1/filmmaker/analytics',
-            'https://api.bloxoffice.net/filmmaker/analytics',
-            'https://bloxoffice.net/getFilmmakerAnalytics'
-        ];
+        const tests = [];
 
-        const results = [];
+        // Test 1: apiStatus health check (no auth needed)
+        try {
+            const statusRes = await fetch('https://bloxoffice.net/functions/apiStatus', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' }
+            });
+            const statusData = await statusRes.text();
+            let parsed = null;
+            try { parsed = JSON.parse(statusData); } catch {}
+            tests.push({
+                name: 'API Status Health Check',
+                endpoint: 'https://bloxoffice.net/functions/apiStatus',
+                status: statusRes.status,
+                success: statusRes.ok,
+                data: parsed || statusData.substring(0, 500)
+            });
+        } catch (err) {
+            tests.push({
+                name: 'API Status Health Check',
+                endpoint: 'https://bloxoffice.net/functions/apiStatus',
+                success: false,
+                error: err.message
+            });
+        }
 
-        for (const endpoint of endpoints) {
+        // Test 2: getFilmmakerAnalytics (auth required)
+        try {
+            const analyticsRes = await fetch('https://bloxoffice.net/functions/getFilmmakerAnalytics', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${apiKey}`
+                },
+                body: JSON.stringify({ period: '30d', include_revenue: true })
+            });
+            const contentType = analyticsRes.headers.get('content-type') || '';
+            const isJson = contentType.includes('application/json');
+            const bodyText = await analyticsRes.text();
+            let parsed = null;
+            if (isJson) { try { parsed = JSON.parse(bodyText); } catch {} }
+            tests.push({
+                name: 'Revenue Analytics',
+                endpoint: 'https://bloxoffice.net/functions/getFilmmakerAnalytics',
+                status: analyticsRes.status,
+                success: analyticsRes.ok && isJson,
+                contentType,
+                isJson,
+                data: parsed ? { 
+                    hasRevenue: parsed.totalRevenue !== undefined,
+                    hasSales: parsed.totalSales !== undefined,
+                    fields: Object.keys(parsed).slice(0, 15)
+                } : bodyText.substring(0, 300)
+            });
+        } catch (err) {
+            tests.push({
+                name: 'Revenue Analytics',
+                endpoint: 'https://bloxoffice.net/functions/getFilmmakerAnalytics',
+                success: false,
+                error: err.message
+            });
+        }
+
+        // Test 3: getMovieDataAPI (auth required)
+        if (movieId) {
             try {
-                const response = await fetch(endpoint, {
-                    method: 'GET',
+                const movieRes = await fetch('https://bloxoffice.net/functions/getMovieDataAPI', {
+                    method: 'POST',
                     headers: {
-                        'Authorization': `Bearer ${apiKey}`,
                         'Content-Type': 'application/json',
-                        'X-API-Key': apiKey
-                    }
+                        'Authorization': `Bearer ${apiKey}`
+                    },
+                    body: JSON.stringify({ movie_id: movieId })
                 });
-
-                results.push({
-                    endpoint,
-                    status: response.status,
-                    statusText: response.statusText,
-                    headers: Object.fromEntries(response.headers.entries()),
-                    bodyPreview: await response.text().then(text => text.substring(0, 500))
+                const contentType = movieRes.headers.get('content-type') || '';
+                const bodyText = await movieRes.text();
+                let parsed = null;
+                try { parsed = JSON.parse(bodyText); } catch {}
+                tests.push({
+                    name: 'Movie Data API',
+                    endpoint: 'https://bloxoffice.net/functions/getMovieDataAPI',
+                    status: movieRes.status,
+                    success: movieRes.ok,
+                    data: parsed ? { fields: Object.keys(parsed).slice(0, 10) } : bodyText.substring(0, 300)
                 });
-            } catch (error) {
-                results.push({
-                    endpoint,
-                    error: error.message
+            } catch (err) {
+                tests.push({
+                    name: 'Movie Data API',
+                    endpoint: 'https://bloxoffice.net/functions/getMovieDataAPI',
+                    success: false,
+                    error: err.message
                 });
             }
         }
 
+        const allPassed = tests.every(t => t.success);
+
         return Response.json({
-            success: true,
+            success: allPassed,
+            summary: allPassed 
+                ? 'All BLOXoffice endpoints responding correctly' 
+                : `${tests.filter(t => t.success).length}/${tests.length} tests passed`,
             diagnostics,
-            endpointTests: results,
-            recommendation: 'Check which endpoint returns a 200 status or valid data'
+            tests
         });
     } catch (error) {
         return Response.json({ 
             success: false,
-            error: error.message,
-            stack: error.stack 
+            error: error.message
         }, { status: 500 });
     }
 });
