@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, RefreshCw, CheckCircle, XCircle, AlertTriangle } from 'lucide-react';
+import { ArrowLeft, RefreshCw, CheckCircle, XCircle, AlertTriangle, Loader2 } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 
 export default function AdminBloxofficeTest() {
   const [testing, setTesting] = useState(false);
@@ -17,7 +18,8 @@ export default function AdminBloxofficeTest() {
     } catch (error) {
       setResults({
         success: false,
-        error: error.message || 'Failed to run diagnostics'
+        error: error.message || 'Failed to run diagnostics',
+        tests: []
       });
     } finally {
       setTesting(false);
@@ -26,7 +28,6 @@ export default function AdminBloxofficeTest() {
 
   return (
     <div className="min-h-screen bg-zinc-950">
-      {/* Header */}
       <div className="border-b border-zinc-800 bg-black">
         <div className="max-w-7xl mx-auto px-6 py-6">
           <div className="flex items-center justify-between">
@@ -38,42 +39,32 @@ export default function AdminBloxofficeTest() {
               </Link>
               <div>
                 <h1 className="text-2xl font-light text-white">BLOXoffice Connection Diagnostics</h1>
-                <p className="text-zinc-500 text-sm mt-1">Test and troubleshoot your BLOXoffice API connection</p>
+                <p className="text-zinc-500 text-sm mt-1">Test API status, analytics, and movie data endpoints</p>
               </div>
             </div>
-            <Button 
-              onClick={runTest} 
-              disabled={testing}
-              className="bg-red-600 hover:bg-red-700"
-            >
+            <Button onClick={runTest} disabled={testing} className="bg-red-600 hover:bg-red-700">
               {testing ? (
-                <>
-                  <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
-                  Testing...
-                </>
+                <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Testing...</>
               ) : (
-                <>
-                  <RefreshCw className="w-4 h-4 mr-2" />
-                  Run Diagnostics
-                </>
+                <><RefreshCw className="w-4 h-4 mr-2" />Run Diagnostics</>
               )}
             </Button>
           </div>
         </div>
       </div>
 
-      {/* Content */}
       <div className="max-w-7xl mx-auto px-6 py-12">
         {!results ? (
           <Card className="bg-zinc-900 border-zinc-800">
             <CardContent className="py-12 text-center">
               <AlertTriangle className="w-12 h-12 text-yellow-500 mx-auto mb-4" />
               <p className="text-zinc-400">Click "Run Diagnostics" to test your BLOXoffice connection</p>
+              <p className="text-zinc-600 text-sm mt-2">Tests: API Status health check, Revenue Analytics, Movie Data API</p>
             </CardContent>
           </Card>
         ) : (
           <div className="space-y-6">
-            {/* Status Card */}
+            {/* Summary */}
             <Card className="bg-zinc-900 border-zinc-800">
               <CardHeader>
                 <CardTitle className="text-white flex items-center gap-2">
@@ -82,120 +73,97 @@ export default function AdminBloxofficeTest() {
                   ) : (
                     <XCircle className="w-5 h-5 text-red-500" />
                   )}
-                  Connection Status
+                  {results.summary || (results.success ? 'All Tests Passed' : 'Some Tests Failed')}
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                {results.error && (
+                {results.error && !results.tests?.length && (
                   <div className="bg-red-500/10 border border-red-500/20 rounded-lg p-4 mb-4">
-                    <p className="text-red-300 text-sm font-medium">Error: {results.error}</p>
+                    <p className="text-red-300 text-sm">{results.error}</p>
                   </div>
                 )}
                 {results.diagnostics && (
                   <div className="space-y-2 text-sm">
-                    <div className="flex justify-between py-2 border-b border-zinc-800">
-                      <span className="text-zinc-400">API Key Configured:</span>
-                      <span className={results.diagnostics.apiKeyExists ? 'text-green-400' : 'text-red-400'}>
-                        {results.diagnostics.apiKeyExists ? 'Yes' : 'No'}
-                      </span>
-                    </div>
-                    {results.diagnostics.apiKeyExists && (
-                      <>
-                        <div className="flex justify-between py-2 border-b border-zinc-800">
-                          <span className="text-zinc-400">API Key Length:</span>
-                          <span className="text-white">{results.diagnostics.apiKeyLength} characters</span>
-                        </div>
-                        <div className="flex justify-between py-2 border-b border-zinc-800">
-                          <span className="text-zinc-400">API Key Preview:</span>
-                          <span className="text-white font-mono text-xs">{results.diagnostics.apiKeyPrefix}</span>
-                        </div>
-                      </>
-                    )}
-                    <div className="flex justify-between py-2">
-                      <span className="text-zinc-400">Test Time:</span>
-                      <span className="text-white">{new Date(results.diagnostics.timestamp).toLocaleString()}</span>
-                    </div>
+                    {[
+                      { label: 'Environment', value: results.diagnostics.environment?.toUpperCase() || 'Unknown' },
+                      { label: 'API Key Configured', value: results.diagnostics.apiKeyExists ? 'Yes' : 'No', color: results.diagnostics.apiKeyExists ? 'text-green-400' : 'text-red-400' },
+                      { label: 'API Key Length', value: `${results.diagnostics.apiKeyLength} chars` },
+                      { label: 'API Key Preview', value: results.diagnostics.apiKeyPrefix, mono: true },
+                      { label: 'Movie ID', value: results.diagnostics.movieId || 'Not set', color: results.diagnostics.movieIdExists ? '' : 'text-red-400' },
+                      { label: 'Test Time', value: new Date(results.diagnostics.timestamp).toLocaleString() },
+                    ].map((row, i) => (
+                      <div key={i} className="flex justify-between py-2 border-b border-zinc-800 last:border-0">
+                        <span className="text-zinc-400">{row.label}</span>
+                        <span className={`${row.color || 'text-white'} ${row.mono ? 'font-mono text-xs' : ''}`}>{row.value}</span>
+                      </div>
+                    ))}
                   </div>
                 )}
               </CardContent>
             </Card>
 
-            {/* Endpoint Tests */}
-            {results.endpointTests && (
+            {/* Test Results */}
+            {results.tests && results.tests.length > 0 && (
               <Card className="bg-zinc-900 border-zinc-800">
                 <CardHeader>
                   <CardTitle className="text-white">Endpoint Test Results</CardTitle>
                 </CardHeader>
-                <CardContent>
-                  <div className="space-y-4">
-                    {results.endpointTests.map((test, index) => (
-                      <div key={index} className="bg-zinc-800/50 rounded-lg p-4 border border-zinc-700">
-                        <div className="flex items-center justify-between mb-2">
-                          <code className="text-xs text-blue-400">{test.endpoint}</code>
+                <CardContent className="space-y-4">
+                  {results.tests.map((test, i) => (
+                    <div key={i} className="bg-zinc-800/50 rounded-lg p-4 border border-zinc-700">
+                      <div className="flex items-center justify-between mb-2">
+                        <div className="flex items-center gap-2">
+                          {test.success ? (
+                            <CheckCircle className="w-4 h-4 text-green-400" />
+                          ) : (
+                            <XCircle className="w-4 h-4 text-red-400" />
+                          )}
+                          <span className="text-white text-sm font-medium">{test.name}</span>
+                        </div>
+                        <div className="flex items-center gap-2">
                           {test.status && (
-                            <span className={`text-xs px-2 py-1 rounded ${
+                            <Badge className={
                               test.status === 200 ? 'bg-green-500/20 text-green-300' :
                               test.status >= 400 ? 'bg-red-500/20 text-red-300' :
-                              'bg-yellow-500/20 text-yellow-300'
-                            }`}>
-                              {test.status} {test.statusText}
-                            </span>
+                              'bg-amber-500/20 text-amber-300'
+                            }>
+                              HTTP {test.status}
+                            </Badge>
                           )}
-                          {test.error && (
-                            <span className="text-xs px-2 py-1 rounded bg-red-500/20 text-red-300">
-                              Error
-                            </span>
+                          {test.isJson !== undefined && (
+                            <Badge className={test.isJson ? 'bg-green-500/20 text-green-300' : 'bg-red-500/20 text-red-300'}>
+                              {test.isJson ? 'JSON' : 'Non-JSON'}
+                            </Badge>
                           )}
                         </div>
-                        {test.error && (
-                          <p className="text-xs text-red-400 mt-2">{test.error}</p>
-                        )}
-                        {test.bodyPreview && (
-                          <details className="mt-2">
-                            <summary className="text-xs text-zinc-400 cursor-pointer hover:text-white">
-                              View Response
-                            </summary>
-                            <pre className="mt-2 text-xs text-zinc-300 bg-zinc-900 p-2 rounded overflow-x-auto">
-                              {test.bodyPreview}
-                            </pre>
-                          </details>
-                        )}
                       </div>
-                    ))}
-                  </div>
-                  {results.recommendation && (
-                    <div className="mt-4 p-4 bg-blue-500/10 border border-blue-500/20 rounded-lg">
-                      <p className="text-sm text-blue-300">
-                        💡 {results.recommendation}
-                      </p>
+                      <code className="text-xs text-blue-400">{test.endpoint}</code>
+                      {test.error && (
+                        <p className="text-xs text-red-400 mt-2">{test.error}</p>
+                      )}
+                      {test.data && (
+                        <details className="mt-2">
+                          <summary className="text-xs text-zinc-400 cursor-pointer hover:text-white">View Details</summary>
+                          <pre className="mt-2 text-xs text-zinc-300 bg-zinc-900 p-2 rounded overflow-x-auto">
+                            {typeof test.data === 'object' ? JSON.stringify(test.data, null, 2) : test.data}
+                          </pre>
+                        </details>
+                      )}
                     </div>
-                  )}
+                  ))}
                 </CardContent>
               </Card>
             )}
 
-            {/* Instructions */}
+            {/* Raw Results */}
             <Card className="bg-zinc-900 border-zinc-800">
               <CardHeader>
-                <CardTitle className="text-white">What to Ask BLOXoffice</CardTitle>
+                <CardTitle className="text-white text-sm">Full Diagnostic Output</CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="space-y-4 text-sm text-zinc-300">
-                  <p>Share these test results with BLOXoffice support and ask:</p>
-                  <ol className="list-decimal list-inside space-y-2 ml-2">
-                    <li>What is the correct API endpoint URL for filmmaker analytics?</li>
-                    <li>What authentication method should be used (Bearer token, X-API-Key header, etc.)?</li>
-                    <li>Is my API key active and properly configured?</li>
-                    <li>What is the expected request/response format?</li>
-                    <li>Are there any IP restrictions or rate limits affecting my requests?</li>
-                  </ol>
-                  <div className="mt-4 p-3 bg-zinc-800 rounded-lg">
-                    <p className="text-xs text-zinc-400 mb-2">Test results you can share:</p>
-                    <pre className="text-xs text-zinc-300 overflow-x-auto">
-                      {JSON.stringify(results, null, 2)}
-                    </pre>
-                  </div>
-                </div>
+                <pre className="text-xs text-zinc-300 overflow-x-auto bg-zinc-950 p-4 rounded-lg">
+                  {JSON.stringify(results, null, 2)}
+                </pre>
               </CardContent>
             </Card>
           </div>
