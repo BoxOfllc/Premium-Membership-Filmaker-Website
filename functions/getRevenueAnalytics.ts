@@ -43,18 +43,19 @@ Deno.serve(async (req) => {
             }, { status: response.status });
         }
 
-        // Validate Content-Type before parsing — BLOXoffice may return HTML (SPA fallback) with 200 status
-        const contentType = response.headers.get('content-type') || '';
-        if (!contentType.includes('application/json')) {
-            const bodyPreview = await response.text();
+        // Parse response — try JSON regardless of Content-Type since BLOXoffice may return text/plain for valid JSON
+        const bodyText = await response.text();
+        let data;
+        try {
+            data = JSON.parse(bodyText);
+        } catch (parseErr) {
+            // Genuine non-JSON response (likely SPA HTML fallback)
             return Response.json({ 
                 error: 'BLOXoffice returned non-JSON response (possible SPA fallback)',
-                details: `Content-Type: ${contentType}. Body preview: ${bodyPreview.substring(0, 150)}`,
+                details: `Content-Type: ${response.headers.get('content-type') || 'none'}. Body preview: ${bodyText.substring(0, 150)}`,
                 endpoint: 'https://bloxoffice.net/functions/getFilmmakerAnalytics'
             }, { status: 502 });
         }
-
-        const data = await response.json();
         return Response.json(data);
     } catch (error) {
         return Response.json({ error: error.message }, { status: 500 });
