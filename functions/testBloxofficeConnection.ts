@@ -76,10 +76,10 @@ Deno.serve(async (req) => {
                 body: JSON.stringify({ period: '30d', include_revenue: true })
             });
             const contentType = analyticsRes.headers.get('content-type') || '';
-            const isJson = contentType.includes('application/json');
             const bodyText = await analyticsRes.text();
             let parsed = null;
-            if (isJson) { try { parsed = JSON.parse(bodyText); } catch {} }
+            let isJson = false;
+            try { parsed = JSON.parse(bodyText); isJson = true; } catch {}
             tests.push({
                 name: 'Revenue Analytics',
                 endpoint: 'https://bloxoffice.net/functions/getFilmmakerAnalytics',
