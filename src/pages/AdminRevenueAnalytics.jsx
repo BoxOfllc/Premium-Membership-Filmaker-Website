@@ -138,7 +138,6 @@ export default function AdminRevenueAnalytics() {
     try {
       const response = await base44.functions.invoke('getRevenueAnalytics');
       if (response.data?.error) {
-        // Graceful fallback: show empty dashboard instead of error wall
         console.warn('BLOXoffice API returned error, showing placeholder data:', response.data);
         setError(response.data.error);
         setAnalytics({
@@ -147,7 +146,41 @@ export default function AdminRevenueAnalytics() {
           revenueOverTime: [], revenueByType: [], salesByType: [], payoutHistory: []
         });
       } else {
-        setAnalytics(response.data);
+        // Transform BLOXoffice response to chart-friendly format
+        const raw = response.data;
+        const summary = raw.summary || raw;
+        
+        // Convert revenueByType object → array for pie chart
+        const revenueByType = raw.revenueByType 
+          ? (Array.isArray(raw.revenueByType) 
+              ? raw.revenueByType 
+              : Object.entries(raw.revenueByType)
+                  .filter(([_, v]) => v.revenue > 0)
+                  .map(([name, v]) => ({ name, value: v.revenue })))
+          : [];
+
+        // Convert salesByType object → array for bar chart
+        const salesByType = raw.salesByType
+          ? (Array.isArray(raw.salesByType)
+              ? raw.salesByType
+              : Object.entries(raw.salesByType)
+                  .filter(([_, v]) => v.count > 0)
+                  .map(([name, v]) => ({ name, count: v.count })))
+          : [];
+
+        setAnalytics({
+          totalRevenue: summary.totalRevenue || summary.total_gross_revenue || 0,
+          netRevenue: summary.netRevenue || summary.filmmaker_net_revenue || 0,
+          totalSales: summary.totalSales || summary.total_tickets_sold || 0,
+          totalRentals: raw.sales_by_ticket_type?.platform_rental?.count || 0,
+          averagePrice: summary.totalSales ? (summary.totalRevenue || 0) / summary.totalSales : 0,
+          currentBalance: summary.pending_payout_amount || 0,
+          pendingPayout: summary.pending_payout_count || 0,
+          revenueOverTime: raw.revenueOverTime || raw.time_series || [],
+          revenueByType,
+          salesByType,
+          payoutHistory: raw.payoutHistory || raw.payout_history || []
+        });
       }
     } catch (error) {
       console.warn('Error loading analytics, showing placeholders:', error);
