@@ -91,15 +91,29 @@ export default function DocFeatures() {
               "Define custom ProductAttributes: dropdown/text/number inputs (size, color, state, etc.)",
               "Sync to Stripe: creates Stripe Product + Price, stores stripe_product_id and stripe_price_id",
               "Sync to BLOXoffice: pushes products to BLOXoffice marketplace with NFT config",
-              "Pre-order support: set is_preorder, release_date, collect_payment_upfront, converts_to_soft_ticket"
+              "Pre-order support: set is_preorder, release_date, collect_payment_upfront, converts_to_soft_ticket",
+              "Shopify toggle: SiteSettings 'shopify_enabled' switches Merchandise Manager between Stripe sync and Shopify store link"
+            ]
+          },
+          {
+            title: "Shopify Integration (Optional)",
+            bullets: [
+              "Enable via AdminSettings → Shopify Integration toggle (SiteSettings: shopify_enabled='true')",
+              "When enabled: Merchandise Manager shows 'Open Shopify Store' button instead of 'Sync to Stripe'",
+              "Shopify webhooks (orders/create, orders/fulfilled, orders/refunded) received by receiveShopifyWebhook function",
+              "HMAC signature verification using SHOPIFY_WEBHOOK_SECRET environment variable",
+              "Each Shopify line item creates a MerchandisePurchase entity record with source='shopify'",
+              "BLOXoffice is notified of Shopify sales for analytics attribution (non-blocking)",
+              "Configure: shopify_store_domain, shopify_storefront_url, bloxoffice_shopify_webhook_url in AdminSettings"
             ]
           },
           {
             title: "Public Purchase Flow (Filmmaker Site)",
             bullets: [
               "Homepage MerchandiseCarousel displays active products fetched from getBloxofficeMerchandise",
-              "User clicks Buy → initiateStripeCheckout creates Stripe session on filmmaker's own Stripe account",
-              "Physical products (DVD, Blu-Ray) use filmmaker's Stripe; tickets use BLOXoffice's Stripe",
+              "User clicks Buy → initiateStripeCheckout creates Stripe session on filmmaker's own Stripe account (when Shopify disabled)",
+              "When Shopify enabled: physical product purchases redirect to Shopify storefront URL",
+              "Physical products (DVD, Blu-Ray) use filmmaker's Stripe or Shopify; tickets always use BLOXoffice's Stripe",
               "Pre-order items: registerPreOrderInterest function captures email/name/quantity, sends confirmation email"
             ]
           }
@@ -117,7 +131,10 @@ export default function DocFeatures() {
           "Mark channels as managed_by_bloxoffice for platform oversight",
           "Revenue Overview dashboard syncs with BLOXoffice via getRevenueAnalytics (tolerant JSON parsing, object→array transformation for charts)",
           "Send opt-out notice: tries BLOXoffice API first, falls back to email if 502/500 (sendBloxofficeOptOut)",
-          "Export waterfall data to Google Sheets format (exportWaterfallToSheets — requires OAuth, currently returns formatted data)"
+          "Export waterfall data to Google Sheets format (exportWaterfallToSheets — requires OAuth, currently returns formatted data)",
+          "AI Assistant tab: waterfall_manager_agent — upload PDF/Excel/CSV documents to extract waterfall tiers, distribution channels, and rights data",
+          "AI can create/read/update/delete WaterfallTier, DistributionChannel, and RightsDocument entities after user approval",
+          "Conversational interface with session history, file upload, and real-time streaming responses"
         ]}
       />
 

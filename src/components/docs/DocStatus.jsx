@@ -51,7 +51,10 @@ export default function DocStatus() {
               "Dashboard Customization: AdminDashboardSettings page to toggle/reorder modules via DashboardConfig entity",
               "Site Settings: Configurable trailer URLs, social links, hero image, BLOXoffice environment (test/live) toggle",
               "Feature Roadmap: AdminRoadmap page with implemented/planned feature tracking",
-              "Opt-Out Workflow: sendBloxofficeOptOut with API-first + email fallback pattern"
+              "Opt-Out Workflow: sendBloxofficeOptOut with API-first + email fallback pattern",
+              "AI Waterfall Assistant: waterfall_manager_agent with document upload, file parsing, entity CRUD across WaterfallTier/DistributionChannel/RightsDocument",
+              "Shopify Integration: receiveShopifyWebhook with HMAC verification, MerchandisePurchase entity, admin toggle, Shopify/Stripe mode switching",
+              "MerchandisePurchase tracking: Records from Shopify webhooks (orders/create, fulfilled, refunded) with BLOXoffice analytics forwarding"
             ].map((text, i) => (
               <StatusItem key={i} icon={CheckCircle2} iconClass="text-green-400" text={text} />
             ))}

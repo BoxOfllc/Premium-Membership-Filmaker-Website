@@ -63,6 +63,10 @@ export default function DocTechnical() {
           {
             title: "MarketingPlanData",
             text: "plan_name*, total_budget*, revenue_goal*, timeline_months*, target_views*, unions{sag, dga, wga, iatse, teamsters}, action_plan[{category, actions[{text, completed}]}]. RLS: admin only."
+          },
+          {
+            title: "MerchandisePurchase",
+            text: "order_id*, source* (shopify/stripe/bloxoffice), customer_email*, customer_name, product_title*, product_sku, quantity, unit_price, total_price*, currency, status (pending/paid/fulfilled/refunded/cancelled), fulfillment_status (unfulfilled/partial/fulfilled), shipping_address{}, bloxoffice_movie_id, shopify_order_number, metadata{}, notes. RLS: admin only."
           }
         ]}
       />
@@ -149,6 +153,11 @@ export default function DocTechnical() {
           {
             title: "initiateBloxofficeMerchandisePurchase",
             text: "Public. Creates BLOXoffice-managed Stripe checkout for physical products. Environment-aware."
+          },
+          {
+            title: "receiveShopifyWebhook",
+            text: "Webhook handler. Verifies Shopify HMAC signature (Web Crypto API, async). Handles orders/create, orders/fulfilled, orders/refunded. Creates/updates MerchandisePurchase entities via asServiceRole. Forwards sale data to BLOXoffice receiveShopifyWebhook (non-blocking). SDK: 0.8.20.",
+            code: "Shopify Headers: x-shopify-hmac-sha256, x-shopify-topic, x-shopify-shop-domain\nHMAC: SHA-256 of raw body with SHOPIFY_WEBHOOK_SECRET\nRequires: SHOPIFY_WEBHOOK_SECRET env secret"
           }
         ]}
       />
@@ -195,6 +204,7 @@ export default function DocTechnical() {
           "Backend functions act as secure proxies — frontend never calls external APIs directly",
           "Origin validation on public-facing functions: allowedOrigins whitelist includes production domain + preview domain",
           "Stripe webhook signature validation using constructEventAsync (async crypto in Deno)",
+          "Shopify webhook HMAC verification using Web Crypto API (SubtleCrypto) — SHA-256 of raw body against SHOPIFY_WEBHOOK_SECRET",
           "Entity RLS (Row-Level Security): controls who can create/read/update/delete each entity type",
           "File uploads via Base44 Core.UploadFile — no server-side file validation beyond Base44 platform",
           "Image compression client-side only (browser-image-compression) — reduces upload size but no server validation",
