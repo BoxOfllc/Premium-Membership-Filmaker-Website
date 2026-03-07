@@ -27,7 +27,8 @@ export default function DocOperations() {
               "BLOXOFFICE_MOVIE_ID — Movie identifier on BLOXoffice. Used by getBloxofficeTicketData. No default/fallback.",
               "BLOXOFFICE_BASE_URL — Base URL for BLOXoffice API (https://bloxoffice.net/functions/). Used by validateTicket.",
               "STRIPE_SECRET_KEY — Filmmaker's own Stripe secret key. Used by initiateStripeCheckout for merchandise sales (DVD, Blu-Ray).",
-              "STRIPE_WEBHOOK_SECRET — Stripe webhook signing secret. CRITICAL for syncStripeWebhook signature validation."
+              "STRIPE_WEBHOOK_SECRET — Stripe webhook signing secret. CRITICAL for syncStripeWebhook signature validation.",
+              "SHOPIFY_WEBHOOK_SECRET — Shopify webhook signing secret (HMAC key). Required for receiveShopifyWebhook signature validation. Found in Shopify Admin → Settings → Notifications → Webhooks."
             ]
           },
           {
@@ -36,7 +37,11 @@ export default function DocOperations() {
               "bloxoffice_environment: 'test' or 'live' — toggles which API key is used",
               "trailer_url: YouTube/Vimeo embed URL for hero section",
               "hero_image_url: Background image for homepage",
-              "bloxoffice_url, imdb_url, instagram_url, twitter_url, facebook_url, youtube_url: External links"
+              "bloxoffice_url, imdb_url, instagram_url, twitter_url, facebook_url, youtube_url: External links",
+              "shopify_enabled: 'true' or 'false' — toggles merchandise sales between Shopify and Stripe",
+              "shopify_store_domain: Shopify store domain (e.g., my-store.myshopify.com)",
+              "shopify_storefront_url: Public URL for customer browsing",
+              "bloxoffice_shopify_webhook_url: BLOXoffice endpoint for Shopify analytics forwarding"
             ]
           }
         ]}
