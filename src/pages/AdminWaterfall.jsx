@@ -41,6 +41,23 @@ export default function AdminWaterfall() {
   useEffect(() => {
     checkAuth();
     loadData();
+
+    // Subscribe to real-time changes from AI agent creating tiers/channels
+    const unsubTiers = base44.entities.WaterfallTier.subscribe((event) => {
+      loadData();
+    });
+    const unsubChannels = base44.entities.DistributionChannel.subscribe((event) => {
+      loadData();
+    });
+    const unsubDocs = base44.entities.RightsDocument.subscribe((event) => {
+      loadData();
+    });
+
+    return () => {
+      unsubTiers();
+      unsubChannels();
+      unsubDocs();
+    };
   }, []);
 
   const checkAuth = async () => {
