@@ -40,7 +40,7 @@ export default function AdminMerchandise() {
               <h1 className="text-3xl font-light text-white">
                 Merchandise Manager
               </h1>
-              <p className="text-zinc-500 mt-1">Manage products and sync to Stripe</p>
+              <p className="text-zinc-500 mt-1">Manage products and sync to Stripe or Shopify</p>
             </div>
             <Link 
               to="/AdminDashboard"
