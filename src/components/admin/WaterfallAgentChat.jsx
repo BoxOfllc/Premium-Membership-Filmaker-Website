@@ -275,10 +275,26 @@ export default function WaterfallAgentChat() {
       {/* Messages */}
       <div className="flex-1 overflow-y-auto py-4 space-y-4">
         {messages.length === 0 && (
-          <div className="text-center py-12">
+          <div className="text-center py-8">
             <Bot className="w-10 h-10 text-zinc-700 mx-auto mb-3" />
-            <p className="text-zinc-500 text-sm">Upload a document or ask a question about your waterfall</p>
-            <div className="mt-4 flex flex-wrap justify-center gap-2">
+            <p className="text-zinc-400 text-sm mb-6">Upload a document or ask a question about your waterfall</p>
+            
+            {/* Prominent upload zone */}
+            <button
+              onClick={() => fileInputRef.current?.click()}
+              className="mx-auto mb-6 flex flex-col items-center gap-3 px-8 py-6 rounded-xl border-2 border-dashed border-zinc-700 hover:border-red-500/50 hover:bg-zinc-800/50 transition-all cursor-pointer group w-full max-w-md"
+            >
+              <div className="w-12 h-12 rounded-full bg-red-600/20 flex items-center justify-center group-hover:bg-red-600/30 transition-colors">
+                <Upload className="w-6 h-6 text-red-400" />
+              </div>
+              <div>
+                <p className="text-white text-sm font-medium">Upload Document to Analyze</p>
+                <p className="text-zinc-500 text-xs mt-1">PDF, Excel, CSV, or Word — extract waterfall tiers, channels & rights data</p>
+              </div>
+            </button>
+
+            <p className="text-zinc-600 text-xs mb-3">Or try a quick question:</p>
+            <div className="flex flex-wrap justify-center gap-2">
               {[
                 'Show me all waterfall tiers',
                 'What are my current obligations?',
@@ -333,13 +349,13 @@ export default function WaterfallAgentChat() {
           />
           <Button
             variant="outline"
-            size="icon"
             onClick={() => fileInputRef.current?.click()}
             disabled={isUploading}
-            className="border-zinc-700 text-zinc-400 hover:text-white flex-shrink-0"
+            className="border-zinc-700 text-zinc-400 hover:text-white hover:border-red-500/50 flex-shrink-0 gap-2"
             title="Upload document"
           >
             {isUploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
+            <span className="hidden sm:inline text-xs">Upload</span>
           </Button>
           <Input
             value={inputText}
