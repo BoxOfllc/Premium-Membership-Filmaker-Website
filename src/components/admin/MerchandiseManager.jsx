@@ -9,7 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Trash2, Download, Copy, Check, Package, Sparkles, Pencil } from 'lucide-react';
+import { Trash2, Download, Copy, Check, Package, Sparkles, Pencil, ShoppingBag, ExternalLink } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
 
 export default function MerchandiseManager() {
@@ -19,6 +19,8 @@ export default function MerchandiseManager() {
   const [copied, setCopied] = useState(false);
   const [activeTab, setActiveTab] = useState('products');
   const [editingProductId, setEditingProductId] = useState(null);
+  const [shopifyEnabled, setShopifyEnabled] = useState(false);
+  const [shopifyStorefrontUrl, setShopifyStorefrontUrl] = useState('');
   
   const [formData, setFormData] = useState({
     title: '',
@@ -51,7 +53,16 @@ export default function MerchandiseManager() {
 
   useEffect(() => {
     loadProducts();
+    loadShopifySettings();
   }, []);
+
+  const loadShopifySettings = async () => {
+    const allSettings = await base44.entities.SiteSettings.list();
+    const settingsMap = {};
+    allSettings.forEach(s => { settingsMap[s.setting_key] = s.value; });
+    setShopifyEnabled(settingsMap.shopify_enabled === 'true');
+    setShopifyStorefrontUrl(settingsMap.shopify_storefront_url || '');
+  };
 
   const loadProducts = async () => {
     setLoading(true);
@@ -334,15 +345,31 @@ export default function MerchandiseManager() {
                     Manage your film merchandise and digital products
                   </CardDescription>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex gap-2 items-center">
+                  {shopifyEnabled && (
+                    <Badge className="bg-green-500/20 text-green-300 border-green-500/30 mr-2">
+                      <ShoppingBag className="w-3 h-3 mr-1" />
+                      Shopify Active
+                    </Badge>
+                  )}
                   <Button onClick={exportToJSON} variant="outline" size="sm">
                     <Download className="mr-2 h-4 w-4" />
                     Export
                   </Button>
-                  <Button onClick={syncToStripe} disabled={syncing} size="sm" className="bg-purple-600 hover:bg-purple-700">
-                    <Sparkles className="mr-2 h-4 w-4" />
-                    {syncing ? 'Syncing...' : 'Sync to Stripe'}
-                  </Button>
+                  {shopifyEnabled && shopifyStorefrontUrl ? (
+                    <a href={shopifyStorefrontUrl} target="_blank" rel="noopener noreferrer">
+                      <Button size="sm" className="bg-green-600 hover:bg-green-700">
+                        <ShoppingBag className="mr-2 h-4 w-4" />
+                        Open Shopify Store
+                        <ExternalLink className="ml-1 h-3 w-3" />
+                      </Button>
+                    </a>
+                  ) : (
+                    <Button onClick={syncToStripe} disabled={syncing} size="sm" className="bg-purple-600 hover:bg-purple-700">
+                      <Sparkles className="mr-2 h-4 w-4" />
+                      {syncing ? 'Syncing...' : 'Sync to Stripe'}
+                    </Button>
+                  )}
                   <Button onClick={syncToBLOXoffice} disabled={syncing} size="sm" className="bg-blue-600 hover:bg-blue-700">
                     <Sparkles className="mr-2 h-4 w-4" />
                     {syncing ? 'Syncing...' : 'Sync to BLOXoffice'}
