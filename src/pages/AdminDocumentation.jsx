@@ -148,6 +148,8 @@ export default function AdminDocumentation() {
                   <li>• Product Attributes</li>
                   <li>• Stripe Checkout</li>
                   <li>• Pre-Order System</li>
+                  <li>• Shopify Integration</li>
+                  <li>• Purchase Tracking</li>
                 </ul>
               </div>
               <div>
@@ -160,6 +162,7 @@ export default function AdminDocumentation() {
                   <li>• Analytics API</li>
                   <li>• Opt-Out Workflow</li>
                   <li>• Diagnostic Tool</li>
+                  <li>• AI Waterfall Agent</li>
                 </ul>
               </div>
               <div>
@@ -180,7 +183,7 @@ export default function AdminDocumentation() {
 
         {/* Version */}
         <div className="mt-8 text-center text-zinc-600 text-sm">
-          <p>Documentation Last Updated: March 6, 2026 (Batch 4 — Post-Integration Accuracy Pass)</p>
+          <p>Documentation Last Updated: March 7, 2026 (Batch 5 — Shopify Integration + AI Waterfall Agent)</p>
           <p className="mt-1">Platform: Base44 | Application: Seed of Doubt Filmmaker Website</p>
           <p className="mt-1 text-zinc-700">Universal BLOXoffice Co-op Filmmaker Template v1.0 (Beta)</p>
         </div>
