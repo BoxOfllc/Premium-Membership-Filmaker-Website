@@ -1,12 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Save, Loader2 } from 'lucide-react';
+import { ArrowLeft, Save, Loader2, ShoppingBag } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import { Badge } from "@/components/ui/badge";
 
 export default function AdminSettings() {
   const [settings, setSettings] = useState({});
@@ -23,7 +25,11 @@ export default function AdminSettings() {
     { key: 'instagram_url', label: 'Instagram URL', description: 'Your film\'s Instagram profile', placeholder: 'https://instagram.com/...' },
     { key: 'twitter_url', label: 'Twitter/X URL', description: 'Your film\'s Twitter/X profile', placeholder: 'https://twitter.com/...' },
     { key: 'facebook_url', label: 'Facebook URL', description: 'Your film\'s Facebook page', placeholder: 'https://facebook.com/...' },
-    { key: 'youtube_url', label: 'YouTube URL', description: 'Your film\'s YouTube channel', placeholder: 'https://youtube.com/...' }
+    { key: 'youtube_url', label: 'YouTube URL', description: 'Your film\'s YouTube channel', placeholder: 'https://youtube.com/...' },
+    { key: 'shopify_enabled', label: 'Use Shopify for Merchandise', description: 'When enabled, merchandise sales will use your Shopify store instead of direct Stripe checkout.', type: 'toggle' },
+    { key: 'shopify_store_domain', label: 'Shopify Store Domain', description: 'Your Shopify store domain (e.g., my-store.myshopify.com)', placeholder: 'my-store.myshopify.com', group: 'shopify' },
+    { key: 'shopify_storefront_url', label: 'Shopify Storefront URL', description: 'Public URL where customers can browse your Shopify store', placeholder: 'https://my-store.com', group: 'shopify' },
+    { key: 'bloxoffice_shopify_webhook_url', label: 'BLOXoffice Webhook URL (Shopify)', description: 'The BLOXoffice endpoint that receives Shopify webhooks for analytics tracking. Provided by BLOXoffice.', placeholder: 'https://bloxoffice.net/functions/receiveShopifyWebhook', group: 'shopify' }
   ];
 
   useEffect(() => {
@@ -127,7 +133,7 @@ export default function AdminSettings() {
                 <CardTitle className="text-white font-light">Website Configuration</CardTitle>
               </CardHeader>
               <CardContent className="space-y-6">
-                {settingsConfig.map((config) => (
+                {settingsConfig.filter(c => !c.group).map((config) => (
                   <div key={config.key}>
                     <Label htmlFor={config.key} className="text-zinc-400">
                       {config.label}
@@ -150,6 +156,17 @@ export default function AdminSettings() {
                           ))}
                         </SelectContent>
                       </Select>
+                    ) : config.type === 'toggle' ? (
+                      <div className="flex items-center gap-3 pt-1">
+                        <Switch
+                          id={config.key}
+                          checked={settings[config.key] === 'true'}
+                          onCheckedChange={(checked) => handleChange(config.key, checked ? 'true' : 'false')}
+                        />
+                        <span className="text-sm text-zinc-400">
+                          {settings[config.key] === 'true' ? 'Enabled — using Shopify' : 'Disabled — using Stripe'}
+                        </span>
+                      </div>
                     ) : (
                       <Input
                         id={config.key}
@@ -161,6 +178,48 @@ export default function AdminSettings() {
                     )}
                   </div>
                 ))}
+
+                {/* Shopify Integration Section */}
+                <div className="pt-6 border-t border-zinc-700">
+                  <div className="flex items-center gap-3 mb-4">
+                    <ShoppingBag className="w-5 h-5 text-green-400" />
+                    <h3 className="text-white font-medium">Shopify Integration</h3>
+                    <Badge className={settings.shopify_enabled === 'true' ? 'bg-green-500/20 text-green-300 border-green-500/30' : 'bg-zinc-500/20 text-zinc-400 border-zinc-500/30'}>
+                      {settings.shopify_enabled === 'true' ? 'Active' : 'Inactive'}
+                    </Badge>
+                  </div>
+                  <p className="text-xs text-zinc-500 mb-4">
+                    Configure your Shopify store for merchandise sales. When enabled, physical product purchases will redirect to your Shopify store. 
+                    The SHOPIFY_WEBHOOK_SECRET must be set in environment secrets to verify incoming webhooks.
+                  </p>
+                  
+                  <div className="bg-zinc-800/50 rounded-lg p-4 mb-4">
+                    <p className="text-xs text-zinc-400 mb-2 font-medium">Webhook Setup Instructions:</p>
+                    <ol className="text-xs text-zinc-500 space-y-1 list-decimal list-inside">
+                      <li>Go to your Shopify Admin → Settings → Notifications → Webhooks</li>
+                      <li>Add webhooks for: <span className="text-zinc-300">orders/create</span>, <span className="text-zinc-300">orders/fulfilled</span>, <span className="text-zinc-300">orders/refunded</span></li>
+                      <li>Set the webhook URL to your app's receiveShopifyWebhook endpoint</li>
+                      <li>Copy the Signing Secret and set it as SHOPIFY_WEBHOOK_SECRET in your environment</li>
+                      <li>Tag your Shopify products with the BLOXoffice movie ID for analytics attribution</li>
+                    </ol>
+                  </div>
+
+                  {settingsConfig.filter(c => c.group === 'shopify').map((config) => (
+                    <div key={config.key} className="mb-4">
+                      <Label htmlFor={config.key} className="text-zinc-400">
+                        {config.label}
+                      </Label>
+                      <p className="text-xs text-zinc-600 mb-2">{config.description}</p>
+                      <Input
+                        id={config.key}
+                        value={settings[config.key] || ''}
+                        onChange={(e) => handleChange(config.key, e.target.value)}
+                        placeholder={config.placeholder}
+                        className="bg-zinc-800 border-zinc-700 text-white"
+                      />
+                    </div>
+                  ))}
+                </div>
 
                 <div className="pt-6 flex justify-end gap-3">
                   <Link to="/AdminDashboard">

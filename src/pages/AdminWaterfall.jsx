@@ -5,8 +5,9 @@ import {
   ArrowLeft, Plus, Trash2, Edit, ExternalLink, 
   TrendingDown, DollarSign, Loader2, FileText,
   CheckCircle2, AlertCircle, Download, Upload,
-  FileSpreadsheet, Bell, Shield, Database, RefreshCw
+  FileSpreadsheet, Bell, Shield, Database, RefreshCw, Bot
 } from 'lucide-react';
+import WaterfallAgentChat from '../components/admin/WaterfallAgentChat';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -725,6 +726,10 @@ export default function AdminWaterfall() {
             <TabsTrigger value="bloxoffice" className="data-[state=active]:bg-zinc-800">
               BLOXoffice Management
             </TabsTrigger>
+            <TabsTrigger value="ai_assistant" className="data-[state=active]:bg-red-600">
+              <Bot className="w-4 h-4 mr-1" />
+              AI Assistant
+            </TabsTrigger>
           </TabsList>
 
           {/* Waterfall Tab */}
@@ -1099,6 +1104,11 @@ export default function AdminWaterfall() {
                 </CardContent>
               </Card>
             </div>
+          </TabsContent>
+
+          {/* AI Assistant Tab */}
+          <TabsContent value="ai_assistant" className="mt-6">
+            <WaterfallAgentChat />
           </TabsContent>
         </Tabs>
       </div>
