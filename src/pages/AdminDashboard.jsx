@@ -334,6 +334,12 @@ export default function AdminDashboard() {
                 <Link to="/Home" className="block text-zinc-400 hover:text-red-400 transition-colors text-sm">
                   → Home Page
                 </Link>
+                <Link to="/Merchandise" className="block text-zinc-400 hover:text-red-400 transition-colors text-sm">
+                  → Merchandise Store
+                </Link>
+                <Link to="/BuyTicket" className="block text-zinc-400 hover:text-red-400 transition-colors text-sm">
+                  → Buy Ticket
+                </Link>
               </CardContent>
             </Card>
 
@@ -392,6 +398,12 @@ export default function AdminDashboard() {
                 </Link>
                 <Link to="/AdminDashboardSettings" className="block text-zinc-400 hover:text-red-400 transition-colors text-sm">
                   → Dashboard Settings
+                </Link>
+                <Link to="/AdminTicketAnalytics" className="block text-zinc-400 hover:text-red-400 transition-colors text-sm">
+                  → Ticket Analytics
+                </Link>
+                <Link to="/AdminBloxofficeTest" className="block text-zinc-400 hover:text-red-400 transition-colors text-sm">
+                  → BLOXoffice Diagnostics
                 </Link>
                 </CardContent>
                 </Card>

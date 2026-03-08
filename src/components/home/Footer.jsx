@@ -8,9 +8,11 @@ export default function Footer() {
   const currentYear = new Date().getFullYear();
   const navigate = useNavigate();
   const [isAdmin, setIsAdmin] = useState(false);
+  const [bloxofficeUrl, setBloxofficeUrl] = useState('');
 
   useEffect(() => {
     checkAdmin();
+    loadBloxofficeUrl();
   }, []);
 
   const checkAdmin = async () => {
@@ -22,11 +24,26 @@ export default function Footer() {
     }
   };
 
+  const loadBloxofficeUrl = async () => {
+    try {
+      const settings = await base44.entities.SiteSettings.filter({ setting_key: 'bloxoffice_movie_url' });
+      if (settings.length > 0 && settings[0].value) {
+        setBloxofficeUrl(settings[0].value);
+      }
+    } catch (error) {
+      // Fallback handled in render
+    }
+  };
+
+  const getBloxofficeLink = () => {
+    return bloxofficeUrl || 'https://bloxoffice.net';
+  };
+
   const handleTitleClick = () => {
     if (isAdmin) {
       navigate('/AdminDashboard');
     } else {
-      window.open('https://bloxoffice.net/MovieDetails?movie=69116c639c61c6c65ecae6b6', '_blank');
+      window.open(getBloxofficeLink(), '_blank');
     }
   };
 
@@ -85,7 +102,7 @@ export default function Footer() {
             <a href="https://www.imdb.com/title/tt7285192/" target="_blank" rel="noopener noreferrer" className="text-zinc-500 hover:text-white transition-colors">
               IMDb
             </a>
-            <a href="https://bloxoffice.net/MovieDetails?movie=69116c639c61c6c65ecae6b6" target="_blank" rel="noopener noreferrer" className="text-zinc-500 hover:text-white transition-colors">
+            <a href={getBloxofficeLink()} target="_blank" rel="noopener noreferrer" className="text-zinc-500 hover:text-white transition-colors">
               BLOXoffice
             </a>
             <Link to={createPageUrl('Merchandise')} className="text-zinc-500 hover:text-white transition-colors">

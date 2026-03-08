@@ -8,6 +8,7 @@ import {
   FileSpreadsheet, Bell, Shield, Database, RefreshCw, Bot
 } from 'lucide-react';
 import WaterfallAgentChat from '../components/admin/WaterfallAgentChat';
+import RightsDocumentManager from '../components/admin/RightsDocumentManager';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -986,20 +987,11 @@ export default function AdminWaterfall() {
 
           {/* Documents Tab */}
           <TabsContent value="documents" className="mt-6">
-            <div className="mb-6">
-              <h3 className="text-lg text-white font-light mb-2">Rights & Legal Documents</h3>
-              <p className="text-sm text-zinc-500">
-                Upload and track contracts, releases, and chain of title documents
-              </p>
-            </div>
-
-            <Card className="bg-zinc-900 border-zinc-800">
-              <CardContent className="p-8 text-center text-zinc-500">
-                <FileText className="w-12 h-12 text-zinc-700 mx-auto mb-4" />
-                <p>Document management coming soon</p>
-                <p className="text-xs mt-2">Future integration with Titlepool Rights Management</p>
-              </CardContent>
-            </Card>
+            <RightsDocumentManager 
+              documents={documents} 
+              channels={channels} 
+              onRefresh={loadData} 
+            />
           </TabsContent>
 
           {/* BLOXoffice Management Tab */}
