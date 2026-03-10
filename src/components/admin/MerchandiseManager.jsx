@@ -264,7 +264,7 @@ export default function MerchandiseManager() {
         soft_ticket_id: '',
       },
       custom_attributes: {
-        film: 'Seed of Doubt',
+        film: '',
         edition: 'forevervision',
         channel: 'website_direct',
         territory: 'US',
