@@ -1,3 +1,5 @@
+// WHAT: AI Marketing Assistant — generates campaigns, calendars, budgets, and outreach templates
+// WHY: All AI prompts use film data from SiteSettings so each filmmaker gets personalized content
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Link } from 'react-router-dom';
