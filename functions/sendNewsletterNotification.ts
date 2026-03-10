@@ -1,4 +1,7 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
+// WHAT: Sends email notification when a new subscriber joins the Inner Circle
+// WHY: Filmmaker wants immediate awareness of new fan signups
+
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.20';
 
 Deno.serve(async (req) => {
   try {

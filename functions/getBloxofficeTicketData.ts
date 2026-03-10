@@ -1,4 +1,7 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
+// WHAT: Fetches movie data from BLOXoffice for the ticket purchase page
+// WHY: Displays current ticket types, prices, and availability to buyers
+
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.20';
 
 Deno.serve(async (req) => {
   try {

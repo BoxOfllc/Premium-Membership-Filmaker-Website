@@ -1,4 +1,8 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
+// WHAT: Syncs physical products to BLOXoffice for marketplace listing
+// WHY: BLOXoffice handles the marketplace storefront — products must be registered there
+// NOTE: Uses BLOXOFFICE_BASE_URL env var — verify it points to bloxoffice.net/functions
+
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.20';
 
 Deno.serve(async (req) => {
   const bloxofficeApiKey = Deno.env.get('BLOXOFFICE_API_KEY');

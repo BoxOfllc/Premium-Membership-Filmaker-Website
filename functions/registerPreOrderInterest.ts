@@ -1,4 +1,8 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
+// WHAT: Registers a customer's pre-order interest for an upcoming product
+// WHY: Captures demand before products are available — sends confirmation email
+// AUTH: Public function with origin whitelisting — no user auth required
+
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.20';
 
 Deno.serve(async (req) => {
   try {

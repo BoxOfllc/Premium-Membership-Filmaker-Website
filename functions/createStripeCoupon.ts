@@ -1,4 +1,8 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
+// WHAT: Creates a coupon and promotion code on the filmmaker's Stripe account
+// WHY: Allows filmmaker to create discount codes for marketing campaigns
+// AUTH: Admin only
+
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.20';
 import Stripe from 'npm:stripe@14.10.0';
 
 Deno.serve(async (req) => {

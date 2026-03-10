@@ -1,4 +1,8 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
+// WHAT: Proxies analytics requests to BLOXoffice API
+// WHY: Admin needs to see ticket sales, revenue, and performance metrics
+// AUTH: Admin only — uses getFilmmakerAnalytics endpoint with X-API-Key header
+
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.20';
 
 Deno.serve(async (req) => {
   const corsHeaders = {

@@ -1,4 +1,8 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
+// WHAT: Creates or updates products and prices on the filmmaker's Stripe account
+// WHY: Products must exist in Stripe before customers can checkout — this syncs the catalog
+// AUTH: Admin only — filmmaker manages their own Stripe product catalog
+
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.20';
 import Stripe from 'npm:stripe@14.10.0';
 
 Deno.serve(async (req) => {

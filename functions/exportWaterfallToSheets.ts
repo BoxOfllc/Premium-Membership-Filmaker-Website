@@ -1,4 +1,9 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
+// WHAT: Formats waterfall tier data for Google Sheets export
+// WHY: Gives filmmaker a spreadsheet view of financial obligations and recoupment
+// STATUS: ⚠️ PARTIAL — Returns formatted data but Google Sheets OAuth not yet authorized
+// AUTH: Admin only
+
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.20';
 
 Deno.serve(async (req) => {
     try {

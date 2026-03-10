@@ -1,4 +1,10 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
+// WHAT: Handles Stripe webhook events — registers ticket purchases with BLOXoffice
+// WHY: When a customer buys via filmmaker's direct Stripe, BLOXoffice needs to know
+//      so it can generate the QR ticket and grant film access
+// AUTH: Webhook — Stripe signature verification (constructEventAsync for Deno)
+// 🔒 SACRED: Revenue split is 90% Filmmaker / 10% BLOXoffice — do not modify
+
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.20';
 import Stripe from 'npm:stripe@17.5.0';
 
 Deno.serve(async (req) => {

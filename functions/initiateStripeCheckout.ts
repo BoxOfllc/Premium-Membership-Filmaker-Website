@@ -1,4 +1,8 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
+// WHAT: Creates a Stripe checkout session for direct merchandise purchases
+// WHY: Uses the filmmaker's own Stripe account for merch — 90% filmmaker minus Stripe fees
+// AUTH: Public function with origin whitelisting — no user auth required
+
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.20';
 import Stripe from 'npm:stripe@14.10.0';
 
 Deno.serve(async (req) => {

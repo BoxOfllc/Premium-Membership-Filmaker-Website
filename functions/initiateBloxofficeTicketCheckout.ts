@@ -1,4 +1,8 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
+// WHAT: Initiates a BLOXoffice-hosted ticket checkout (primary purchase flow)
+// WHY: BLOXoffice handles Stripe checkout on their account — 90% filmmaker / 10% BLOXoffice split
+// AUTH: Public function with origin whitelisting — no user auth required
+
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.20';
 
 Deno.serve(async (req) => {
   try {

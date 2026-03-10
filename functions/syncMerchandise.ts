@@ -1,4 +1,8 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
+// WHAT: Syncs local Merchandise products to BLOXoffice marketplace
+// WHY: Keeps BLOXoffice catalog in sync with filmmaker's product inventory
+// STATUS: ⚠️ PARTIAL — BLOXoffice syncMerchandise endpoint unverified
+
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.20';
 
 Deno.serve(async (req) => {
     try {
