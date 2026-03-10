@@ -43,7 +43,7 @@ export default function CastSection({ settings = {} }) {
 
         {/* Cast Grid */}
         {castMembers.length > 0 && (
-          <div className={`grid grid-cols-2 md:grid-cols-3 lg:grid-cols-${Math.min(castMembers.length, 6)} gap-8 mb-20`}>
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-8 mb-20">
             {castMembers.map((member, index) => (
               <motion.div
                 key={member.name}
@@ -78,7 +78,7 @@ export default function CastSection({ settings = {} }) {
         {/* Crew */}
         {crew.length > 0 && (
           <div className="border-t border-zinc-800 pt-16">
-            <div className={`grid md:grid-cols-${Math.min(crew.length, 3)} gap-8`}>
+            <div className="grid md:grid-cols-3 gap-8">
               {crew.map((person, index) => (
                 <motion.div
                   key={person.role}
