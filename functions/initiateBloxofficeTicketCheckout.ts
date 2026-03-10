@@ -10,7 +10,9 @@ Deno.serve(async (req) => {
 
     // Validate origin to prevent abuse
     const origin = req.headers.get('origin');
-    const allowedOrigins = ['https://www.seedofdoubtmovie.com', 'https://seedofdoubtmovie.com', 'http://localhost:5173', 'https://preview--seed-of-doubt.base44.app'];
+    // WHAT: Origin allowlist — production domains + Base44 preview
+    // WHY: Prevents unauthorized sites from initiating ticket checkouts
+    const allowedOrigins = ['https://www.seedofdoubtmovie.com', 'https://seedofdoubtmovie.com', 'https://preview--seed-of-doubt.base44.app'];
     if (origin && !allowedOrigins.some(allowed => origin.startsWith(allowed))) {
       return Response.json({ error: 'Forbidden origin' }, { status: 403 });
     }

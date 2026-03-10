@@ -1,9 +1,21 @@
-// Backend Proxy for Ticket Validation
-// KEEPS API KEY SECURE - Frontend calls this, this calls BLOXoffice
+// WHAT: Backend proxy for ticket validation — calls BLOXoffice to verify QR codes
+// WHY: Keeps BLOXoffice API key secure — frontend never touches the key directly
+// AUTH: Public function with origin whitelisting — uses X-API-Key header (NOT Bearer)
+//       for BLOXoffice validateSoftTicket endpoint (different auth pattern from other endpoints)
 
 Deno.serve(async (req) => {
+  // WHAT: Origin validation — restrict to known domains only
+  // WHY: Prevents unauthorized sites from validating tickets
+  const allowedOrigins = [
+    'https://www.seedofdoubtmovie.com',
+    'https://seedofdoubtmovie.com',
+    'https://preview--seed-of-doubt.base44.app'
+  ];
+  const requestOrigin = req.headers.get('origin') || '';
+  const validOrigin = allowedOrigins.some(allowed => requestOrigin.startsWith(allowed));
+
   const corsHeaders = {
-    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Origin': validOrigin ? requestOrigin : allowedOrigins[0],
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type',
     'Content-Type': 'application/json',
@@ -13,8 +25,16 @@ Deno.serve(async (req) => {
     return new Response(null, { status: 204, headers: corsHeaders });
   }
 
+  // WHAT: Block requests from unauthorized origins
+  if (requestOrigin && !validOrigin) {
+    return new Response(
+      JSON.stringify({ access_granted: false, error: 'Forbidden origin' }),
+      { status: 403, headers: corsHeaders }
+    );
+  }
+
   try {
-    // Get API credentials from environment (SECURE!)
+    // Get API credentials from environment (SECURE — never sent to frontend)
     const BLOXOFFICE_API_KEY = Deno.env.get('BLOXOFFICE_API_KEY');
     const BLOXOFFICE_API_URL = Deno.env.get('BLOXOFFICE_BASE_URL');
 
