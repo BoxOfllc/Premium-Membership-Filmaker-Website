@@ -48,7 +48,7 @@ export default function MerchandiseManager() {
       soft_ticket_id: '',
     },
     custom_attributes: {
-      film: 'Seed of Doubt',
+      film: '',
       edition: 'forevervision',
       channel: 'website_direct',
       territory: 'US',
@@ -217,7 +217,7 @@ export default function MerchandiseManager() {
         soft_ticket_id: product.preorder_settings?.soft_ticket_id || '',
       },
       custom_attributes: {
-        film: product.custom_attributes?.film || 'Seed of Doubt',
+        film: product.custom_attributes?.film || '',
         edition: product.custom_attributes?.edition || 'forevervision',
         channel: product.custom_attributes?.channel || 'website_direct',
         territory: product.custom_attributes?.territory || 'US',
@@ -286,7 +286,7 @@ export default function MerchandiseManager() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'seed-of-doubt-products.json';
+    a.download = 'products-export.json';
     a.click();
   };
 
