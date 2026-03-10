@@ -6,7 +6,9 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.20';
 
 Deno.serve(async (req) => {
   const bloxofficeApiKey = Deno.env.get('BLOXOFFICE_API_KEY');
-  const bloxofficeBaseUrl = Deno.env.get('BLOXOFFICE_BASE_URL') || 'https://film-plan-go.base44.app/api/functions';
+  // WHAT: Get BLOXoffice base URL from environment, with correct fallback
+  // WHY: Previously had wrong fallback domain (film-plan-go.base44.app)
+  const bloxofficeBaseUrl = Deno.env.get('BLOXOFFICE_BASE_URL') || 'https://bloxoffice.net/functions';
 
   if (!bloxofficeApiKey) {
     return Response.json({ error: 'BLOXoffice API key not configured' }, { status: 500 });
