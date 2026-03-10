@@ -17,6 +17,28 @@ export default function AdminPublicist() {
   const [selectedType, setSelectedType] = useState(null);
   const [customPrompt, setCustomPrompt] = useState('');
   const [copied, setCopied] = useState(false);
+  const [filmSettings, setFilmSettings] = useState({});
+
+  // WHAT: Load film details from SiteSettings for AI prompt context
+  // WHY: AI prompts must use the filmmaker's actual film data, not hardcoded content
+  React.useEffect(() => {
+    const loadSettings = async () => {
+      try {
+        const all = await base44.entities.SiteSettings.list();
+        const map = {};
+        all.forEach(s => { map[s.setting_key] = s.value; });
+        setFilmSettings(map);
+      } catch {}
+    };
+    loadSettings();
+  }, []);
+
+  // WHAT: Build prompt templates using SiteSettings film data
+  // WHY: Each filmmaker configures their own title/genre/synopsis — prompts adapt automatically
+  const filmTitle = filmSettings.film_title || 'the film';
+  const genres = filmSettings.film_genres || 'Independent Film';
+  const synopsis = filmSettings.film_synopsis_short || '';
+  const director = filmSettings.film_director || '';
 
   const contentTypes = [
     {
@@ -24,35 +46,35 @@ export default function AdminPublicist() {
       title: 'Press Release',
       icon: FileText,
       color: 'from-blue-500 to-cyan-500',
-      prompt: 'Write a professional press release for the independent psychological thriller "Seed of Doubt". The film follows Melissa and Scott, whose dream home turns into a nightmare when they take on new tenants. As Melissa descends into paranoia and delusion, they must fight to save their unborn child from forces that may—or may not—exist. Starring Sarah Utterback and Paul James. Directed by William J. Cox. Produced by Jon L. Julsrud and Sara Hamilton. The film is available on BLOXoffice via ForeverVision NFT tickets, DVD, and VHS. Include a compelling headline, synopsis, key cast/crew, and call-to-action.'
+      prompt: `Write a professional press release for the independent ${genres.toLowerCase()} film "${filmTitle}". ${synopsis ? `Synopsis: ${synopsis}` : ''} ${director ? `Directed by ${director}.` : ''} The film is available on BLOXoffice. Include a compelling headline, synopsis, key cast/crew, and call-to-action.`
     },
     {
       id: 'social_media',
       title: 'Social Media Posts',
       icon: Share2,
       color: 'from-purple-500 to-pink-500',
-      prompt: 'Create 5 engaging social media posts for Instagram, Twitter, and Facebook promoting the independent psychological thriller "Seed of Doubt". Mix promotional posts, behind-the-scenes teases, cast spotlights, and audience engagement posts. Use compelling hooks, relevant hashtags, and calls-to-action. The film is about paranoia, trust, and psychological horror. Available on BLOXoffice.'
+      prompt: `Create 5 engaging social media posts for Instagram, Twitter, and Facebook promoting the independent ${genres.toLowerCase()} film "${filmTitle}". Mix promotional posts, behind-the-scenes teases, cast spotlights, and audience engagement posts. Use compelling hooks, relevant hashtags, and calls-to-action. Available on BLOXoffice.`
     },
     {
       id: 'taglines',
       title: 'Marketing Taglines',
       icon: Sparkles,
       color: 'from-amber-500 to-orange-500',
-      prompt: 'Generate 10 powerful marketing taglines for the psychological thriller "Seed of Doubt". The film explores themes of paranoia, trust, betrayal, and psychological horror. Taglines should be short (5-10 words), memorable, and create intrigue. Focus on the emotional core: trust becoming betrayal, reality vs delusion, and protecting what matters most.'
+      prompt: `Generate 10 powerful marketing taglines for the ${genres.toLowerCase()} film "${filmTitle}". ${synopsis ? `The film: ${synopsis}` : ''} Taglines should be short (5-10 words), memorable, and create intrigue.`
     },
     {
       id: 'email',
       title: 'Email Campaign',
       icon: Mail,
       color: 'from-green-500 to-emerald-500',
-      prompt: 'Write an engaging email campaign for "Seed of Doubt" targeting fans who signed up for the Inner Circle. Include: compelling subject line, personalized greeting, brief synopsis that builds intrigue, key film highlights (cast, crew, availability), exclusive offer or call-to-action, and warm closing. Tone should be personal yet professional, building excitement without giving away too much.'
+      prompt: `Write an engaging email campaign for "${filmTitle}" targeting fans who signed up for the mailing list. Include: compelling subject line, personalized greeting, brief synopsis that builds intrigue, key film highlights, exclusive offer or call-to-action, and warm closing. Tone should be personal yet professional.`
     },
     {
       id: 'festival',
       title: 'Festival Submission',
       icon: FileText,
       color: 'from-red-500 to-rose-500',
-      prompt: 'Write a compelling film festival submission package for "Seed of Doubt". Include: logline (1-2 sentences), short synopsis (150 words), director statement from William J. Cox\'s perspective, production notes highlighting the independent production, key themes (paranoia, trust, psychological horror), and why this film would resonate with festival audiences. Make it cinematic and professional.'
+      prompt: `Write a compelling film festival submission package for "${filmTitle}". Include: logline (1-2 sentences), short synopsis (150 words), director statement${director ? ` from ${director}'s perspective` : ''}, production notes highlighting the independent production, key themes, and why this film would resonate with festival audiences. Make it cinematic and professional.`
     },
     {
       id: 'custom',
@@ -95,7 +117,7 @@ export default function AdminPublicist() {
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `seed-of-doubt-${selectedType}-${Date.now()}.txt`;
+    a.download = `publicist-${selectedType}-${Date.now()}.txt`;
     a.click();
     window.URL.revokeObjectURL(url);
   };
