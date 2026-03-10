@@ -8,6 +8,18 @@ Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
 
+    // WHAT: Validate request origin against allowlist
+    // WHY: Prevents unauthorized sites from initiating merchandise checkouts
+    const origin = req.headers.get('origin');
+    const allowedOrigins = [
+      'https://www.seedofdoubtmovie.com',
+      'https://seedofdoubtmovie.com',
+      'https://preview--seed-of-doubt.base44.app'
+    ];
+    if (origin && !allowedOrigins.some(allowed => origin.startsWith(allowed))) {
+      return Response.json({ error: 'Forbidden origin' }, { status: 403 });
+    }
+
     const { product_id, quantity, customer_email, customer_name } = await req.json();
 
     if (!product_id || !quantity || !customer_email) {
