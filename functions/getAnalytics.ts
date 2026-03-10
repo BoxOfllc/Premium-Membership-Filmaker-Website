@@ -5,8 +5,17 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.20';
 
 Deno.serve(async (req) => {
+  // WHAT: CORS headers — restricted to known origins only
+  // WHY: Admin-only function but still uses proper origin validation
+  const requestOrigin = req.headers.get('origin') || '';
+  const allowedOrigins = [
+    'https://www.seedofdoubtmovie.com',
+    'https://seedofdoubtmovie.com',
+    'https://preview--seed-of-doubt.base44.app'
+  ];
+  const validOrigin = allowedOrigins.some(allowed => requestOrigin.startsWith(allowed));
   const corsHeaders = {
-    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Origin': validOrigin ? requestOrigin : allowedOrigins[0],
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type, Authorization',
     'Content-Type': 'application/json',
