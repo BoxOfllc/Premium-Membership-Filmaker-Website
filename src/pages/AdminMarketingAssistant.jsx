@@ -225,10 +225,44 @@ Format as clear sections with dollar amounts and percentages.`;
     setCopied(false);
 
     try {
+      // WHAT: Build outreach prompts using film data from SiteSettings
+      // WHY: Each filmmaker deployment has different film details — never hardcode
       const filmTitle = filmSettings.film_title || 'the film';
+      const genres = filmSettings.film_genres || 'Independent Film';
+      const director = filmSettings.film_director || '';
+      const synopsis = filmSettings.film_synopsis_short || '';
+      const imdbUrl = filmSettings.imdb_url || '';
+      const canonicalUrl = filmSettings.canonical_url || '';
+
       const outreachPrompts = {
         festival: `Write a compelling film festival submission package for "${filmTitle}", including:
-...
+1. Cover Letter/Pitch Email
+2. Director's Statement
+3. Film Synopsis (short and long versions)
+4. Production Notes
+5. Key Credits
+6. Festival Strategy Notes
+
+Details: ${outreachDetails}`,
+
+        press: `Write professional press outreach templates for "${filmTitle}", including:
+1. Press Release
+2. Media Pitch Email
+3. Review Request Email
+4. Interview Request Template
+5. Press Kit Overview
+
+Details: ${outreachDetails}`,
+
+        influencer: `Create influencer outreach templates for promoting "${filmTitle}", including:
+1. Initial Outreach Email
+2. Partnership Proposal
+3. Screening Invitation
+4. Content Collaboration Ideas
+5. Follow-up Templates
+
+Details: ${outreachDetails}`,
+
         distributor: `Write distributor and platform outreach materials for "${filmTitle}", including:
 1. Pitch Email
 2. Film Package Summary
@@ -243,17 +277,13 @@ Details: ${outreachDetails}`
       const prompt = `${basePrompt}
 
 Film Details:
-- Title: Seed of Doubt
-- Genre: Psychological Thriller
-- Director: William J. Cox
-- Writers: Elyse Forbes, Jon Leif Julsrud, William J. Cox
-- Producers: Jon L. Julsrud, Sara Hamilton
-- Cast: Sarah Utterback, Paul James, Brandon Van Vliet, Raye Birk
-- Synopsis: Melissa and Scott's dream home becomes a nightmare when new tenants move in. As paranoia grips Melissa, they must fight to save their unborn child from forces that may—or may not—exist.
-- Themes: Psychological horror, paranoia, trust, domestic thriller
-- Unique Aspects: Available on BLOXoffice blockchain platform, independent production
-- Website: [Your website URL]
-- IMDb: https://www.imdb.com/title/tt7285192/
+- Title: ${filmTitle}
+- Genre: ${genres}
+${director ? `- Director: ${director}` : ''}
+${synopsis ? `- Synopsis: ${synopsis}` : ''}
+- Distribution: Available on BLOXoffice independent distribution platform
+${canonicalUrl ? `- Website: ${canonicalUrl}` : ''}
+${imdbUrl ? `- IMDb: ${imdbUrl}` : ''}
 
 Make it professional, compelling, and tailored for ${outreachType} purposes. Include multiple template variations where appropriate.`;
 
