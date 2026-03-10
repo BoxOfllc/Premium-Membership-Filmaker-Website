@@ -183,7 +183,7 @@ export default function AdminDocumentation() {
 
         {/* Version */}
         <div className="mt-8 text-center text-zinc-600 text-sm">
-          <p>Documentation Last Updated: March 7, 2026 (Batch 5 — Shopify Integration + AI Waterfall Agent)</p>
+          <p>Documentation Last Updated: March 10, 2026 (Batch 6 — Audit Fixes: SDK standardization, domain corrections, security hardening, NFT blocking, Layout.js refactor)</p>
           <p className="mt-1">Platform: Base44 | Application: Seed of Doubt Filmmaker Website</p>
           <p className="mt-1 text-zinc-700">Universal BLOXoffice Co-op Filmmaker Template v1.0 (Beta)</p>
         </div>
