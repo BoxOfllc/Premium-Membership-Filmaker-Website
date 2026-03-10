@@ -44,9 +44,11 @@ export default function Home() {
     }
   };
 
+  // WHAT: Derive display values from SiteSettings with safe fallbacks
+  // WHY: Everything must be configurable per filmmaker — no hardcoded film content
   const trailerUrl = settings.trailer_url || null;
   const heroImage = settings.hero_image_url || media.find(m => m.type === 'key_art' && m.is_featured)?.file_url;
-  const bloxofficeUrl = settings.bloxoffice_url || 'https://bloxoffice.net/MovieDetails?movie=69116c639c61c6c65ecae6b6';
+  const filmTitle = settings.film_title || 'Film Title';
 
   if (isLoading) {
     return (
@@ -59,21 +61,21 @@ export default function Home() {
   return (
     <div className="bg-black">
       <SEOHead
-        title={seo?.meta_title || "Seed of Doubt | Psychological Thriller Film by Jon L. Julsrud"}
-        description={seo?.meta_description || "Watch Seed of Doubt, a gripping psychological thriller about a couple trapped by their therapist. Available now on BLOXoffice. Independent cinema at its finest."}
-        keywords={seo?.meta_keywords || "psychological thriller, independent film, seed of doubt, thriller movie, suspense film, Jon L. Julsrud, indie cinema, psychological drama"}
+        title={seo?.meta_title || `${filmTitle} | Independent Film`}
+        description={seo?.meta_description || `Watch ${filmTitle}. Available now on BLOXoffice. Independent cinema at its finest.`}
+        keywords={seo?.meta_keywords || `independent film, ${filmTitle.toLowerCase()}, indie cinema`}
         image={seo?.og_image || media[0]?.file_url}
         pagePath="/Home"
       />
-      <Navigation />
-      <HeroSection trailerUrl={trailerUrl} heroImage={heroImage} />
-      <SynopsisSection />
+      <Navigation settings={settings} />
+      <HeroSection trailerUrl={trailerUrl} heroImage={heroImage} settings={settings} />
+      <SynopsisSection settings={settings} />
       <PurchaseSection />
       <MerchandiseCarousel />
       <GallerySection images={media} />
-      <CastSection />
+      <CastSection settings={settings} />
       <NewsletterSignup />
-      <Footer />
+      <Footer settings={settings} />
     </div>
   );
 }

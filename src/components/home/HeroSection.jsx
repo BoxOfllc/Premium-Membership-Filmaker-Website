@@ -1,3 +1,7 @@
+// WHAT: Full-screen hero section with background video, film title, tagline, and CTA buttons
+// WHY: All film-specific content (title, tagline, genre tags, video IDs, credits) comes from
+//      SiteSettings so this component works for any filmmaker deployment without code changes
+
 import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Play, ChevronDown, Volume2, VolumeX } from 'lucide-react';
@@ -5,62 +9,93 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import TicketPurchaseModal from './TicketPurchaseModal';
 
-export default function HeroSection({ trailerUrl, heroImage }) {
+export default function HeroSection({ trailerUrl, heroImage, settings = {} }) {
   const [showTrailer, setShowTrailer] = useState(false);
   const [showTicketModal, setShowTicketModal] = useState(false);
-  const [scrollY, setScrollY] = useState(0);
   const [isMuted, setIsMuted] = useState(true);
   const [isMobile, setIsMobile] = useState(false);
   const iframeRef = useRef(null);
 
+  // WHAT: Pull all display values from settings with safe fallbacks
+  // WHY: Each filmmaker configures their own content via SiteSettings admin page
+  const filmTitle = settings.film_title || 'Film Title';
+  const filmTagline = settings.film_tagline || '';
+  const genreString = settings.film_genres || '';
+  const genres = genreString ? genreString.split(',').map(g => g.trim()) : [];
+  const desktopVideoId = settings.hero_video_desktop || '';
+  const mobileVideoId = settings.hero_video_mobile || desktopVideoId;
+  const videoStart = settings.hero_video_start || '0';
+  const director = settings.film_director || '';
+  const stars = settings.film_stars || '';
+
   useEffect(() => {
-    const checkMobile = () => {
-      setIsMobile(window.innerWidth < 768);
-    };
+    const checkMobile = () => setIsMobile(window.innerWidth < 768);
     checkMobile();
     window.addEventListener('resize', checkMobile);
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
 
-  useEffect(() => {
-    const handleScroll = () => setScrollY(window.scrollY);
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
   const scrollToContent = () => {
-    document.getElementById('synopsis')?.scrollIntoView({ behavior: 'smooth' });
+    document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' });
   };
 
   const toggleMute = () => {
     if (iframeRef.current) {
-      const iframe = iframeRef.current;
-      const message = isMuted ? '{"event":"command","func":"unMute","args":""}' : '{"event":"command","func":"mute","args":""}';
-      iframe.contentWindow.postMessage(message, '*');
+      const message = isMuted
+        ? '{"event":"command","func":"unMute","args":""}'
+        : '{"event":"command","func":"mute","args":""}';
+      iframeRef.current.contentWindow.postMessage(message, '*');
       setIsMuted(!isMuted);
     }
   };
+
+  // WHAT: Build YouTube embed URLs from video IDs stored in SiteSettings
+  // WHY: Avoids hardcoding any YouTube URLs — filmmaker sets their video IDs in admin
+  const videoId = isMobile ? mobileVideoId : desktopVideoId;
+  const startParam = !isMobile && videoStart !== '0' ? `&start=${videoStart}` : '';
+  const youtubeUrl = videoId
+    ? `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&loop=1&playlist=${videoId}&controls=0&showinfo=0&rel=0&modestbranding=1&playsinline=1&enablejsapi=1${startParam}`
+    : '';
+
+  // WHAT: Render the film title with the middle word in red accent color
+  // WHY: The template design uses a "WORD <red>of</red> WORD" pattern — splits on spaces
+  const titleParts = filmTitle.split(' ');
+  const renderTitle = () => {
+    if (titleParts.length >= 3) {
+      const midIndex = Math.floor(titleParts.length / 2);
+      return (
+        <>
+          <span className="font-extralight">{titleParts.slice(0, midIndex).join(' ')}</span>
+          <span className="text-red-500 mx-3 font-light">{titleParts[midIndex]}</span>
+          <span className="font-extralight">{titleParts.slice(midIndex + 1).join(' ')}</span>
+        </>
+      );
+    }
+    return <span className="font-extralight">{filmTitle}</span>;
+  };
+
+  // WHAT: Genre tag color mapping — cycles through preset accent colors
+  const genreColors = ['text-amber-400/90 border-amber-400/30', 'text-red-400/90 border-red-400/30', 'text-blue-400/90 border-blue-400/30', 'text-purple-400/90 border-purple-400/30'];
 
   return (
     <>
       <section className="relative h-screen w-full overflow-hidden bg-black">
         {/* YouTube Background Video */}
-        <div className="absolute inset-0 w-full h-full overflow-hidden">
-          <iframe
-            ref={iframeRef}
-            className="absolute top-1/2 left-1/2 w-[177.77vh] h-[56.25vw] min-w-full min-h-full"
-            style={{ transform: 'translate(-50%, -50%)' }}
-            src={isMobile 
-              ? "https://www.youtube.com/embed/zIKM0uZU3M8?autoplay=1&mute=1&loop=1&playlist=zIKM0uZU3M8&controls=0&showinfo=0&rel=0&modestbranding=1&playsinline=1&enablejsapi=1"
-              : "https://www.youtube.com/embed/nuATDgAeGKg?autoplay=1&mute=1&loop=1&playlist=nuATDgAeGKg&controls=0&showinfo=0&rel=0&modestbranding=1&playsinline=1&enablejsapi=1&start=21"
-            }
-            frameBorder="0"
-            allow="autoplay; encrypted-media"
-            allowFullScreen
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent pointer-events-none" />
-          <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-transparent to-black/80 pointer-events-none" />
-        </div>
+        {youtubeUrl && (
+          <div className="absolute inset-0 w-full h-full overflow-hidden">
+            <iframe
+              ref={iframeRef}
+              className="absolute top-1/2 left-1/2 w-[177.77vh] h-[56.25vw] min-w-full min-h-full"
+              style={{ transform: 'translate(-50%, -50%)' }}
+              src={youtubeUrl}
+              frameBorder="0"
+              allow="autoplay; encrypted-media"
+              allowFullScreen
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent pointer-events-none" />
+            <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-transparent to-black/80 pointer-events-none" />
+          </div>
+        )}
 
         {/* Grain Overlay */}
         <div className="absolute inset-0 opacity-20 pointer-events-none"
@@ -70,22 +105,20 @@ export default function HeroSection({ trailerUrl, heroImage }) {
         />
 
         {/* Mute/Unmute Button */}
-        <motion.button
-          onClick={toggleMute}
-          className="absolute top-8 right-8 z-20 p-3 rounded-full bg-black/50 hover:bg-black/70 backdrop-blur-sm border border-white/10 transition-all"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.5 }}
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-          aria-label={isMuted ? "Unmute video" : "Mute video"}
-        >
-          {isMuted ? (
-            <VolumeX className="w-5 h-5 text-white" />
-          ) : (
-            <Volume2 className="w-5 h-5 text-white" />
-          )}
-        </motion.button>
+        {youtubeUrl && (
+          <motion.button
+            onClick={toggleMute}
+            className="absolute top-8 right-8 z-20 p-3 rounded-full bg-black/50 hover:bg-black/70 backdrop-blur-sm border border-white/10 transition-all"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 1.5 }}
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            aria-label={isMuted ? "Unmute video" : "Mute video"}
+          >
+            {isMuted ? <VolumeX className="w-5 h-5 text-white" /> : <Volume2 className="w-5 h-5 text-white" />}
+          </motion.button>
+        )}
 
         {/* Content */}
         <div className="relative z-10 h-full flex flex-col items-center justify-center px-6">
@@ -96,46 +129,47 @@ export default function HeroSection({ trailerUrl, heroImage }) {
             className="text-center max-w-4xl"
           >
             {/* Genre Tags */}
-            <motion.div 
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.5 }}
-              className="flex items-center justify-center gap-3 mb-6"
-            >
-              <span className="px-3 py-1 text-xs tracking-[0.3em] uppercase text-amber-400/90 border border-amber-400/30 rounded-full">
-                Mystery
-              </span>
-              <span className="px-3 py-1 text-xs tracking-[0.3em] uppercase text-red-400/90 border border-red-400/30 rounded-full">
-                Thriller
-              </span>
-            </motion.div>
+            {genres.length > 0 && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.5 }}
+                className="flex items-center justify-center gap-3 mb-6"
+              >
+                {genres.map((genre, i) => (
+                  <span key={genre} className={`px-3 py-1 text-xs tracking-[0.3em] uppercase ${genreColors[i % genreColors.length]} border rounded-full`}>
+                    {genre}
+                  </span>
+                ))}
+              </motion.div>
+            )}
 
             {/* Title */}
             <h1 className="text-5xl md:text-7xl lg:text-8xl font-light tracking-tight text-white mb-2">
-              <span className="font-extralight">SEED</span>
-              <span className="text-red-500 mx-3 font-light">of</span>
-              <span className="font-extralight">DOUBT</span>
+              {renderTitle()}
             </h1>
 
             {/* Tagline */}
-            <motion.p
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.8 }}
-              className="text-lg md:text-xl text-zinc-400 font-light tracking-wide mt-6 max-w-2xl mx-auto leading-relaxed"
-            >
-              When trust becomes the ultimate betrayal
-            </motion.p>
+            {filmTagline && (
+              <motion.p
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.8 }}
+                className="text-lg md:text-xl text-zinc-400 font-light tracking-wide mt-6 max-w-2xl mx-auto leading-relaxed"
+              >
+                {filmTagline}
+              </motion.p>
+            )}
 
             {/* CTA Buttons */}
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 1 }}
               className="flex flex-col sm:flex-row items-center justify-center gap-4 mt-10"
             >
               {trailerUrl && (
-                <Button 
+                <Button
                   onClick={() => setShowTrailer(true)}
                   variant="outline"
                   className="group px-8 py-6 text-base border-white/20 bg-white/5 hover:bg-white/10 text-white backdrop-blur-sm"
@@ -144,7 +178,7 @@ export default function HeroSection({ trailerUrl, heroImage }) {
                   Watch Trailer
                 </Button>
               )}
-              <Button 
+              <Button
                 onClick={() => setShowTicketModal(true)}
                 className="px-8 py-6 text-base bg-red-600 hover:bg-red-700 text-white"
               >
@@ -153,18 +187,28 @@ export default function HeroSection({ trailerUrl, heroImage }) {
             </motion.div>
 
             {/* Credits Preview */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 1.2 }}
-              className="mt-12 text-xs text-zinc-500 tracking-wider"
-            >
-              <span className="uppercase">Directed by</span>{' '}
-              <span className="text-zinc-300">William J. Cox</span>
-              <span className="mx-3 text-zinc-700">|</span>
-              <span className="uppercase">Starring</span>{' '}
-              <span className="text-zinc-300">Sarah Utterback • Paul James • Naiyah D. Scaife</span>
-            </motion.div>
+            {(director || stars) && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 1.2 }}
+                className="mt-12 text-xs text-zinc-500 tracking-wider"
+              >
+                {director && (
+                  <>
+                    <span className="uppercase">Directed by</span>{' '}
+                    <span className="text-zinc-300">{director}</span>
+                  </>
+                )}
+                {director && stars && <span className="mx-3 text-zinc-700">|</span>}
+                {stars && (
+                  <>
+                    <span className="uppercase">Starring</span>{' '}
+                    <span className="text-zinc-300">{stars}</span>
+                  </>
+                )}
+              </motion.div>
+            )}
           </motion.div>
 
           {/* Scroll Indicator */}
@@ -175,10 +219,7 @@ export default function HeroSection({ trailerUrl, heroImage }) {
             transition={{ delay: 1.5 }}
             className="absolute bottom-8 left-1/2 -translate-x-1/2 text-white/50 hover:text-white transition-colors"
           >
-            <motion.div
-              animate={{ y: [0, 8, 0] }}
-              transition={{ repeat: Infinity, duration: 2 }}
-            >
+            <motion.div animate={{ y: [0, 8, 0] }} transition={{ repeat: Infinity, duration: 2 }}>
               <ChevronDown className="w-8 h-8" />
             </motion.div>
           </motion.button>
