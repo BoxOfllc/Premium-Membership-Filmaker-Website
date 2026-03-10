@@ -29,6 +29,9 @@ Deno.serve(async (req) => {
     }
 
     // Get credentials from environment (SECURE!)
+    // WHAT: Get credentials from environment (SECURE — never sent to frontend)
+    // NOTE: This function uses MOVIE_ID env var — other functions use BLOXOFFICE_MOVIE_ID
+    //       Consider standardizing to BLOXOFFICE_MOVIE_ID for consistency
     const BLOXOFFICE_API_KEY = Deno.env.get('BLOXOFFICE_API_KEY');
     const BLOXOFFICE_API_URL = Deno.env.get('BLOXOFFICE_BASE_URL');
     const MOVIE_ID = Deno.env.get('MOVIE_ID');
