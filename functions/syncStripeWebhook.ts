@@ -1,11 +1,21 @@
 // WHAT: Handles Stripe webhook events — registers ticket purchases with BLOXoffice
+//       and creates a local Transaction record for revenue tracking
 // WHY: When a customer buys via filmmaker's direct Stripe, BLOXoffice needs to know
-//      so it can generate the QR ticket and grant film access
+//      so it can generate the QR ticket and grant film access. The local Transaction
+//      record feeds the waterfall revenue distribution system.
 // AUTH: Webhook — Stripe signature verification (constructEventAsync for Deno)
+//       Entity writes use base44.asServiceRole (bypasses RLS — safe because
+//       Stripe signature is validated before any writes occur)
 // 🔒 SACRED: Revenue split is 90% Filmmaker / 10% BLOXoffice — do not modify
 
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.20';
 import Stripe from 'npm:stripe@17.5.0';
+
+// WHAT: Revenue split constants for local tracking
+// WHY: Makes the sacred 90/10 rule visible and easy to locate in the codebase
+// 🔒 SACRED: Do not change these values without explicit owner approval
+const FILMMAKER_REVENUE_SHARE = 0.90;
+const PLATFORM_REVENUE_SHARE = 0.10;
 
 Deno.serve(async (req) => {
   try {
