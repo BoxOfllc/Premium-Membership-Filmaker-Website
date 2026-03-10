@@ -27,9 +27,17 @@ Deno.serve(async (req) => {
         }
 
         // Prepare data for Google Sheets export
+        // WHAT: Pull film title from SiteSettings instead of hardcoding
+        // WHY: Template must work for any filmmaker — no film-specific strings in backend
+        let filmTitle = 'Film';
+        try {
+            const titleSettings = await base44.asServiceRole.entities.SiteSettings.filter({ setting_key: 'film_title' });
+            if (titleSettings.length > 0) filmTitle = titleSettings[0].value;
+        } catch { /* fallback to 'Film' */ }
+
         const sheetData = {
             summary: {
-                film_title: 'Seed of Doubt',
+                film_title: filmTitle,
                 total_revenue: totalRevenue,
                 total_obligations: tiers.reduce((sum, t) => sum + (t.total_amount || 0), 0),
                 total_paid: tiers.reduce((sum, t) => sum + (t.amount_paid || 0), 0),

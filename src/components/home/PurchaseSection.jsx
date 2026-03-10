@@ -234,7 +234,7 @@ export default function PurchaseSection() {
               <span>Powered by</span>
               <span className="font-semibold text-purple-400">BLOXoffice</span>
               <span className="text-xs px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300">
-                Blockchain Distribution
+                Independent Distribution
               </span>
             </a>
           </motion.div>
