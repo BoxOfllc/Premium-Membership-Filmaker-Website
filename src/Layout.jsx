@@ -1,71 +1,53 @@
+// WHAT: Layout wrapper for all pages — handles bug report button visibility
+// WHY: Provides consistent UI shell; bug report button is admin-controlled via SiteSettings
+//      instead of depending on external ILS API (which was fragile and unreliable)
+
 import React, { useState, useEffect } from 'react';
+import { base44 } from '@/api/base44Client';
+import { useQuery } from '@tanstack/react-query';
 import { Button } from "@/components/ui/button";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Bug, ExternalLink } from 'lucide-react';
+import { Bug } from 'lucide-react';
 import BugReportDialog from './components/shared/BugReportDialog';
 
 export default function Layout({ children, currentPageName }) {
-  const [bugReportEnabled, setBugReportEnabled] = useState(false);
-  const [maintenancePlanActive, setMaintenancePlanActive] = useState(false);
   const [bugDialogOpen, setBugDialogOpen] = useState(false);
-  const [isAdminPage, setIsAdminPage] = useState(false);
 
-  // IMPORTANT: Replace these with your client's info
-  const CLIENT_IDENTIFIER = 'seed_of_doubt';
   const CLIENT_NAME = 'Seed of Doubt - Available through BLOXoffice';
-  const CENTRAL_API_URL = 'https://ils.base44.app';
 
-  useEffect(() => {
-    // Check if current page is an admin page
-    const adminPages = [
-      'AdminDashboard', 
-      'AdminSettings', 
-      'AdminMedia',
-      'AdminFans',
-      'AdminNewsletters',
-      'AdminSEO',
-      'AdminMarketingAssistant',
-      'AdminPublicist',
-      'AdminMerchandise',
-      'AdminWaterfall',
-      'AdminRevenueAnalytics',
-      'AdminDocumentation',
-      'AdminBloxofficeIntegration',
-      'AdminRoadmap',
-      'AdminDashboardSettings',
-      'AdminBloxofficeTest',
-      'AdminBloxofficeReport',
-      'MarketingPlan'
-    ];
-    setIsAdminPage(adminPages.includes(currentPageName));
-  }, [currentPageName]);
+  // WHAT: Determine if current page is an admin page
+  // WHY: Bug report button only shows on public-facing pages
+  const adminPages = [
+    'AdminDashboard', 'AdminSettings', 'AdminMedia', 'AdminFans',
+    'AdminNewsletters', 'AdminSEO', 'AdminMarketingAssistant', 'AdminPublicist',
+    'AdminMerchandise', 'AdminWaterfall', 'AdminRevenueAnalytics',
+    'AdminDocumentation', 'AdminBloxofficeIntegration', 'AdminRoadmap',
+    'AdminDashboardSettings', 'AdminBloxofficeTest', 'AdminBloxofficeReport',
+    'MarketingPlan', 'AdminTicketAnalytics'
+  ];
+  const isAdminPage = adminPages.includes(currentPageName);
 
-  useEffect(() => {
-    const checkBugReportStatus = async () => {
+  // WHAT: Fetch bug_report_enabled setting from SiteSettings entity
+  // WHY: Replaced fragile external ILS API dependency — now admin-controlled via database
+  //      Uses TanStack Query per project tech stack rules (no raw fetch in components)
+  const { data: bugReportEnabled } = useQuery({
+    queryKey: ['siteSettings', 'bug_report_enabled'],
+    queryFn: async () => {
       try {
-        // Call centralized API to check status
-        const response = await fetch(`${CENTRAL_API_URL}/api/functions/getBugReportStatus`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ client_identifier: CLIENT_IDENTIFIER })
-        });
-        
-        const data = await response.json();
-        setBugReportEnabled(data.enabled || false);
-        setMaintenancePlanActive(data.has_maintenance_plan || false);
-      } catch (error) {
-        console.error('Failed to check bug report status:', error);
-        setBugReportEnabled(false);
+        const settings = await base44.entities.SiteSettings.filter({ setting_key: 'bug_report_enabled' });
+        return settings && settings.length > 0 && settings[0].value === 'true';
+      } catch {
+        return false;
       }
-    };
-    checkBugReportStatus();
-  }, []);
+    },
+    initialData: false,
+    staleTime: 5 * 60 * 1000, // Cache for 5 minutes — no need to check every render
+  });
 
   return (
     <>
       {children}
       
-      {/* Bug Report Button - Only show on non-admin pages when enabled */}
+      {/* Bug Report Button — only show on public pages when admin has enabled it */}
       {bugReportEnabled && !isAdminPage && (
         <>
           <Button
@@ -82,32 +64,6 @@ export default function Layout({ children, currentPageName }) {
             clientName={CLIENT_NAME}
           />
         </>
-      )}
-
-      {/* Maintenance Plan CTA - Show when disabled */}
-      {!bugReportEnabled && !maintenancePlanActive && !isAdminPage && (
-        <div className="fixed bottom-6 right-6 z-50">
-          <Alert className="bg-slate-900 border-slate-700 text-white max-w-sm">
-            <Bug className="h-4 w-4" />
-            <AlertDescription className="mt-2">
-              <p className="text-sm mb-2">
-                Need support? Activate our <strong>maintenance plan</strong> to enable bug tracking and priority support.
-              </p>
-              <div className="flex gap-2 text-xs">
-                <span className="text-green-400">$30/month</span>
-                <span className="text-slate-500">or</span>
-                <span className="text-green-400">$180/year</span>
-              </div>
-              <Button 
-                size="sm" 
-                className="mt-3 w-full bg-gradient-to-r from-blue-600 to-cyan-500"
-                onClick={() => window.open('mailto:independentlogisticsservices@gmail.com?subject=Maintenance%20Plan%20Inquiry', '_blank')}
-              >
-                Contact Us <ExternalLink className="w-3 h-3 ml-2" />
-              </Button>
-            </AlertDescription>
-          </Alert>
-        </div>
       )}
     </>
   );

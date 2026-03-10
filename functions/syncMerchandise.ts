@@ -39,14 +39,10 @@ Deno.serve(async (req) => {
                     }
                 };
 
-                // Add NFT-specific data if applicable
-                if (product.product_type === 'nft') {
-                    bloxofficeData.nft_config = {
-                        contract_address: product.nft_contract_address,
-                        metadata_url: product.nft_metadata_url,
-                        is_serialized: true
-                    };
-                }
+                // ⛔ NFT FUNCTIONALITY BLOCKED — legal hold, pending attorney approval
+                // NFT-specific data was previously synced here.
+                // Do NOT add nft_config to bloxofficeData until legal clears.
+                // See: Custom Instructions → ⛔ Blockchain / NFT — ON HOLD
 
                 // Make API call to BLOXoffice
                 // Note: This endpoint may need to be confirmed with BLOXoffice

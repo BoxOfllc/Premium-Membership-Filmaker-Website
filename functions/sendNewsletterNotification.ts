@@ -7,9 +7,14 @@ Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
     
-    // Validate origin to prevent abuse
+    // WHAT: Validate request origin against allowlist
+    // WHY: Prevents spam signups — only our production site and Base44 preview can call this
     const origin = req.headers.get('origin');
-    const allowedOrigins = ['https://seedofdoubtmovie.com', 'http://localhost:5173'];
+    const allowedOrigins = [
+      'https://www.seedofdoubtmovie.com',
+      'https://seedofdoubtmovie.com',
+      'https://preview--seed-of-doubt.base44.app'
+    ];
     if (origin && !allowedOrigins.some(allowed => origin.startsWith(allowed))) {
       return Response.json({ error: 'Forbidden' }, { status: 403 });
     }
