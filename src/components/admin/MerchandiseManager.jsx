@@ -21,6 +21,12 @@ export default function MerchandiseManager() {
   const [editingProductId, setEditingProductId] = useState(null);
   const [shopifyEnabled, setShopifyEnabled] = useState(false);
   const [shopifyStorefrontUrl, setShopifyStorefrontUrl] = useState('');
+  // WHAT: Controls visibility of NFT-related fields in the form
+  // WHY: ⛔ All blockchain/NFT features are legally blocked pending attorney approval
+  const [nftFeaturesEnabled, setNftFeaturesEnabled] = useState(false);
+  // WHAT: Controls whether BLOXoffice sync button is active
+  // WHY: syncMerchandise endpoint is unverified — button disabled with explanation
+  const [bloxofficeSyncVerified, setBloxofficeSyncVerified] = useState(false);
   
   const [formData, setFormData] = useState({
     title: '',
@@ -62,6 +68,12 @@ export default function MerchandiseManager() {
     allSettings.forEach(s => { settingsMap[s.setting_key] = s.value; });
     setShopifyEnabled(settingsMap.shopify_enabled === 'true');
     setShopifyStorefrontUrl(settingsMap.shopify_storefront_url || '');
+    // WHAT: Check if NFT features are enabled by admin
+    // WHY: ⛔ NFT features are blocked — this flag hides NFT fields from the product form
+    setNftFeaturesEnabled(settingsMap.nft_features_enabled === 'true');
+    // WHAT: Check if BLOXoffice sync endpoint has been verified
+    // WHY: syncMerchandise endpoint was unverified — disable button until confirmed
+    setBloxofficeSyncVerified(settingsMap.bloxoffice_sync_verified === 'true');
   };
 
   const loadProducts = async () => {
@@ -370,10 +382,24 @@ export default function MerchandiseManager() {
                       {syncing ? 'Syncing...' : 'Sync to Stripe'}
                     </Button>
                   )}
-                  <Button onClick={syncToBLOXoffice} disabled={syncing} size="sm" className="bg-blue-600 hover:bg-blue-700">
-                    <Sparkles className="mr-2 h-4 w-4" />
-                    {syncing ? 'Syncing...' : 'Sync to BLOXoffice'}
-                  </Button>
+                  {/* WHAT: BLOXoffice sync button — disabled until endpoint is verified
+                      WHY: syncMerchandise endpoint on BLOXoffice is unverified — could fail silently */}
+                  <div className="relative group">
+                    <Button 
+                      onClick={syncToBLOXoffice} 
+                      disabled={syncing || !bloxofficeSyncVerified} 
+                      size="sm" 
+                      className="bg-blue-600 hover:bg-blue-700 disabled:opacity-50"
+                    >
+                      <Sparkles className="mr-2 h-4 w-4" />
+                      {syncing ? 'Syncing...' : 'Sync to BLOXoffice'}
+                    </Button>
+                    {!bloxofficeSyncVerified && (
+                      <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-2 bg-zinc-800 border border-zinc-700 rounded-lg text-xs text-amber-300 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10">
+                        ⚠️ BLOXoffice sync endpoint not yet verified — contact BLOXoffice team
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
             </CardHeader>
