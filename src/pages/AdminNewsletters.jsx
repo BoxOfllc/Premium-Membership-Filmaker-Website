@@ -18,6 +18,7 @@ export default function AdminNewsletters() {
   const [isLoading, setIsLoading] = useState(true);
   const [showCompose, setShowCompose] = useState(false);
   const [isSending, setIsSending] = useState(false);
+  const [sendProgress, setSendProgress] = useState({ sent: 0, total: 0 });
   const [subject, setSubject] = useState('');
   const [content, setContent] = useState('');
 
@@ -69,28 +70,54 @@ export default function AdminNewsletters() {
         sent_date: new Date().toISOString()
       });
 
-      // Send emails to all subscribed fans
-      const emailPromises = fans.map(fan => 
-        base44.integrations.Core.SendEmail({
-          from_name: 'Seed of Doubt',
-          to: fan.email,
-          subject: subject,
-          body: content
-        }).catch(err => console.error(`Failed to send to ${fan.email}:`, err))
-      );
+      // WHAT: Send emails in batches of 10 with concurrency limiting
+      // WHY: Sending all at once can overwhelm the email API and cause timeouts
+      //      Promise.allSettled ensures one failure doesn't stop the whole batch
+      const BATCH_SIZE = 10;
+      let sentCount = 0;
+      let failedCount = 0;
+      setSendProgress({ sent: 0, total: fans.length });
 
-      await Promise.all(emailPromises);
+      for (let i = 0; i < fans.length; i += BATCH_SIZE) {
+        const batch = fans.slice(i, i + BATCH_SIZE);
+        const results = await Promise.allSettled(
+          batch.map(fan => 
+            base44.integrations.Core.SendEmail({
+              from_name: 'Seed of Doubt',
+              to: fan.email,
+              subject: subject,
+              body: content
+            })
+          )
+        );
 
-      // Update fan records with last email sent
-      const updatePromises = fans.map(fan =>
-        base44.entities.Fan.update(fan.id, {
-          last_email_sent: new Date().toISOString()
-        }).catch(err => console.error(`Failed to update ${fan.email}:`, err))
-      );
+        // Count successes/failures in this batch
+        results.forEach((result, idx) => {
+          if (result.status === 'fulfilled') {
+            sentCount++;
+          } else {
+            failedCount++;
+            console.error(`Failed to send to ${batch[idx].email}:`, result.reason);
+          }
+        });
+        setSendProgress({ sent: sentCount, total: fans.length });
 
-      await Promise.all(updatePromises);
+        // Update fan records for this batch (non-blocking)
+        Promise.allSettled(
+          batch.map(fan =>
+            base44.entities.Fan.update(fan.id, {
+              last_email_sent: new Date().toISOString()
+            })
+          )
+        );
+      }
 
-      alert(`Newsletter sent to ${fans.length} subscribers!`);
+      // Update newsletter with actual sent count
+      await base44.entities.Newsletter.update(newsletter.id, {
+        sent_count: sentCount
+      });
+
+      alert(`Newsletter sent! ${sentCount} delivered, ${failedCount} failed.`);
       setShowCompose(false);
       setSubject('');
       setContent('');
@@ -189,7 +216,7 @@ export default function AdminNewsletters() {
                       {isSending ? (
                         <>
                           <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                          Sending...
+                          Sending ({sendProgress.sent}/{sendProgress.total})...
                         </>
                       ) : (
                         <>
