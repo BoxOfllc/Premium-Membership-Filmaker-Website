@@ -124,13 +124,48 @@ Deno.serve(async (req) => {
           }, { status: 500 });
         }
 
-        const bloxofficeData = await bloxofficeResponse.json();
-        console.log('Successfully registered ticket with BLOXoffice:', bloxofficeData);
+        // WHAT: Parse BLOXoffice response — may return text/plain for valid JSON
+        // WHY: BLOXoffice API quirk documented in project rules
+        const bloxofficeText = await bloxofficeResponse.text();
+        let bloxofficeData;
+        try {
+          bloxofficeData = JSON.parse(bloxofficeText);
+        } catch {
+          bloxofficeData = { data: {} };
+        }
+
+        // WHAT: Create a local Transaction record for revenue tracking
+        // WHY: The waterfall distribution system (distributeRevenue) processes
+        //      Transaction records to attribute revenue to waterfall tiers.
+        //      This only runs AFTER BLOXoffice registration succeeds — if
+        //      BLOXoffice failed, we would have returned an error above,
+        //      preventing orphaned Transaction records for unregistered tickets.
+        // AUTH: Uses asServiceRole because this is a webhook handler (no user session).
+        //       Safe because Stripe signature was validated at the top of this function.
+        const grossAmount = session.amount_total / 100; // Stripe uses cents
+        const bloxofficeTicketCode = bloxofficeData?.data?.access_code
+          || bloxofficeData?.data?.ticket_code
+          || null;
+
+        await base44.asServiceRole.entities.Transaction.create({
+          transaction_id: session.id,
+          source: 'stripe_direct',
+          transaction_date: new Date(session.created * 1000).toISOString(),
+          gross_amount: grossAmount,
+          filmmaker_share: grossAmount * FILMMAKER_REVENUE_SHARE,
+          bloxoffice_share: grossAmount * PLATFORM_REVENUE_SHARE,
+          ticket_type: session.metadata?.ticket_type || 'unknown',
+          buyer_email: customerEmail,
+          stripe_session_id: session.id,
+          bloxoffice_ticket_code: bloxofficeTicketCode,
+          is_distributed: false,
+          notes: null
+        });
 
         return Response.json({ 
           success: true, 
-          message: 'Ticket registered with BLOXoffice',
-          data: bloxofficeData.data // Contains ticket_id, access_code, movie_title, ticket_type, buyer_email, purchase_price
+          message: 'Ticket registered with BLOXoffice and Transaction recorded',
+          data: bloxofficeData.data
         });
 
       } catch (error) {
