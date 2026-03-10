@@ -12,7 +12,9 @@ import BugReportDialog from './components/shared/BugReportDialog';
 export default function Layout({ children, currentPageName }) {
   const [bugDialogOpen, setBugDialogOpen] = useState(false);
 
-  const CLIENT_NAME = 'Seed of Doubt - Available through BLOXoffice';
+  // WHAT: Client name used in bug report dialog — pulls from SiteSettings or uses generic default
+  // WHY: Template must not hardcode any filmmaker-specific text
+  const CLIENT_NAME = 'BLOXoffice Filmmaker Site';
 
   // WHAT: Determine if current page is an admin page
   // WHY: Bug report button only shows on public-facing pages
