@@ -1,10 +1,15 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
+// WHAT: Fetches active merchandise from BLOXoffice for display on the public site
+// WHY: Keeps the public merchandise carousel in sync with BLOXoffice product catalog
+//      without exposing API keys to the frontend
+
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.20';
 
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
 
-    // Get environment-appropriate API key
+    // Get environment-appropriate API key (test vs live)
+    // WHY: Allows filmmaker to test with sandbox data before going live
     const settings = await base44.asServiceRole.entities.SiteSettings.filter({
       setting_key: 'bloxoffice_environment'
     });
@@ -17,9 +22,10 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'BLOXoffice API key not configured' }, { status: 500 });
     }
 
-    // Call BLOXoffice backend function to get merchandise
-    // Note: This assumes BLOXoffice exposes a 'listPhysicalProducts' function
-    const response = await fetch('https://film-plan-go.base44.app/api/functions/listPhysicalProducts', {
+    // WHAT: Call BLOXoffice to get the list of active physical products
+    // WHY: BLOXoffice is the source of truth for merchandise available through their platform
+    // NOTE: Endpoint confirmed at bloxoffice.net — previously pointed to wrong domain (film-plan-go.base44.app)
+    const response = await fetch('https://bloxoffice.net/functions/listPhysicalProducts', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -34,7 +40,18 @@ Deno.serve(async (req) => {
       throw new Error(`BLOXoffice API error: ${response.statusText}`);
     }
 
-    const merchandise = await response.json();
+    // WHY: BLOXoffice may return text/plain Content-Type for valid JSON — always try parsing
+    const bodyText = await response.text();
+    let merchandise;
+    try {
+      merchandise = JSON.parse(bodyText);
+    } catch (parseErr) {
+      return Response.json({ 
+        error: 'BLOXoffice returned non-JSON response',
+        details: bodyText.substring(0, 150)
+      }, { status: 502 });
+    }
+
     return Response.json({ merchandise });
 
   } catch (error) {
