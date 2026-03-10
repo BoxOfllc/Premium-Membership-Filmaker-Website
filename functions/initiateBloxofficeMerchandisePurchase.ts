@@ -1,4 +1,8 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
+// WHAT: Creates a BLOXoffice-hosted checkout session for merchandise purchases
+// WHY: Routes merchandise payments through BLOXoffice's Stripe account (90/10 revenue split)
+//      Frontend calls this proxy — never touches BLOXoffice API directly
+
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.20';
 
 Deno.serve(async (req) => {
   try {
@@ -10,7 +14,8 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Missing required fields: product_id, quantity, and customer_email' }, { status: 400 });
     }
 
-    // Get environment-appropriate API key
+    // WHAT: Get environment-appropriate API key (test vs live)
+    // WHY: Allows filmmaker to test purchases in sandbox mode before going live
     const settings = await base44.asServiceRole.entities.SiteSettings.filter({
       setting_key: 'bloxoffice_environment'
     });
@@ -23,8 +28,10 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'BLOXoffice API key not configured' }, { status: 500 });
     }
 
-    // Call BLOXoffice backend function to create checkout session
-    const response = await fetch('https://film-plan-go.base44.app/api/functions/createMerchandiseCheckout', {
+    // WHAT: Call BLOXoffice to create a merchandise checkout session
+    // WHY: BLOXoffice handles Stripe checkout on their account, applies revenue split
+    // NOTE: Domain corrected from film-plan-go.base44.app to bloxoffice.net
+    const response = await fetch('https://bloxoffice.net/functions/createMerchandiseCheckout', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -44,8 +51,19 @@ Deno.serve(async (req) => {
       throw new Error(`BLOXoffice API error: ${response.statusText}`);
     }
 
-    const { checkout_url } = await response.json();
-    return Response.json({ checkout_url });
+    // WHY: BLOXoffice may return text/plain Content-Type for valid JSON
+    const bodyText = await response.text();
+    let data;
+    try {
+      data = JSON.parse(bodyText);
+    } catch (parseErr) {
+      return Response.json({ 
+        error: 'BLOXoffice returned non-JSON response',
+        details: bodyText.substring(0, 150)
+      }, { status: 502 });
+    }
+
+    return Response.json({ checkout_url: data.checkout_url });
 
   } catch (error) {
     console.error('Error initiating BLOXoffice purchase:', error);
