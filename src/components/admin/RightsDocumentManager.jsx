@@ -43,9 +43,38 @@ export default function RightsDocumentManager({ documents, channels, onRefresh }
   const [isUploading, setIsUploading] = useState(false);
   const [uploadedFileUrl, setUploadedFileUrl] = useState('');
 
+  // WHAT: Validates and uploads a rights document file
+  // WHY: Enforces file type and size limits before uploading to prevent abuse
+  //      Allowed: PDF, DOC, DOCX, XLSX, XLS, CSV, TXT — max 50MB
+  const ALLOWED_TYPES = [
+    'application/pdf',
+    'application/msword',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    'application/vnd.ms-excel',
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    'text/csv',
+    'text/plain'
+  ];
+  const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50MB
+
   const handleFileUpload = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
+
+    // Check 1: File type against allowlist
+    if (!ALLOWED_TYPES.includes(file.type)) {
+      alert(`File type "${file.type || 'unknown'}" is not allowed. Please upload PDF, DOC, XLSX, CSV, or TXT files.`);
+      e.target.value = '';
+      return;
+    }
+
+    // Check 2: File size — reject anything over 50MB
+    if (file.size > MAX_FILE_SIZE) {
+      alert(`File is too large (${(file.size / 1024 / 1024).toFixed(1)}MB). Maximum size is 50MB.`);
+      e.target.value = '';
+      return;
+    }
+
     setIsUploading(true);
     const { file_url } = await base44.integrations.Core.UploadFile({ file });
     setUploadedFileUrl(file_url);
