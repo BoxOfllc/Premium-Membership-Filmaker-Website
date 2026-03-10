@@ -1,7 +1,11 @@
+// WHAT: Feature Status documentation tab — the most critical section for developer onboarding
+// WHY: Authoritative answer to "what is built vs. what is missing" — must be kept current
+// MAINTENANCE RULE: Update this whenever a feature is added, changed, or fixed
+
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { CheckCircle2, AlertTriangle, Circle, Clock } from 'lucide-react';
+import { CheckCircle2, AlertTriangle, Circle, Clock, Ban } from 'lucide-react';
 
 const StatusItem = ({ icon: Icon, iconClass, text }) => (
   <li className="text-zinc-300 text-sm flex items-start gap-3">
@@ -62,6 +66,29 @@ export default function DocStatus() {
         </CardContent>
       </Card>
 
+      {/* ⛔ Blocked Features */}
+      <Card className="bg-zinc-900 border-zinc-800">
+        <CardHeader>
+          <div className="flex items-center gap-3">
+            <Ban className="w-5 h-5 text-red-500" />
+            <CardTitle className="text-white text-lg font-light">Blocked Features</CardTitle>
+            <Badge className="bg-red-500/20 text-red-300 border-red-500/30">Cannot Proceed</Badge>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <ul className="space-y-2">
+            {[
+              "⛔ Algorand NFT Minting — Legal hold, pending attorney approval. All on-chain functionality paused. QR-based soft tickets via BLOXoffice are the complete ticket mechanism.",
+              "⛔ NFT Contract Deployment — Blocked by same legal hold. Merchandise entity retains nft_contract_address and nft_metadata_url fields but they are dormant. NFT fields hidden in admin UI behind nft_features_enabled SiteSettings flag (set to false).",
+              "⛔ NFT Marketplace Integration — Cannot proceed until legal clears blockchain/NFT operations.",
+              "⛔ syncMerchandise NFT Config Sync — Previously sent nft_config to BLOXoffice. Code path removed; will not send NFT data until legal approval."
+            ].map((text, i) => (
+              <StatusItem key={i} icon={Ban} iconClass="text-red-500" text={text} />
+            ))}
+          </ul>
+        </CardContent>
+      </Card>
+
       {/* Partially Implemented */}
       <Card className="bg-zinc-900 border-zinc-800">
         <CardHeader>
@@ -76,14 +103,11 @@ export default function DocStatus() {
             {[
               "Revenue Analytics: Dashboard fully operational. Real data flowing: $113.88 gross revenue, 18 tickets sold, $91.08 net. Data transformation maps BLOXoffice object format to chart arrays.",
               "Opt-Out Notice: BLOXoffice receiveOptOutNotice endpoint confirmed working. Our sendBloxofficeOptOut uses API path; email fallback only triggers on network failure.",
-              "Newsletter Sending: Email creation works, bulk sending loops Core.SendEmail per recipient (no batch API). Slow for large lists.",
+              "Newsletter Sending: Email creation works, bulk sending loops Core.SendEmail per recipient (no batch API). Slow for large lists. Needs Promise.allSettled concurrency optimization.",
               "Google Sheets Export: exportWaterfallToSheets returns formatted data but OAuth connector not authorized — requires Google Sheets app connector setup.",
-              "Merchandise BLOXoffice Sync: syncMerchandise function coded but BLOXoffice syncMerchandise endpoint unverified. Uses older SDK version (0.8.6).",
-              "getBloxofficeMerchandise: Points to film-plan-go.base44.app instead of bloxoffice.net — needs URL correction once BLOXoffice confirms endpoint.",
+              "Merchandise BLOXoffice Sync: syncMerchandise function coded, SDK updated to 0.8.20, but BLOXoffice syncMerchandise endpoint unverified. Sync button disabled in admin UI with tooltip. Set bloxoffice_sync_verified=true in SiteSettings once BLOXoffice confirms.",
               "Social Media Links: Footer renders social icons but links may be placeholders if not configured in SiteSettings.",
-              "Press Kit Download: Individual assets downloadable, no batch ZIP download implemented.",
-              "Bug Report Visibility: Depends on external ILS API (ils.base44.app) for maintenance plan status check — if ILS is down, button won't show.",
-              "SDK Version Inconsistency: Some backend functions use @base44/sdk@0.8.6, others @0.8.20. Should standardize to 0.8.20."
+              "Press Kit Download: Individual assets downloadable, no batch ZIP download implemented."
             ].map((text, i) => (
               <StatusItem key={i} icon={AlertTriangle} iconClass="text-amber-400" text={text} />
             ))}
@@ -105,6 +129,16 @@ export default function DocStatus() {
             {[
               "RESOLVED 2026-02-23: Ticketing purchase flow fully integrated with BLOXoffice. registerExternalTicketPurchase endpoint confirmed live. Stripe webhook operational.",
               "RESOLVED 2026-03-06: Bug Report tool rewired from external ILS API to local BugReport entity + email notification. Reports now persist in database and appear in admin panel.",
+              "RESOLVED 2026-03-10: Layout.js raw fetch() replaced with TanStack Query reading from SiteSettings entity (bug_report_enabled key). Removed fragile external ILS API dependency entirely.",
+              "RESOLVED 2026-03-10: All backend functions standardized to @base44/sdk@0.8.20 (was mixed 0.8.6/0.8.20).",
+              "RESOLVED 2026-03-10: getBloxofficeMerchandise domain fixed from film-plan-go.base44.app to bloxoffice.net/functions.",
+              "RESOLVED 2026-03-10: initiateBloxofficeMerchandisePurchase domain fixed from film-plan-go.base44.app to bloxoffice.net/functions.",
+              "RESOLVED 2026-03-10: Origin whitelisting standardized across all public functions — removed localhost, added www.seedofdoubtmovie.com and preview domain.",
+              "RESOLVED 2026-03-10: validateTicket CORS changed from Access-Control-Allow-Origin: * to origin-validated allowlist.",
+              "RESOLVED 2026-03-10: NFT fields hidden in Merchandise Manager behind nft_features_enabled SiteSettings flag.",
+              "RESOLVED 2026-03-10: syncMerchandise NFT config code path disabled (was sending nft_config to BLOXoffice for NFT products).",
+              "RESOLVED 2026-03-10: File upload validation added to RightsDocumentManager — enforces type allowlist and 50MB size limit.",
+              "RESOLVED 2026-03-10: Code annotation standard applied to all modified backend functions (WHAT/WHY comments).",
               "RESOLVED 2026-03-06: getRevenueAnalytics updated to parse JSON regardless of Content-Type (BLOXoffice returns text/plain). Falls back to 502 only if JSON.parse fails.",
               "RESOLVED 2026-03-06: AdminRevenueAnalytics data transformation added — converts BLOXoffice object-format revenueByType/salesByType to chart-friendly arrays, maps aliased fields to dashboard KPIs.",
               "RESOLVED 2026-03-06: AdminBloxofficeReport refactored into tabbed view with BLOXoffice API Issues + Bug Reports tabs.",
