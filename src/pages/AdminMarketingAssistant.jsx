@@ -18,6 +18,7 @@ export default function AdminMarketingAssistant() {
   const [generatedContent, setGeneratedContent] = useState('');
   const [copied, setCopied] = useState(false);
   const [activeTab, setActiveTab] = useState('campaign');
+  const [filmSettings, setFilmSettings] = useState({});
 
   // Campaign form state
   const [campaignGoal, setCampaignGoal] = useState('');
@@ -38,6 +39,20 @@ export default function AdminMarketingAssistant() {
   const [outreachType, setOutreachType] = useState('festival');
   const [outreachDetails, setOutreachDetails] = useState('');
 
+  // WHAT: Load film details from SiteSettings for AI prompt context
+  // WHY: AI prompts must use the filmmaker's actual film data, not hardcoded content
+  React.useEffect(() => {
+    const loadSettings = async () => {
+      try {
+        const all = await base44.entities.SiteSettings.list();
+        const map = {};
+        all.forEach(s => { map[s.setting_key] = s.value; });
+        setFilmSettings(map);
+      } catch {}
+    };
+    loadSettings();
+  }, []);
+
   const handleGenerateCampaign = async () => {
     if (!campaignGoal || !targetAudience) {
       alert('Please fill in campaign goal and target audience');
@@ -49,7 +64,13 @@ export default function AdminMarketingAssistant() {
     setCopied(false);
 
     try {
-      const prompt = `Create a comprehensive marketing campaign plan for the psychological thriller film "Seed of Doubt".
+      // WHAT: Build AI prompt using film data from SiteSettings
+      // WHY: Each filmmaker deployment has different film details — never hardcode
+      const filmTitle = filmSettings.film_title || 'the film';
+      const genres = filmSettings.film_genres || 'Independent Film';
+      const director = filmSettings.film_director || '';
+      const synopsis = filmSettings.film_synopsis_short || '';
+      const prompt = `Create a comprehensive marketing campaign plan for the ${genres.toLowerCase()} film "${filmTitle}".
 
 Campaign Goal: ${campaignGoal}
 Target Audience: ${targetAudience}
@@ -57,13 +78,11 @@ Budget: ${budget || 'Not specified'}
 Timeline: ${timeline || 'Flexible'}
 
 Film Details:
-- Title: Seed of Doubt
-- Genre: Psychological Thriller
-- Directors: William J. Cox
-- Producers: Jon L. Julsrud, Sara Hamilton
-- Cast: Sarah Utterback, Paul James
-- Synopsis: A couple's dream home becomes a nightmare when they take on new tenants. Paranoia and psychological horror ensue.
-- Available on: BLOXoffice (NFT tickets, DVD, VHS)
+- Title: ${filmTitle}
+- Genre: ${genres}
+${director ? `- Director: ${director}` : ''}
+${synopsis ? `- Synopsis: ${synopsis}` : ''}
+- Available on: BLOXoffice independent distribution platform
 
 Please provide:
 1. Campaign Overview & Strategy
@@ -100,17 +119,17 @@ Make it actionable and specific to independent film marketing.`;
     setCopied(false);
 
     try {
-      const prompt = `Create a detailed social media content calendar for "Seed of Doubt", a psychological thriller film.
+      const filmTitle = filmSettings.film_title || 'the film';
+      const genres = filmSettings.film_genres || 'Independent Film';
+      const prompt = `Create a detailed social media content calendar for "${filmTitle}", a ${genres.toLowerCase()} film.
 
 Campaign Goal: ${calendarGoal}
 Duration: ${calendarDuration}
 Platforms: ${platforms || 'Instagram, Twitter, Facebook, TikTok'}
 
 Film Details:
-- Title: Seed of Doubt
-- Genre: Psychological Thriller
-- Themes: Paranoia, trust, psychological horror, home invasion
-- Cast: Sarah Utterback, Paul James
+- Title: ${filmTitle}
+- Genre: ${genres}
 - Available on: BLOXoffice
 
 Provide a day-by-day content calendar with:
@@ -149,16 +168,17 @@ Include variety: behind-the-scenes, cast spotlights, quotes, trivia, polls, user
     setCopied(false);
 
     try {
-      const prompt = `Create a strategic budget allocation plan for marketing "Seed of Doubt", an independent psychological thriller film.
+      const filmTitle = filmSettings.film_title || 'the film';
+      const genres = filmSettings.film_genres || 'Independent Film';
+      const prompt = `Create a strategic budget allocation plan for marketing "${filmTitle}", an independent ${genres.toLowerCase()} film.
 
 Total Marketing Budget: $${totalBudget}
 Campaign Goals: ${budgetGoals || 'Maximize reach and ticket sales'}
 
 Film Context:
-- Independent psychological thriller
-- Available on BLOXoffice (blockchain distribution)
+- Independent ${genres.toLowerCase()} film
+- Available on BLOXoffice independent distribution platform
 - Target: Genre fans, indie film enthusiasts
-- Unique selling points: NFT tickets, psychological horror, strong performances
 
 Provide:
 1. Recommended Budget Allocation by Channel (with % and dollar amounts)
@@ -205,36 +225,11 @@ Format as clear sections with dollar amounts and percentages.`;
     setCopied(false);
 
     try {
+      const filmTitle = filmSettings.film_title || 'the film';
       const outreachPrompts = {
-        festival: `Write a compelling film festival submission package for "Seed of Doubt", including:
-1. Cover Letter/Pitch Email
-2. Director's Statement
-3. Film Synopsis (short and long versions)
-4. Production Notes
-5. Key Credits
-6. Festival Strategy Notes
-
-Details: ${outreachDetails}`,
-        
-        press: `Write professional press outreach templates for "Seed of Doubt", including:
-1. Press Release
-2. Media Pitch Email
-3. Review Request Email
-4. Interview Request Template
-5. Press Kit Overview
-
-Details: ${outreachDetails}`,
-        
-        influencer: `Create influencer outreach templates for promoting "Seed of Doubt", including:
-1. Initial Outreach Email
-2. Partnership Proposal
-3. Screening Invitation
-4. Content Collaboration Ideas
-5. Follow-up Templates
-
-Details: ${outreachDetails}`,
-        
-        distributor: `Write distributor and platform outreach materials for "Seed of Doubt", including:
+        festival: `Write a compelling film festival submission package for "${filmTitle}", including:
+...
+        distributor: `Write distributor and platform outreach materials for "${filmTitle}", including:
 1. Pitch Email
 2. Film Package Summary
 3. Market Positioning
