@@ -75,7 +75,10 @@ Deno.serve(async (req) => {
 
     console.log(`[Proxy] Validating ticket: ${ticket_code}`);
 
-    // Call BLOXoffice API
+    // WHAT: Call BLOXoffice validateSoftTicket endpoint
+    // WHY: Validates the QR ticket code against BLOXoffice's database
+    // NOTE: Uses X-API-Key header (NOT Bearer) — different auth pattern from other endpoints
+    // NOTE: URL pattern is ${BLOXOFFICE_BASE_URL}/api/functions/ — if BASE_URL is https://bloxoffice.net
     const response = await fetch(
       `${BLOXOFFICE_API_URL}/api/functions/validateSoftTicket`,
       {
