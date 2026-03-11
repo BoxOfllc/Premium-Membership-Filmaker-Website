@@ -3,7 +3,7 @@ import { base44 } from '@/api/base44Client';
 import { Link } from 'react-router-dom';
 import { 
   Image, Users, Mail, Settings, 
-  Upload, TrendingUp, UserPlus, FileText, BookOpen, Film 
+  Upload, TrendingUp, UserPlus, FileText, BookOpen, Film, Calendar 
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
@@ -112,6 +112,13 @@ export default function AdminDashboard() {
       icon: TrendingUp,
       href: '/AdminWaterfall',
       color: 'from-emerald-500 to-teal-500'
+    },
+    {
+      title: 'Screening Calendar',
+      description: 'Manage screening events and ticket links',
+      icon: Calendar,
+      href: '/AdminScreenings',
+      color: 'from-rose-500 to-red-500'
     },
     {
       title: 'AI Marketing Assistant',
@@ -340,6 +347,9 @@ export default function AdminDashboard() {
                 <Link to="/BuyTicket" className="block text-zinc-400 hover:text-red-400 transition-colors text-sm">
                   → Buy Ticket
                 </Link>
+                <Link to="/Screenings" className="block text-zinc-400 hover:text-red-400 transition-colors text-sm">
+                  → Screenings Calendar
+                </Link>
               </CardContent>
             </Card>
 
@@ -356,6 +366,9 @@ export default function AdminDashboard() {
                 </Link>
                 <Link to="/AdminWaterfall" className="block text-zinc-400 hover:text-red-400 transition-colors text-sm">
                   → Waterfall & Rights Management
+                </Link>
+                <Link to="/AdminScreenings" className="block text-zinc-400 hover:text-red-400 transition-colors text-sm">
+                  → Screening Calendar Manager
                 </Link>
                 <Link to="/AdminMedia" className="block text-zinc-400 hover:text-red-400 transition-colors text-sm">
                   → Media Manager
