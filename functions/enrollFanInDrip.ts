@@ -31,7 +31,11 @@ Deno.serve(async (req) => {
       if (user?.role !== 'admin') {
         return Response.json({ error: 'Forbidden' }, { status: 403 });
       }
-      fan = await base44.asServiceRole.entities.Fan.get(body.fan_id);
+      try {
+        fan = await base44.asServiceRole.entities.Fan.get(body.fan_id);
+      } catch (fetchErr) {
+        return Response.json({ error: 'Fan not found: ' + body.fan_id }, { status: 404 });
+      }
     } else {
       return Response.json({ error: 'fan_id or event data required' }, { status: 400 });
     }
