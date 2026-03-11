@@ -130,21 +130,16 @@ Deno.serve(async (req) => {
       }
     }
 
-    // WHAT: Update fans in small batches with a delay to avoid rate limits
-    // WHY: Base44 API has rate limits — batching 5 at a time with a short pause keeps us safe
-    const BATCH_SIZE = 5;
-    for (let i = 0; i < fansToUpdate.length; i += BATCH_SIZE) {
-      const batch = fansToUpdate.slice(i, i + BATCH_SIZE);
-      await Promise.all(
-        batch.map(({ id, score }) =>
-          base44.asServiceRole.entities.Fan.update(id, { engagement_score: score })
-        )
-      );
-      updated += batch.length;
+    // WHAT: Update fans one at a time with a delay to avoid rate limits
+    // WHY: Base44 API has rate limits — sequential updates with pauses keeps us safe
+    for (let i = 0; i < fansToUpdate.length; i++) {
+      const { id, score } = fansToUpdate[i];
+      await base44.asServiceRole.entities.Fan.update(id, { engagement_score: score });
+      updated++;
 
-      // WHAT: Small delay between batches to respect rate limits
-      if (i + BATCH_SIZE < fansToUpdate.length) {
-        await new Promise(r => setTimeout(r, 500));
+      // WHAT: Pause every 3 updates to stay under rate limits
+      if ((i + 1) % 3 === 0 && i + 1 < fansToUpdate.length) {
+        await new Promise(r => setTimeout(r, 1000));
       }
     }
 
