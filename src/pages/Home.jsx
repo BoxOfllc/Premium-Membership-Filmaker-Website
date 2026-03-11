@@ -21,12 +21,17 @@ export default function Home() {
     loadContent();
   }, []);
 
+  // WHAT: Also fetch FilmTrailer entity for OTT-hosted trailer cuts
+  // WHY: Trailers are now managed via FilmTrailer entity, not a single YouTube URL in SiteSettings
+  const [trailers, setTrailers] = useState([]);
+
   const loadContent = async () => {
     try {
-      const [settingsData, mediaData, seoData] = await Promise.all([
+      const [settingsData, mediaData, seoData, trailerData] = await Promise.all([
         base44.entities.SiteSettings.list(),
         base44.entities.MediaAsset.list('-display_order'),
-        base44.entities.SEO.filter({ page_path: '/Home', is_active: true })
+        base44.entities.SEO.filter({ page_path: '/Home', is_active: true }),
+        base44.entities.FilmTrailer.list('display_order')
       ]);
 
       const settingsMap = {};
