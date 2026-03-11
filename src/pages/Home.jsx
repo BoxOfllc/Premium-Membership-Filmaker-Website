@@ -42,6 +42,7 @@ export default function Home() {
       setSettings(settingsMap);
       setMedia(mediaData);
       setSeo(seoData[0] || null);
+      setTrailers(trailerData || []);
     } catch (error) {
       console.error('Error loading content:', error);
     } finally {
