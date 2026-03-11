@@ -3,7 +3,7 @@ import { base44 } from '@/api/base44Client';
 import { Link } from 'react-router-dom';
 import { 
   ArrowLeft, UserPlus, Trash2, Mail, Download,
-  Search, Filter, Loader2, Upload, AlertTriangle, Users
+  Search, Filter, Loader2, Upload, AlertTriangle, Users, Zap
 } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
