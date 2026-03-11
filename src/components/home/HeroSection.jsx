@@ -1,20 +1,20 @@
-// WHAT: Full-screen hero section with background video, film title, tagline, and CTA buttons
-// WHY: All film-specific content (title, tagline, genre tags, video IDs, credits) comes from
-//      SiteSettings so this component works for any filmmaker deployment without code changes
+// WHAT: Full-screen hero section with HLS background video, film title, tagline, and CTA buttons
+// WHY: All film-specific content comes from SiteSettings so this component works for any filmmaker.
+//      Video is now served via OTT platform HLS streams (Clappr.js) instead of YouTube embeds.
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Play, ChevronDown, Volume2, VolumeX } from 'lucide-react';
+import { Play, ChevronDown } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import TicketPurchaseModal from './TicketPurchaseModal';
+import ClapprPlayer from '../shared/ClapprPlayer';
+import TrailerSelector from './TrailerSelector';
 
-export default function HeroSection({ trailerUrl, heroImage, settings = {} }) {
+export default function HeroSection({ heroImage, settings = {}, trailers = [] }) {
   const [showTrailer, setShowTrailer] = useState(false);
   const [showTicketModal, setShowTicketModal] = useState(false);
-  const [isMuted, setIsMuted] = useState(true);
   const [isMobile, setIsMobile] = useState(false);
-  const iframeRef = useRef(null);
 
   // WHAT: Pull all display values from settings with safe fallbacks
   // WHY: Each filmmaker configures their own content via SiteSettings admin page
@@ -22,11 +22,20 @@ export default function HeroSection({ trailerUrl, heroImage, settings = {} }) {
   const filmTagline = settings.film_tagline || '';
   const genreString = settings.film_genres || '';
   const genres = genreString ? genreString.split(',').map(g => g.trim()) : [];
-  const desktopVideoId = settings.hero_video_desktop || '';
-  const mobileVideoId = settings.hero_video_mobile || desktopVideoId;
-  const videoStart = settings.hero_video_start || '0';
   const director = settings.film_director || '';
   const stars = settings.film_stars || '';
+
+  // WHAT: Find the hero background trailer and the default trailer for the modal
+  // WHY: Admin can designate separate trailers for background vs. "Watch Trailer" modal
+  const heroTrailer = trailers.find(t => t.is_hero_background && t.is_active);
+  const defaultTrailer = trailers.find(t => t.is_default && t.is_active);
+  const activeTrailers = trailers.filter(t => t.is_active);
+
+  // WHAT: The trailer shown in the modal — default trailer, or first active trailer
+  const [selectedTrailer, setSelectedTrailer] = useState(null);
+  useEffect(() => {
+    setSelectedTrailer(defaultTrailer || activeTrailers[0] || null);
+  }, [trailers]);
 
   useEffect(() => {
     const checkMobile = () => setIsMobile(window.innerWidth < 768);
@@ -38,24 +47,6 @@ export default function HeroSection({ trailerUrl, heroImage, settings = {} }) {
   const scrollToContent = () => {
     document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' });
   };
-
-  const toggleMute = () => {
-    if (iframeRef.current) {
-      const message = isMuted
-        ? '{"event":"command","func":"unMute","args":""}'
-        : '{"event":"command","func":"mute","args":""}';
-      iframeRef.current.contentWindow.postMessage(message, '*');
-      setIsMuted(!isMuted);
-    }
-  };
-
-  // WHAT: Build YouTube embed URLs from video IDs stored in SiteSettings
-  // WHY: Avoids hardcoding any YouTube URLs — filmmaker sets their video IDs in admin
-  const videoId = isMobile ? mobileVideoId : desktopVideoId;
-  const startParam = !isMobile && videoStart !== '0' ? `&start=${videoStart}` : '';
-  const youtubeUrl = videoId
-    ? `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&loop=1&playlist=${videoId}&controls=0&showinfo=0&rel=0&modestbranding=1&playsinline=1&enablejsapi=1${startParam}`
-    : '';
 
   // WHAT: Render the film title with the middle word in red accent color
   // WHY: The template design uses a "WORD <red>of</red> WORD" pattern — splits on spaces
@@ -80,18 +71,26 @@ export default function HeroSection({ trailerUrl, heroImage, settings = {} }) {
   return (
     <>
       <section className="relative h-screen w-full overflow-hidden bg-black">
-        {/* YouTube Background Video */}
-        {youtubeUrl && (
+        {/* HLS Background Video via Clappr — replaces YouTube embed */}
+        {heroTrailer && !isMobile && (
           <div className="absolute inset-0 w-full h-full overflow-hidden">
-            <iframe
-              ref={iframeRef}
-              className="absolute top-1/2 left-1/2 w-[177.77vh] h-[56.25vw] min-w-full min-h-full"
-              style={{ transform: 'translate(-50%, -50%)' }}
-              src={youtubeUrl}
-              frameBorder="0"
-              allow="autoplay; encrypted-media"
-              allowFullScreen
+            <ClapprPlayer
+              source={heroTrailer.hls_url}
+              autoPlay={true}
+              muted={true}
+              loop={true}
+              controls={false}
+              className="absolute top-0 left-0 w-full h-full"
             />
+            <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent pointer-events-none" />
+            <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-transparent to-black/80 pointer-events-none" />
+          </div>
+        )}
+
+        {/* Fallback: static hero image when no hero trailer or on mobile */}
+        {(!heroTrailer || isMobile) && heroImage && (
+          <div className="absolute inset-0 w-full h-full overflow-hidden">
+            <img src={heroImage} alt={filmTitle} className="w-full h-full object-cover" />
             <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent pointer-events-none" />
             <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-transparent to-black/80 pointer-events-none" />
           </div>
@@ -103,22 +102,6 @@ export default function HeroSection({ trailerUrl, heroImage, settings = {} }) {
             backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E")`,
           }}
         />
-
-        {/* Mute/Unmute Button */}
-        {youtubeUrl && (
-          <motion.button
-            onClick={toggleMute}
-            className="absolute top-8 right-8 z-20 p-3 rounded-full bg-black/50 hover:bg-black/70 backdrop-blur-sm border border-white/10 transition-all"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 1.5 }}
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            aria-label={isMuted ? "Unmute video" : "Mute video"}
-          >
-            {isMuted ? <VolumeX className="w-5 h-5 text-white" /> : <Volume2 className="w-5 h-5 text-white" />}
-          </motion.button>
-        )}
 
         {/* Content */}
         <div className="relative z-10 h-full flex flex-col items-center justify-center px-6">
@@ -168,7 +151,7 @@ export default function HeroSection({ trailerUrl, heroImage, settings = {} }) {
               transition={{ delay: 1 }}
               className="flex flex-col sm:flex-row items-center justify-center gap-4 mt-10"
             >
-              {trailerUrl && (
+              {activeTrailers.length > 0 && (
                 <Button
                   onClick={() => setShowTrailer(true)}
                   variant="outline"
@@ -226,19 +209,29 @@ export default function HeroSection({ trailerUrl, heroImage, settings = {} }) {
         </div>
       </section>
 
-      {/* Trailer Modal */}
+      {/* Trailer Modal — uses Clappr HLS player instead of YouTube iframe */}
       <Dialog open={showTrailer} onOpenChange={setShowTrailer}>
         <DialogContent className="max-w-4xl p-0 bg-black border-zinc-800 overflow-hidden">
-          <div className="aspect-video">
-            {trailerUrl && (
-              <iframe
-                src={trailerUrl}
-                className="w-full h-full"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
+          <div className="aspect-video relative">
+            {selectedTrailer && showTrailer && (
+              <ClapprPlayer
+                source={selectedTrailer.hls_url}
+                autoPlay={true}
+                muted={false}
+                loop={false}
+                controls={true}
               />
             )}
           </div>
+          {/* WHAT: Trailer cut selector — lets viewers pick different durations */}
+          {/* WHY: Filmmakers often prepare multiple cuts for different contexts */}
+          {activeTrailers.length > 1 && (
+            <TrailerSelector
+              trailers={activeTrailers}
+              selected={selectedTrailer}
+              onSelect={setSelectedTrailer}
+            />
+          )}
         </DialogContent>
       </Dialog>
 
