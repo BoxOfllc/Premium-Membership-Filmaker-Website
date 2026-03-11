@@ -52,7 +52,6 @@ export default function Home() {
 
   // WHAT: Derive display values from SiteSettings with safe fallbacks
   // WHY: Everything must be configurable per filmmaker — no hardcoded film content
-  const trailerUrl = settings.trailer_url || null;
   const heroImage = settings.hero_image_url || media.find(m => m.type === 'key_art' && m.is_featured)?.file_url;
   const filmTitle = settings.film_title || 'Film Title';
 
