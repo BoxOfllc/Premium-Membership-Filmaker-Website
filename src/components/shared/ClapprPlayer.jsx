@@ -84,11 +84,22 @@ export default function ClapprPlayer({
       const player = new window.Clappr.Player(playerConfig);
       playerInstanceRef.current = player;
 
+      // WHAT: Clear loading state on READY, PLAY, and TIMEUPDATE events
+      // WHY: PLAYER_READY alone doesn't always fire reliably with HLS streams —
+      //      listening to multiple events ensures the spinner goes away once playback starts
       player.on(window.Clappr.Events.PLAYER_READY, () => {
         if (!destroyed) {
           setIsLoading(false);
           onReady?.();
         }
+      });
+
+      player.on(window.Clappr.Events.PLAYER_PLAY, () => {
+        if (!destroyed) setIsLoading(false);
+      });
+
+      player.on(window.Clappr.Events.PLAYER_TIMEUPDATE, () => {
+        if (!destroyed) setIsLoading(false);
       });
 
       player.on(window.Clappr.Events.PLAYER_ERROR, (err) => {

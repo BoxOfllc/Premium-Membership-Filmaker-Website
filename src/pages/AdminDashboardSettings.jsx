@@ -204,6 +204,54 @@ export default function AdminDashboardSettings() {
           href: '/AdminRoadmap',
           color: 'from-cyan-500 to-blue-500'
         }
+      },
+      {
+        module_id: 'trailer_manager',
+        is_enabled: true,
+        display_order: 13,
+        module_data: {
+          title: 'Trailer Manager',
+          description: 'Manage OTT-hosted trailer cuts (HLS streams)',
+          icon: 'Film',
+          href: '/AdminTrailers',
+          color: 'from-red-500 to-rose-500'
+        }
+      },
+      {
+        module_id: 'drip_campaigns',
+        is_enabled: true,
+        display_order: 14,
+        module_data: {
+          title: 'Drip Campaigns',
+          description: 'Automated email sequences for fan nurturing',
+          icon: 'Mail',
+          href: '/AdminDripCampaigns',
+          color: 'from-orange-500 to-red-500'
+        }
+      },
+      {
+        module_id: 'screening_calendar',
+        is_enabled: true,
+        display_order: 15,
+        module_data: {
+          title: 'Screening Calendar',
+          description: 'Manage screening events and ticket links',
+          icon: 'Calendar',
+          href: '/AdminScreenings',
+          color: 'from-rose-500 to-red-500'
+        }
+      },
+      {
+        module_id: 'marketing_plan',
+        is_enabled: true,
+        display_order: 16,
+        module_data: {
+          title: 'Marketing Plan',
+          description: 'Interactive Marketing & Distribution Planning tool',
+          icon: 'Film',
+          href: '/MarketingPlan',
+          color: 'from-red-500 to-orange-500'
+        }
       }
     ];
 

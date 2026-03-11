@@ -36,7 +36,23 @@ export default function DocFeatures() {
           "Edit metadata post-upload: title, type (key_art/poster/still/behind_scenes/trailer/press_kit), description, display_order",
           "Toggle is_featured for homepage gallery display, is_downloadable for press kit inclusion",
           "Public gallery renders featured assets in masonry layout with lightbox viewer",
-          "File storage via Base44 Core.UploadFile integration"
+          "File storage via Base44 Core.UploadFile integration",
+          "Quick link to Trailer Manager (AdminTrailers) from Media Manager header"
+        ]}
+      />
+
+      <DocSection
+        title="Trailer Management Workflow (AdminTrailers)"
+        bullets={[
+          "✅ IMPLEMENTED — Manage OTT-hosted trailer cuts via FilmTrailer entity",
+          "Add multiple trailer cuts: Full Trailer, 60s Spot, 30s Spot, 15s Teaser, etc.",
+          "Each trailer stores an HLS stream URL (.m3u8) from TVStartup/Roku CDN",
+          "Designate one trailer as 'Default' — plays when visitor clicks 'Watch Trailer' on homepage",
+          "Designate one trailer as 'Hero Background' — plays muted/looping behind the hero section (desktop only)",
+          "Built-in HLS preview player in admin edit form",
+          "Homepage HeroSection pulls trailers from FilmTrailer entity — not from SiteSettings",
+          "TrailerSelector component lets viewers switch between multiple active cuts in the modal",
+          "Accessible from Admin Dashboard quick actions + Media Manager header link"
         ]}
       />
 
@@ -89,8 +105,8 @@ export default function DocFeatures() {
               "Create products: title, type (digital_forevervision/physical_bluray/physical_dvd/physical_vhs/merchandise), price, description, image",
               "Configure NFT fields: contract address, metadata URL for serialized editions",
               "Define custom ProductAttributes: dropdown/text/number inputs (size, color, state, etc.)",
-              "Sync to Stripe: creates Stripe Product + Price, stores stripe_product_id and stripe_price_id",
-              "Sync to BLOXoffice: pushes products to BLOXoffice marketplace with NFT config",
+              "✅ FIX: Sync to Stripe now searches for existing products by name before creating — prevents duplicates on re-sync",
+              "✅ FIX: Sync to BLOXoffice skips products that already have a bloxoffice_product_id — prevents duplicates",
               "Pre-order support: set is_preorder, release_date, collect_payment_upfront, converts_to_soft_ticket",
               "Shopify toggle: SiteSettings 'shopify_enabled' switches Merchandise Manager between Stripe sync and Shopify store link"
             ]
@@ -165,9 +181,11 @@ export default function DocFeatures() {
         title="Marketing & AI Tools Workflow"
         bullets={[
           "Marketing Assistant: AI-generated campaign strategies, content calendars, budget plans, outreach templates via Core.InvokeLLM",
+          "✅ NEW: Press Kit Generator tab — generates complete EPK (logline, synopsis, director's statement, press release, interview questions, social media kit)",
           "Publicist Toolkit: AI-generated press releases, social posts, taglines, email pitches, festival submissions",
           "Marketing Plan: Interactive budget planner with union considerations (SAG/DGA/WGA/IATSE/Teamsters), saves to MarketingPlanData entity",
-          "All AI content: copy to clipboard, download, and regenerate functionality"
+          "All AI content: copy to clipboard, download, and regenerate functionality",
+          "Press kit content feeds into the public /PressKit page — upload downloadable assets via Media Manager"
         ]}
       />
 

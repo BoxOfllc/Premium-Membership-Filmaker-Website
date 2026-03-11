@@ -82,8 +82,10 @@ export default function HeroSection({ heroImage, settings = {}, trailers = [] })
               controls={false}
               className="absolute top-0 left-0 w-full h-full"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent pointer-events-none" />
-            <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-transparent to-black/80 pointer-events-none" />
+            {/* WHAT: Reduced gradient opacity — was making the background too dim on computer screens
+                WHY: Previous via-black/50 + from-black/80 stacked to near-opaque on dark footage */}
+            <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent pointer-events-none" />
+            <div className="absolute inset-0 bg-gradient-to-r from-black/50 via-transparent to-black/50 pointer-events-none" />
           </div>
         )}
 

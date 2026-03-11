@@ -39,7 +39,8 @@ Deno.serve(async (req) => {
         let stripePrice;
 
         if (productData.stripe_product_id) {
-          // Product exists in Stripe - update it
+          // WHAT: Product already has a Stripe ID in our DB — update it
+          // WHY: Avoids creating duplicates — we know this product exists in Stripe
           stripeProduct = await stripe.products.update(
             productData.stripe_product_id,
             {
@@ -50,7 +51,7 @@ Deno.serve(async (req) => {
             }
           );
           
-          // Create new price (Stripe best practice)
+          // WHAT: Create new price (Stripe best practice — prices are immutable)
           stripePrice = await stripe.prices.create({
             product: stripeProduct.id,
             unit_amount: Math.round(productData.price * 100),
@@ -65,13 +66,34 @@ Deno.serve(async (req) => {
           console.log('✓ Updated Stripe product:', stripeProduct.id, productData.name);
 
         } else {
-          // Product doesn't exist - create new
-          stripeProduct = await stripe.products.create({
-            name: productData.name,
-            description: productData.description || '',
-            metadata: productData.metadata || {},
-            tax_code: productData.tax_code || undefined,
+          // WHAT: No stripe_product_id stored — search Stripe by name to prevent duplicates
+          // WHY: Previous sync runs may have created the product but failed to save the ID back,
+          //      or admin may have manually created it in Stripe dashboard
+          const existingProducts = await stripe.products.search({
+            query: `name:'${productData.name.replace(/'/g, "\\'")}'`,
           });
+
+          if (existingProducts.data.length > 0) {
+            // WHAT: Found existing product in Stripe — use it instead of creating duplicate
+            stripeProduct = existingProducts.data[0];
+            console.log('✓ Found existing Stripe product by name:', stripeProduct.id, productData.name);
+
+            // Update its details to match current state
+            await stripe.products.update(stripeProduct.id, {
+              description: productData.description || '',
+              metadata: productData.metadata || {},
+              tax_code: productData.tax_code || undefined,
+            });
+          } else {
+            // WHAT: Genuinely new product — create in Stripe
+            stripeProduct = await stripe.products.create({
+              name: productData.name,
+              description: productData.description || '',
+              metadata: productData.metadata || {},
+              tax_code: productData.tax_code || undefined,
+            });
+            console.log('✓ Created new Stripe product:', stripeProduct.id, productData.name);
+          }
 
           stripePrice = await stripe.prices.create({
             product: stripeProduct.id,
@@ -83,8 +105,6 @@ Deno.serve(async (req) => {
           await stripe.products.update(stripeProduct.id, {
             default_price: stripePrice.id,
           });
-
-          console.log('✓ Created Stripe product:', stripeProduct.id, productData.name);
         }
 
         await base44.asServiceRole.entities.Merchandise.update(productData.id, {

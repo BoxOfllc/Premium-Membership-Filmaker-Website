@@ -179,6 +179,9 @@ export default function AdminMedia() {
               <div>
                 <h1 className="text-2xl font-light text-white">Media Manager</h1>
                 <p className="text-zinc-500 text-sm mt-1">Upload and manage your media assets</p>
+                <Link to="/AdminTrailers" className="text-xs text-red-400 hover:text-red-300 mt-1 inline-block">
+                  → Manage OTT Trailer Cuts (HLS Streams)
+                </Link>
               </div>
             </div>
             <Dialog open={showUpload} onOpenChange={setShowUpload}>

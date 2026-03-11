@@ -53,6 +53,7 @@ import AdminBloxofficeTest from './pages/AdminBloxofficeTest';
 import AdminDashboard from './pages/AdminDashboard';
 import AdminDashboardSettings from './pages/AdminDashboardSettings';
 import AdminDocumentation from './pages/AdminDocumentation';
+import AdminDripCampaigns from './pages/AdminDripCampaigns';
 import AdminFans from './pages/AdminFans';
 import AdminMarketingAssistant from './pages/AdminMarketingAssistant';
 import AdminMedia from './pages/AdminMedia';
@@ -62,20 +63,19 @@ import AdminPublicist from './pages/AdminPublicist';
 import AdminRevenueAnalytics from './pages/AdminRevenueAnalytics';
 import AdminRoadmap from './pages/AdminRoadmap';
 import AdminSEO from './pages/AdminSEO';
+import AdminScreenings from './pages/AdminScreenings';
 import AdminSettings from './pages/AdminSettings';
+import AdminTrailers from './pages/AdminTrailers';
 import AdminWaterfall from './pages/AdminWaterfall';
 import BuyTicket from './pages/BuyTicket';
 import Home from './pages/Home';
 import MarketingPlan from './pages/MarketingPlan';
 import Merchandise from './pages/Merchandise';
+import PressKit from './pages/PressKit';
+import Screenings from './pages/Screenings';
 import VideoPlayer from './pages/VideoPlayer';
 import WatchFilm from './pages/WatchFilm';
 import WatchMovie from './pages/WatchMovie';
-import AdminScreenings from './pages/AdminScreenings';
-import Screenings from './pages/Screenings';
-import PressKit from './pages/PressKit';
-import AdminDripCampaigns from './pages/AdminDripCampaigns';
-import AdminTrailers from './pages/AdminTrailers';
 import __Layout from './Layout.jsx';
 
 
@@ -86,6 +86,7 @@ export const PAGES = {
     "AdminDashboard": AdminDashboard,
     "AdminDashboardSettings": AdminDashboardSettings,
     "AdminDocumentation": AdminDocumentation,
+    "AdminDripCampaigns": AdminDripCampaigns,
     "AdminFans": AdminFans,
     "AdminMarketingAssistant": AdminMarketingAssistant,
     "AdminMedia": AdminMedia,
@@ -95,20 +96,19 @@ export const PAGES = {
     "AdminRevenueAnalytics": AdminRevenueAnalytics,
     "AdminRoadmap": AdminRoadmap,
     "AdminSEO": AdminSEO,
+    "AdminScreenings": AdminScreenings,
     "AdminSettings": AdminSettings,
+    "AdminTrailers": AdminTrailers,
     "AdminWaterfall": AdminWaterfall,
     "BuyTicket": BuyTicket,
     "Home": Home,
     "MarketingPlan": MarketingPlan,
     "Merchandise": Merchandise,
+    "PressKit": PressKit,
+    "Screenings": Screenings,
     "VideoPlayer": VideoPlayer,
     "WatchFilm": WatchFilm,
     "WatchMovie": WatchMovie,
-    "AdminScreenings": AdminScreenings,
-    "Screenings": Screenings,
-    "PressKit": PressKit,
-    "AdminDripCampaigns": AdminDripCampaigns,
-    "AdminTrailers": AdminTrailers,
 }
 
 export const pagesConfig = {

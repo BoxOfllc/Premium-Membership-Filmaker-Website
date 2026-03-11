@@ -35,6 +35,19 @@ Deno.serve(async (req) => {
     
     for (const product of physicalProducts) {
       try {
+        // WHAT: Skip products that already have a BLOXoffice product ID — they're already synced
+        // WHY: Prevents creating duplicate products in BLOXoffice on repeated sync clicks
+        if (product.bloxoffice_product_id) {
+          console.log('⏭ Skipping already-synced product:', product.name, '→', product.bloxoffice_product_id);
+          results.push({
+            name: product.name,
+            bloxoffice_product_id: product.bloxoffice_product_id,
+            success: true,
+            skipped: true,
+          });
+          continue;
+        }
+
         const bloxofficeProduct = {
           title: product.name,
           product_type: product.type.replace('physical_', ''),
