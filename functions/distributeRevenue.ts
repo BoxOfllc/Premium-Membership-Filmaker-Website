@@ -74,18 +74,39 @@ Deno.serve(async (req) => {
         for (const tier of tiersInOrder) {
           if (remainingToAttribute <= 0) break;
 
-          // WHAT: How much more does this tier need to be fully recouped?
-          const tierRemaining = (tier.total_amount || 0) - (tier.amount_paid || 0);
-          if (tierRemaining <= 0) continue;
+          let amountToAttribute;
+          let isNowRecouped;
+          let newAmountPaid;
 
-          // WHAT: Attribute the smaller of: remaining transaction amount or tier need
-          // WHY: Can't attribute more than the tier needs, and can't attribute
-          //      more than this transaction has left to give
-          const amountToAttribute = Math.min(remainingToAttribute, tierRemaining);
+          // WHAT: Handle profit_share tiers differently from capped tiers
+          // WHY: Profit share tiers have no total_amount cap — they receive
+          //      a percentage of the filmmaker share indefinitely. Capped tiers
+          //      (deferred, investor, expense) have a total_amount and can be recouped.
+          if (tier.tier_type === 'profit_share' && !tier.total_amount) {
+            // WHAT: Calculate percentage-based attribution
+            // WHY: This tier gets its percentage_share of the filmmaker share
+            //      from every transaction, forever (never recouped)
+            const pctShare = (tier.percentage_share || 0) / 100;
+            amountToAttribute = filmmakerShare * pctShare;
+            newAmountPaid = (tier.amount_paid || 0) + amountToAttribute;
+            isNowRecouped = false; // Profit share tiers never fully recoup
+            // NOTE: remainingToAttribute is NOT reduced for percentage-based tiers
+            //       because multiple profit share tiers can each take their percentage
+          } else {
+            // WHAT: Capped tier — attribute up to the remaining obligation
+            const tierRemaining = (tier.total_amount || 0) - (tier.amount_paid || 0);
+            if (tierRemaining <= 0) continue;
 
-          // WHAT: Update the tier's paid amount
-          const newAmountPaid = (tier.amount_paid || 0) + amountToAttribute;
-          const isNowRecouped = newAmountPaid >= (tier.total_amount || 0);
+            // WHAT: Attribute the smaller of: remaining transaction amount or tier need
+            amountToAttribute = Math.min(remainingToAttribute, tierRemaining);
+            newAmountPaid = (tier.amount_paid || 0) + amountToAttribute;
+            isNowRecouped = newAmountPaid >= (tier.total_amount || 0);
+
+            // WHAT: Reduce remaining amount only for capped tiers
+            // WHY: Once a capped tier takes its share, that money is spoken for.
+            //      Profit share tiers do not reduce the pool — they take from the gross.
+            remainingToAttribute -= amountToAttribute;
+          }
 
           await base44.asServiceRole.entities.WaterfallTier.update(
             tier.id,
@@ -116,7 +137,6 @@ Deno.serve(async (req) => {
             newlyRecoupedTiers.push(tier.tier_name);
           }
 
-          remainingToAttribute -= amountToAttribute;
           totalAttributed += amountToAttribute;
 
           // WHAT: Update local tier object so subsequent transactions in this
