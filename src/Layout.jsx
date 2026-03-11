@@ -24,7 +24,7 @@ export default function Layout({ children, currentPageName }) {
     'AdminMerchandise', 'AdminWaterfall', 'AdminRevenueAnalytics',
     'AdminDocumentation', 'AdminBloxofficeIntegration', 'AdminRoadmap',
     'AdminDashboardSettings', 'AdminBloxofficeTest', 'AdminBloxofficeReport',
-    'MarketingPlan'
+    'MarketingPlan', 'AdminScreenings'
   ];
   const isAdminPage = adminPages.includes(currentPageName);
 
