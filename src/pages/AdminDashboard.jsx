@@ -350,6 +350,9 @@ export default function AdminDashboard() {
                 <Link to="/Screenings" className="block text-zinc-400 hover:text-red-400 transition-colors text-sm">
                   → Screenings Calendar
                 </Link>
+                <Link to="/PressKit" className="block text-zinc-400 hover:text-red-400 transition-colors text-sm">
+                  → Press Kit
+                </Link>
               </CardContent>
             </Card>
 

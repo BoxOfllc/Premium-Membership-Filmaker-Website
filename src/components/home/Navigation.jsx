@@ -23,8 +23,14 @@ export default function Navigation({ settings = {} }) {
             <a href="#about" className="text-zinc-400 hover:text-white transition-colors text-sm">About</a>
             <a href="#gallery" className="text-zinc-400 hover:text-white transition-colors text-sm">Gallery</a>
             <a href="#cast" className="text-zinc-400 hover:text-white transition-colors text-sm">Cast</a>
+            <Link to={createPageUrl('Screenings')} className="text-zinc-400 hover:text-white transition-colors text-sm">
+              Screenings
+            </Link>
             <Link to={createPageUrl('Merchandise')} className="text-zinc-400 hover:text-white transition-colors text-sm">
               Merchandise
+            </Link>
+            <Link to={createPageUrl('PressKit')} className="text-zinc-400 hover:text-white transition-colors text-sm">
+              Press Kit
             </Link>
             <a href="#contact" className="text-zinc-400 hover:text-white transition-colors text-sm">Contact</a>
           </div>
