@@ -345,7 +345,7 @@ Make it professional, compelling, and tailored for ${outreachType} purposes. Inc
       </div>
 
       <div className="max-w-7xl mx-auto px-6 py-12">
-        <div className="grid lg:grid-cols-2 gap-6">
+        <div className={activeTab === 'presskit' ? '' : 'grid lg:grid-cols-2 gap-6'}>
           {/* Input Panel */}
           <div>
             <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
@@ -604,8 +604,8 @@ Make it professional, compelling, and tailored for ${outreachType} purposes. Inc
             </Tabs>
           </div>
 
-          {/* Output Panel */}
-          <div>
+          {/* Output Panel — hidden on presskit tab since it has its own editor */}
+          {activeTab !== 'presskit' && <div>
             {/* BLOXoffice Ecosystem Companion Tools */}
             <Card className="bg-zinc-900 border-zinc-800 mb-6">
               <CardHeader className="pb-3">
