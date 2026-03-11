@@ -107,6 +107,13 @@ export default function AdminDashboard() {
       color: 'from-red-500 to-orange-500'
     },
     {
+      title: 'Drip Campaigns',
+      description: 'Automated email sequences for fan nurturing',
+      icon: Mail,
+      href: '/AdminDripCampaigns',
+      color: 'from-orange-500 to-red-500'
+    },
+    {
       title: 'Waterfall & Rights',
       description: 'Investor payback and distribution management',
       icon: TrendingUp,
@@ -381,6 +388,9 @@ export default function AdminDashboard() {
                 </Link>
                 <Link to="/AdminNewsletters" className="block text-zinc-400 hover:text-red-400 transition-colors text-sm">
                   → Newsletter Manager
+                </Link>
+                <Link to="/AdminDripCampaigns" className="block text-zinc-400 hover:text-red-400 transition-colors text-sm">
+                  → Drip Campaigns
                 </Link>
                 <Link to="/AdminSEO" className="block text-zinc-400 hover:text-red-400 transition-colors text-sm">
                   → SEO Manager
