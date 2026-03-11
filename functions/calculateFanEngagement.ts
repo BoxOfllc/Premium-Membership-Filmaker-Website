@@ -116,19 +116,35 @@ Deno.serve(async (req) => {
     let updated = 0;
     let unchanged = 0;
 
-    // WHAT: Score each fan and only update if the score has changed
+    // WHAT: Score each fan and collect only the ones that need updating
     // WHY: Avoids unnecessary writes — saves API quota and prevents updated_date churn
+    const fansToUpdate = [];
     for (const fan of fans) {
       const newScore = scoreFan(fan);
       const currentScore = fan.engagement_score || 0;
 
       if (newScore !== currentScore) {
-        await base44.asServiceRole.entities.Fan.update(fan.id, {
-          engagement_score: newScore,
-        });
-        updated++;
+        fansToUpdate.push({ id: fan.id, score: newScore });
       } else {
         unchanged++;
+      }
+    }
+
+    // WHAT: Update fans in small batches with a delay to avoid rate limits
+    // WHY: Base44 API has rate limits — batching 5 at a time with a short pause keeps us safe
+    const BATCH_SIZE = 5;
+    for (let i = 0; i < fansToUpdate.length; i += BATCH_SIZE) {
+      const batch = fansToUpdate.slice(i, i + BATCH_SIZE);
+      await Promise.all(
+        batch.map(({ id, score }) =>
+          base44.asServiceRole.entities.Fan.update(id, { engagement_score: score })
+        )
+      );
+      updated += batch.length;
+
+      // WHAT: Small delay between batches to respect rate limits
+      if (i + BATCH_SIZE < fansToUpdate.length) {
+        await new Promise(r => setTimeout(r, 500));
       }
     }
 
