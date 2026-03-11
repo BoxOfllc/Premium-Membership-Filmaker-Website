@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Link } from 'react-router-dom';
+import ReactMarkdown from 'react-markdown';
 import { 
   ArrowLeft, Sparkles, Megaphone, Calendar, DollarSign, 
   Mail, Copy, Download, Loader2, CheckCircle2, Target,
