@@ -73,7 +73,7 @@ export default function Home() {
         pagePath="/Home"
       />
       <Navigation settings={settings} />
-      <HeroSection trailerUrl={trailerUrl} heroImage={heroImage} settings={settings} />
+      <HeroSection heroImage={heroImage} settings={settings} trailers={trailers} />
       <SynopsisSection settings={settings} />
       <PurchaseSection />
       <MerchandiseCarousel />
