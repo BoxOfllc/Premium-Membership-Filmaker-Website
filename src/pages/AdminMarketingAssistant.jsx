@@ -15,6 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import PressKitEditor from '../components/admin/PressKitEditor';
 
 export default function AdminMarketingAssistant() {
   const [isGenerating, setIsGenerating] = useState(false);
@@ -42,8 +43,7 @@ export default function AdminMarketingAssistant() {
   const [outreachType, setOutreachType] = useState('festival');
   const [outreachDetails, setOutreachDetails] = useState('');
 
-  // Press Kit form state
-  const [pressKitSaving, setPressKitSaving] = useState(false);
+  // Press Kit — now handled by dedicated PressKitEditor component
 
   // WHAT: Load film details from SiteSettings for AI prompt context
   // WHY: AI prompts must use the filmmaker's actual film data, not hardcoded content
@@ -597,99 +597,9 @@ Make it professional, compelling, and tailored for ${outreachType} purposes. Inc
               </TabsContent>
 
               <TabsContent value="presskit">
-                <Card className="bg-zinc-900 border-zinc-800">
-                  <CardHeader>
-                    <CardTitle className="text-white font-light flex items-center gap-2">
-                      <FileText className="w-5 h-5 text-amber-400" />
-                      AI Press Kit Generator
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <p className="text-sm text-zinc-400">
-                      Generate a complete press kit using your film's metadata from Site Settings. 
-                      The generated content will be displayed in the output panel — copy, download, 
-                      or save directly to your Press Kit page.
-                    </p>
-                    <Button
-                      onClick={async () => {
-                        setIsGenerating(true);
-                        setGeneratedContent('');
-                        setCopied(false);
-                        const filmTitle = filmSettings.film_title || 'the film';
-                        const genres = filmSettings.film_genres || 'Independent Film';
-                        const director = filmSettings.film_director || '';
-                        const synopsis = filmSettings.film_synopsis_short || '';
-                        const stars = filmSettings.film_stars || '';
-                        const imdbUrl = filmSettings.imdb_url || '';
-                        const canonicalUrl = filmSettings.canonical_url || '';
-                        const tagline = filmSettings.film_tagline || '';
-
-                        const prompt = `Generate a complete, professional electronic press kit (EPK) for the independent film "${filmTitle}".
-
-Film Details:
-- Title: ${filmTitle}
-- Genre: ${genres}
-${director ? `- Director: ${director}` : ''}
-${stars ? `- Cast: ${stars}` : ''}
-${synopsis ? `- Synopsis: ${synopsis}` : ''}
-${tagline ? `- Tagline: ${tagline}` : ''}
-- Distribution: Available on BLOXoffice independent distribution platform
-${canonicalUrl ? `- Official Website: ${canonicalUrl}` : ''}
-${imdbUrl ? `- IMDb: ${imdbUrl}` : ''}
-
-Please generate these sections:
-1. **One-Line Logline** (25 words or less)
-2. **Short Synopsis** (100 words)
-3. **Long Synopsis** (300 words)
-4. **Director's Statement** (200 words — creative vision, inspiration, themes)
-5. **Production Notes** (150 words — how the film was made, challenges, unique aspects)
-6. **Key Credits** (Director, Writer, Producer, Cast — formatted professionally)
-7. **Technical Specifications** (Runtime, Format, Aspect Ratio, Sound — use standard indie film specs if unknown)
-8. **Press Release** (professional, ready to send to media — 400 words, includes quotes from director)
-9. **Interview Talking Points** (10 suggested questions for press interviews)
-10. **Social Media Kit** (5 ready-to-post social captions for different platforms)
-
-Format as clean Markdown with clear headers.`;
-
-                        try {
-                          const response = await base44.integrations.Core.InvokeLLM({
-                            prompt,
-                            add_context_from_internet: false,
-                          });
-                          setGeneratedContent(response);
-                        } catch {
-                          setGeneratedContent('Error generating press kit. Please try again.');
-                        } finally {
-                          setIsGenerating(false);
-                        }
-                      }}
-                      disabled={isGenerating}
-                      className="w-full bg-amber-600 hover:bg-amber-700"
-                    >
-                      {isGenerating && activeTab === 'presskit' ? (
-                        <>
-                          <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                          Generating Press Kit...
-                        </>
-                      ) : (
-                        <>
-                          <Sparkles className="w-4 h-4 mr-2" />
-                          Generate Complete Press Kit
-                        </>
-                      )}
-                    </Button>
-                    <div className="border-t border-zinc-800 pt-4">
-                      <p className="text-xs text-zinc-500">
-                        💡 After generating, use the "Download" button to save as a text file, or visit the{' '}
-                        <Link to="/PressKit" className="text-red-400 hover:underline">Press Kit</Link>{' '}
-                        page to see how it looks publicly. To populate the public press kit, upload
-                        downloadable media assets in the{' '}
-                        <Link to="/AdminMedia" className="text-red-400 hover:underline">Media Manager</Link>{' '}
-                        and mark them as "downloadable."
-                      </p>
-                    </div>
-                  </CardContent>
-                </Card>
+                {/* WHAT: Full press kit editor with per-section editing, AI regen, PDF export */}
+                {/* WHY: Replaced the old generate-to-markdown flow with an editable, saveable system */}
+                <PressKitEditor filmSettings={filmSettings} />
               </TabsContent>
             </Tabs>
           </div>
