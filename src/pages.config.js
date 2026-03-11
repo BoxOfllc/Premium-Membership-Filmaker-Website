@@ -73,6 +73,7 @@ import WatchFilm from './pages/WatchFilm';
 import WatchMovie from './pages/WatchMovie';
 import AdminScreenings from './pages/AdminScreenings';
 import Screenings from './pages/Screenings';
+import PressKit from './pages/PressKit';
 import __Layout from './Layout.jsx';
 
 
@@ -103,6 +104,7 @@ export const PAGES = {
     "WatchMovie": WatchMovie,
     "AdminScreenings": AdminScreenings,
     "Screenings": Screenings,
+    "PressKit": PressKit,
 }
 
 export const pagesConfig = {
