@@ -86,6 +86,13 @@ export default function AdminDashboard() {
       color: 'from-emerald-500 to-green-500'
     },
     {
+      title: 'Trailer Manager',
+      description: 'Manage OTT-hosted trailer cuts (HLS streams)',
+      icon: Film,
+      href: '/AdminTrailers',
+      color: 'from-red-500 to-rose-500'
+    },
+    {
       title: 'Media Manager',
       description: 'Upload key art, stills, and trailers',
       icon: Image,
@@ -422,10 +429,12 @@ export default function AdminDashboard() {
                 <Link to="/AdminBloxofficeReport" className="block text-zinc-400 hover:text-red-400 transition-colors text-sm">
                   → BLOXoffice Issue Report
                 </Link>
+                <Link to="/AdminTrailers" className="block text-zinc-400 hover:text-red-400 transition-colors text-sm">
+                  → Trailer Manager
+                </Link>
                 <Link to="/AdminDashboardSettings" className="block text-zinc-400 hover:text-red-400 transition-colors text-sm">
                   → Dashboard Settings
                 </Link>
-
                 <Link to="/AdminBloxofficeTest" className="block text-zinc-400 hover:text-red-400 transition-colors text-sm">
                   → BLOXoffice Diagnostics
                 </Link>
