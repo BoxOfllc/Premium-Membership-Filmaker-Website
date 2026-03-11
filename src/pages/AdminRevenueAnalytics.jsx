@@ -1,15 +1,23 @@
+// WHAT: Consolidated revenue analytics dashboard — ticket sales, merch, and distribution
+// WHY: Single source of truth for all financial data. Template-ready — all film-specific
+//      strings come from SiteSettings, never hardcoded.
+
 import React, { useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
+import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { 
   ArrowLeft, DollarSign, TrendingUp, Users, 
   Calendar, Loader2, ExternalLink, Download,
-  AlertCircle, Info, ChevronDown, ChevronUp, HelpCircle, BookOpen
+  AlertCircle, Info, ChevronDown, ChevronUp, HelpCircle, BookOpen,
+  ShoppingBag, ArrowDownToLine
 } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, PieChart, Pie, Cell } from 'recharts';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import MerchandiseSalesPanel from '../components/admin/MerchandiseSalesPanel';
+import RevenueDistributionPanel from '../components/admin/RevenueDistributionPanel';
 
 function RevenueGuideSection() {
   const [openFaq, setOpenFaq] = useState(null);
@@ -117,6 +125,19 @@ export default function AdminRevenueAnalytics() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
   const [activeTab, setActiveTab] = useState('dashboard');
+
+  // WHAT: Fetch site configuration so this page works for any filmmaker
+  // WHY: All film-specific content comes from SiteSettings, never hardcoded
+  const { data: siteSettings } = useQuery({
+    queryKey: ['siteSettings'],
+    queryFn: () => base44.entities.SiteSettings.list(),
+    initialData: []
+  });
+
+  const getSetting = (key, fallback = '') =>
+    siteSettings?.find(s => s.setting_key === key)?.value ?? fallback;
+
+  const filmTitle = getSetting('film_title', 'Your Film');
 
   useEffect(() => {
     checkAuth();
@@ -245,16 +266,32 @@ export default function AdminRevenueAnalytics() {
 
       <div className="max-w-7xl mx-auto px-6 py-12">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="mb-8">
-          <TabsList className="bg-zinc-900 border border-zinc-800">
+          <TabsList className="bg-zinc-900 border border-zinc-800 flex-wrap h-auto gap-1 p-1">
             <TabsTrigger value="dashboard" className="data-[state=active]:bg-zinc-800">
               <DollarSign className="w-4 h-4 mr-2" />
-              Dashboard
+              Ticket Revenue
+            </TabsTrigger>
+            <TabsTrigger value="merchandise" className="data-[state=active]:bg-zinc-800">
+              <ShoppingBag className="w-4 h-4 mr-2" />
+              Merchandise
+            </TabsTrigger>
+            <TabsTrigger value="distribution" className="data-[state=active]:bg-zinc-800">
+              <ArrowDownToLine className="w-4 h-4 mr-2" />
+              Revenue Distribution
             </TabsTrigger>
             <TabsTrigger value="guide" className="data-[state=active]:bg-zinc-800">
               <BookOpen className="w-4 h-4 mr-2" />
-              Setup Guide & FAQ
+              Setup & FAQ
             </TabsTrigger>
           </TabsList>
+
+          <TabsContent value="merchandise" className="mt-6">
+            <MerchandiseSalesPanel />
+          </TabsContent>
+
+          <TabsContent value="distribution" className="mt-6">
+            <RevenueDistributionPanel />
+          </TabsContent>
 
           <TabsContent value="guide" className="mt-6">
             <RevenueGuideSection />
