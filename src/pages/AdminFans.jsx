@@ -665,11 +665,17 @@ export default function AdminFans() {
                     </TableCell>
                     <TableCell className="text-zinc-400 capitalize">{fan.source?.replace(/_/g, ' ')}</TableCell>
                     <TableCell>
-                      <div className="flex items-center gap-1 text-xs">
+                      <div className="flex items-center gap-1.5 text-xs">
                         {fan.has_donated && <Badge className="bg-green-500/20 text-green-300 text-xs">Donated</Badge>}
                         {fan.has_watched_trailer && <Badge className="bg-blue-500/20 text-blue-300 text-xs">Watched</Badge>}
                         {(fan.engagement_score || 0) > 0 && (
-                          <span className="text-zinc-500">{fan.engagement_score}</span>
+                          <Badge className={`text-xs ${
+                            fan.engagement_score >= 60 ? 'bg-green-500/20 text-green-300 border-green-500/30' :
+                            fan.engagement_score >= 30 ? 'bg-amber-500/20 text-amber-300 border-amber-500/30' :
+                            'bg-zinc-700 text-zinc-400'
+                          }`}>
+                            {fan.engagement_score}/100
+                          </Badge>
                         )}
                       </div>
                     </TableCell>
