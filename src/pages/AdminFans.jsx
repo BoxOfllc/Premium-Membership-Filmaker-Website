@@ -26,6 +26,7 @@ export default function AdminFans() {
   const [duplicates, setDuplicates] = useState([]);
   const [showDuplicates, setShowDuplicates] = useState(false);
   const [pendingImport, setPendingImport] = useState([]);
+  const [isScoring, setIsScoring] = useState(false);
   const [showSegmentation, setShowSegmentation] = useState(false);
   const [segmentFilters, setSegmentFilters] = useState({
     sources: [],
@@ -335,6 +336,26 @@ export default function AdminFans() {
               </div>
             </div>
             <div className="flex gap-2">
+              <Button
+                variant="outline"
+                disabled={isScoring}
+                onClick={async () => {
+                  setIsScoring(true);
+                  try {
+                    const res = await base44.functions.invoke('calculateFanEngagement', {});
+                    alert(`Scores updated: ${res.data.updated} fans rescored out of ${res.data.total_fans}`);
+                    loadFans();
+                  } catch (err) {
+                    alert('Failed to recalculate scores: ' + (err.message || 'Unknown error'));
+                  } finally {
+                    setIsScoring(false);
+                  }
+                }}
+                className="border-zinc-700 text-zinc-300"
+              >
+                {isScoring ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Zap className="w-4 h-4 mr-2" />}
+                {isScoring ? 'Scoring...' : 'Recalculate Scores'}
+              </Button>
               <Button 
                 variant="outline" 
                 onClick={() => setShowSegmentation(!showSegmentation)}
