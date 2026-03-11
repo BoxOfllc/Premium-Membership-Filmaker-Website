@@ -605,103 +605,105 @@ Make it professional, compelling, and tailored for ${outreachType} purposes. Inc
           </div>
 
           {/* Output Panel — hidden on presskit tab since it has its own editor */}
-          {activeTab !== 'presskit' && <div>
-            {/* BLOXoffice Ecosystem Companion Tools */}
-            <Card className="bg-zinc-900 border-zinc-800 mb-6">
-              <CardHeader className="pb-3">
-                <CardTitle className="text-white font-light text-sm flex items-center gap-2">
-                  <TrendingUp className="w-4 h-4 text-red-400" />
-                  BLOXoffice Ecosystem — Companion Tools
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-2">
-                <a 
-                  href="https://film-plan-go.base44.app/" 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-between p-3 bg-zinc-800/50 rounded-lg hover:bg-zinc-800 transition-colors group"
-                >
-                  <div>
-                    <p className="text-white text-sm font-medium">Film Plan & Go</p>
-                    <p className="text-xs text-zinc-500">Production planning and logistics for filmmakers</p>
-                  </div>
-                  <ExternalLink className="w-4 h-4 text-zinc-600 group-hover:text-zinc-400" />
-                </a>
-                <a 
-                  href="https://film-fest-pro.base44.app/" 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-between p-3 bg-zinc-800/50 rounded-lg hover:bg-zinc-800 transition-colors group"
-                >
-                  <div>
-                    <p className="text-white text-sm font-medium">Film Fest Pro</p>
-                    <p className="text-xs text-zinc-500">Film festival submission tracking and management</p>
-                  </div>
-                  <ExternalLink className="w-4 h-4 text-zinc-600 group-hover:text-zinc-400" />
-                </a>
-                <p className="text-xs text-zinc-600 pt-1">Part of the BLOXoffice independent filmmaker ecosystem</p>
-              </CardContent>
-            </Card>
-
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg text-white font-light">Generated Content</h2>
-              {generatedContent && (
-                <div className="flex gap-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={handleCopy}
-                    className="border-zinc-700 text-zinc-300"
+          {activeTab !== 'presskit' && (
+            <div>
+              {/* BLOXoffice Ecosystem Companion Tools */}
+              <Card className="bg-zinc-900 border-zinc-800 mb-6">
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-white font-light text-sm flex items-center gap-2">
+                    <TrendingUp className="w-4 h-4 text-red-400" />
+                    BLOXoffice Ecosystem — Companion Tools
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-2">
+                  <a 
+                    href="https://film-plan-go.base44.app/" 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-between p-3 bg-zinc-800/50 rounded-lg hover:bg-zinc-800 transition-colors group"
                   >
-                    {copied ? (
-                      <>
-                        <CheckCircle2 className="w-4 h-4 mr-2 text-green-400" />
-                        Copied
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="w-4 h-4 mr-2" />
-                        Copy
-                      </>
-                    )}
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={handleDownload}
-                    className="border-zinc-700 text-zinc-300"
-                  >
-                    <Download className="w-4 h-4 mr-2" />
-                    Download
-                  </Button>
-                </div>
-              )}
-            </div>
-
-            <Card className="bg-zinc-900 border-zinc-800 min-h-[600px]">
-              <CardContent className="p-6">
-                {isGenerating ? (
-                  <div className="flex flex-col items-center justify-center py-32 text-center">
-                    <Loader2 className="w-12 h-12 text-purple-400 animate-spin mb-4" />
-                    <p className="text-zinc-400">Generating your marketing content...</p>
-                    <p className="text-zinc-600 text-sm mt-2">This may take 10-20 seconds</p>
-                  </div>
-                ) : generatedContent ? (
-                  <div className="prose prose-invert prose-sm max-w-none">
-                    <div className="text-zinc-300 whitespace-pre-wrap leading-relaxed">
-                      {generatedContent}
+                    <div>
+                      <p className="text-white text-sm font-medium">Film Plan & Go</p>
+                      <p className="text-xs text-zinc-500">Production planning and logistics for filmmakers</p>
                     </div>
-                  </div>
-                ) : (
-                  <div className="text-center py-32">
-                    <Sparkles className="w-12 h-12 text-zinc-700 mx-auto mb-4" />
-                    <p className="text-zinc-500">Select a tool and fill in the details to generate content</p>
-                    <p className="text-zinc-600 text-sm mt-2">AI-powered marketing strategy at your fingertips</p>
+                    <ExternalLink className="w-4 h-4 text-zinc-600 group-hover:text-zinc-400" />
+                  </a>
+                  <a 
+                    href="https://film-fest-pro.base44.app/" 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-between p-3 bg-zinc-800/50 rounded-lg hover:bg-zinc-800 transition-colors group"
+                  >
+                    <div>
+                      <p className="text-white text-sm font-medium">Film Fest Pro</p>
+                      <p className="text-xs text-zinc-500">Film festival submission tracking and management</p>
+                    </div>
+                    <ExternalLink className="w-4 h-4 text-zinc-600 group-hover:text-zinc-400" />
+                  </a>
+                  <p className="text-xs text-zinc-600 pt-1">Part of the BLOXoffice independent filmmaker ecosystem</p>
+                </CardContent>
+              </Card>
+
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-lg text-white font-light">Generated Content</h2>
+                {generatedContent && (
+                  <div className="flex gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={handleCopy}
+                      className="border-zinc-700 text-zinc-300"
+                    >
+                      {copied ? (
+                        <>
+                          <CheckCircle2 className="w-4 h-4 mr-2 text-green-400" />
+                          Copied
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-4 h-4 mr-2" />
+                          Copy
+                        </>
+                      )}
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={handleDownload}
+                      className="border-zinc-700 text-zinc-300"
+                    >
+                      <Download className="w-4 h-4 mr-2" />
+                      Download
+                    </Button>
                   </div>
                 )}
-              </CardContent>
-            </Card>
-          </div>}
+              </div>
+
+              <Card className="bg-zinc-900 border-zinc-800 min-h-[600px]">
+                <CardContent className="p-6">
+                  {isGenerating ? (
+                    <div className="flex flex-col items-center justify-center py-32 text-center">
+                      <Loader2 className="w-12 h-12 text-purple-400 animate-spin mb-4" />
+                      <p className="text-zinc-400">Generating your marketing content...</p>
+                      <p className="text-zinc-600 text-sm mt-2">This may take 10-20 seconds</p>
+                    </div>
+                  ) : generatedContent ? (
+                    <div className="prose prose-invert prose-sm max-w-none">
+                      <div className="text-zinc-300 whitespace-pre-wrap leading-relaxed">
+                        {generatedContent}
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="text-center py-32">
+                      <Sparkles className="w-12 h-12 text-zinc-700 mx-auto mb-4" />
+                      <p className="text-zinc-500">Select a tool and fill in the details to generate content</p>
+                      <p className="text-zinc-600 text-sm mt-2">AI-powered marketing strategy at your fingertips</p>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
+          )}
         </div>
       </div>
     </div>
