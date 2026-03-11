@@ -193,7 +193,7 @@ export default function AdminDashboard() {
           <div className="flex items-center justify-between">
             <div>
               <h1 className="text-3xl font-light text-white">
-                Seed <span className="text-red-500">of</span> Doubt
+                Admin Dashboard
               </h1>
               <p className="text-zinc-500 mt-1">Admin Dashboard</p>
             </div>
@@ -399,9 +399,7 @@ export default function AdminDashboard() {
                 <Link to="/AdminDashboardSettings" className="block text-zinc-400 hover:text-red-400 transition-colors text-sm">
                   → Dashboard Settings
                 </Link>
-                <Link to="/AdminTicketAnalytics" className="block text-zinc-400 hover:text-red-400 transition-colors text-sm">
-                  → Ticket Analytics
-                </Link>
+
                 <Link to="/AdminBloxofficeTest" className="block text-zinc-400 hover:text-red-400 transition-colors text-sm">
                   → BLOXoffice Diagnostics
                 </Link>

@@ -34,8 +34,7 @@ Deno.serve(async (req) => {
                     product_type: product.product_type,
                     stock_quantity: product.stock_quantity || 0,
                     metadata: {
-                        category: product.category,
-                        film: 'Seed of Doubt'
+                        category: product.category
                     }
                 };
 

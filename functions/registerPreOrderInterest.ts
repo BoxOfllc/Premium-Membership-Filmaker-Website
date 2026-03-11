@@ -74,7 +74,7 @@ Deno.serve(async (req) => {
           <p>We'll notify you via email when this item becomes available for purchase.</p>
           <p>Thank you for your support!</p>
           <br>
-          <p><em>Seed of Doubt Team</em></p>
+          <p><em>Thank you for your support!</em></p>
         `
       });
     } catch (emailError) {

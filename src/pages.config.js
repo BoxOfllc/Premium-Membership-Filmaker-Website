@@ -63,7 +63,6 @@ import AdminRevenueAnalytics from './pages/AdminRevenueAnalytics';
 import AdminRoadmap from './pages/AdminRoadmap';
 import AdminSEO from './pages/AdminSEO';
 import AdminSettings from './pages/AdminSettings';
-import AdminTicketAnalytics from './pages/AdminTicketAnalytics';
 import AdminWaterfall from './pages/AdminWaterfall';
 import BuyTicket from './pages/BuyTicket';
 import Home from './pages/Home';
@@ -92,7 +91,6 @@ export const PAGES = {
     "AdminRoadmap": AdminRoadmap,
     "AdminSEO": AdminSEO,
     "AdminSettings": AdminSettings,
-    "AdminTicketAnalytics": AdminTicketAnalytics,
     "AdminWaterfall": AdminWaterfall,
     "BuyTicket": BuyTicket,
     "Home": Home,
