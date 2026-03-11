@@ -178,14 +178,66 @@ export default function DocFeatures() {
       />
 
       <DocSection
+        title="Drip Campaign Workflow (AdminDripCampaigns)"
+        subsections={[
+          {
+            title: "Campaign Management",
+            bullets: [
+              "✅ IMPLEMENTED — Create automated email sequences with configurable triggers (new_fan, manual, tag_added)",
+              "✅ NEW: AI Campaign Generator — describe a campaign and AI drafts the full email sequence (name, description, all steps)",
+              "✅ NEW: Per-email AI Rewrite — regenerate individual email subject/body without affecting other steps",
+              "Rich HTML editor (ReactQuill) for each email body with {{name}} and {{email}} personalization tokens",
+              "Configurable delays between steps (hours), patron level targeting, campaign status (active/paused/archived)",
+              "Process Now button manually triggers processDripCampaigns to send due emails"
+            ]
+          },
+          {
+            title: "Enrollment Management",
+            bullets: [
+              "✅ NEW: Manual enrollment — search and select fans from the database to add to any campaign",
+              "✅ NEW: Restart capability — re-enroll paused or completed fans from step 0",
+              "View enrollment progress with visual progress bars per fan",
+              "Remove active enrollments (sets status to paused)",
+              "Automatic enrollment via entity automation on new Fan creation (enrollFanInDrip function)",
+              "Duplicate detection — fans already in a campaign cannot be re-enrolled"
+            ]
+          }
+        ]}
+      />
+
+      <DocSection
         title="Marketing & AI Tools Workflow"
-        bullets={[
-          "Marketing Assistant: AI-generated campaign strategies, content calendars, budget plans, outreach templates via Core.InvokeLLM",
-          "✅ NEW: Press Kit Generator tab — generates complete EPK (logline, synopsis, director's statement, press release, interview questions, social media kit)",
-          "Publicist Toolkit: AI-generated press releases, social posts, taglines, email pitches, festival submissions",
-          "Marketing Plan: Interactive budget planner with union considerations (SAG/DGA/WGA/IATSE/Teamsters), saves to MarketingPlanData entity",
-          "All AI content: copy to clipboard, download, and regenerate functionality",
-          "Press kit content feeds into the public /PressKit page — upload downloadable assets via Media Manager"
+        subsections={[
+          {
+            title: "AI Marketing Assistant (AdminMarketingAssistant)",
+            bullets: [
+              "Campaign tab: AI-generated marketing campaign strategies",
+              "Calendar tab: AI social media content calendars",
+              "Budget tab: AI budget allocation plans",
+              "Outreach tab: AI templates for festivals, press, influencers, distributors",
+              "✅ UPGRADED: Press Kit tab — section-by-section editable EPK generator with per-section AI regeneration",
+              "Press Kit saves to SiteSettings and auto-populates the public /PressKit page",
+              "✅ NEW: PDF export generates a visually formatted press kit document via generatePressKitPDF backend function"
+            ]
+          },
+          {
+            title: "Distribution Consultant Agent (MarketingPlan → Consultant tab)",
+            bullets: [
+              "✅ NEW: AI agent with 20+ years of indie film distribution expertise",
+              "Specializes in grassroots marketing, festival strategy, social media growth hacking, BLOXoffice distribution",
+              "Has read access to: MarketingPlanData, Fan, Screening, Merchandise, DistributionChannel, MediaAsset, SiteSettings, Transaction, DripCampaign, WaterfallTier",
+              "Embedded chat interface on the Marketing Plan page with conversation history and suggested starter questions",
+              "Accessible from Admin Dashboard via agent backoffice"
+            ]
+          },
+          {
+            title: "Other AI Tools",
+            bullets: [
+              "Publicist Toolkit: AI-generated press releases, social posts, taglines, email pitches",
+              "Marketing Plan: Interactive budget planner with union considerations, saves to MarketingPlanData entity",
+              "Waterfall AI Assistant: Upload contracts to auto-extract tier data"
+            ]
+          }
         ]}
       />
 
