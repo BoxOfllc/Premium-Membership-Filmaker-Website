@@ -18,7 +18,8 @@ export default function AdminSettings() {
 
   const settingsConfig = [
     { key: 'bloxoffice_environment', label: 'BLOXoffice Environment', description: 'Toggle between Test and Live mode. Test mode must be completed before going live.', type: 'select', options: ['test', 'live'] },
-    { key: 'trailer_url', label: 'Trailer URL', description: 'YouTube or Vimeo embed URL', placeholder: 'https://www.youtube.com/embed/...' },
+    // WHAT: trailer_url removed — trailers now managed via AdminTrailers page (FilmTrailer entity with HLS streams)
+    // WHY: Migrated from single YouTube embed to multi-cut OTT HLS streams via Clappr.js
     { key: 'hero_image_url', label: 'Hero Image URL', description: 'Main background image for homepage', placeholder: 'https://...' },
     { key: 'bloxoffice_url', label: 'BLOXoffice URL', description: 'Link to your film on BLOXoffice', placeholder: 'https://bloxoffice.net/MovieDetails?movie=...' },
     { key: 'imdb_url', label: 'IMDb URL', description: 'Link to your IMDb page', placeholder: 'https://www.imdb.com/title/...' },
