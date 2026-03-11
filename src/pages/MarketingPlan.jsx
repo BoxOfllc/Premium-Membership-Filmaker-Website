@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
-import { DollarSign, Calendar, TrendingUp, Users, Film, Settings, Plus, X, Edit2, Check } from 'lucide-react';
+import { DollarSign, Calendar, TrendingUp, Users, Film, Settings, Plus, X, Edit2, Check, Bot } from 'lucide-react';
+import DistributionConsultantChat from '../components/admin/DistributionConsultantChat';
 
 const SeedOfDoubtPlan = () => {
   const [activeTab, setActiveTab] = useState('overview');
@@ -476,7 +477,7 @@ const SeedOfDoubtPlan = () => {
         </header>
 
         <nav className="flex gap-2 mb-6 overflow-x-auto pb-2">
-          {['overview', 'budget', 'timeline', 'actions', 'revenue'].map((tab) => (
+          {['overview', 'budget', 'timeline', 'actions', 'revenue', 'consultant'].map((tab) => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
@@ -781,6 +782,23 @@ const SeedOfDoubtPlan = () => {
                   </tbody>
                 </table>
               </div>
+            </div>
+          </div>
+        )}
+
+        {/* WHAT: AI Distribution Consultant tab — embedded agent chat */}
+        {/* WHY: Filmmakers can get personalized distribution advice right from their marketing plan */}
+        {activeTab === 'consultant' && (
+          <div className="space-y-6">
+            <div className="bg-slate-800/50 p-6 rounded-lg border border-purple-500/30">
+              <div className="flex items-center gap-3 mb-4">
+                <Bot className="w-6 h-6 text-purple-400" />
+                <div>
+                  <h2 className="text-2xl font-bold">Distribution Consultant</h2>
+                  <p className="text-gray-400 text-sm">AI-powered indie film distribution expert — ask anything about getting your film to market</p>
+                </div>
+              </div>
+              <DistributionConsultantChat />
             </div>
           </div>
         )}
