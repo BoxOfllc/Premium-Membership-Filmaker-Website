@@ -701,7 +701,7 @@ Make it professional, compelling, and tailored for ${outreachType} purposes. Inc
                 )}
               </CardContent>
             </Card>
-          </div>
+          </div>}
         </div>
       </div>
     </div>
