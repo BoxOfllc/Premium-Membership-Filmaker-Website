@@ -1,13 +1,15 @@
 // WHAT: Form to create or edit a drip campaign with its email sequence
 // WHY: Lets the filmmaker define campaign trigger, audience filters, and the ordered email steps
+//      Now includes AI autofill to generate a full campaign draft from a description
 
 import React, { useState } from 'react';
+import { base44 } from '@/api/base44Client';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Loader2, Save } from 'lucide-react';
+import { Plus, Loader2, Save, Sparkles } from 'lucide-react';
 import DripEmailEditor from './DripEmailEditor';
 
 const DEFAULT_EMAIL = { step: 1, delay_hours: 0, subject: '', body: '' };
@@ -28,6 +30,40 @@ export default function DripCampaignForm({ campaign, onSave, onCancel }) {
   });
 
   const [isSaving, setIsSaving] = useState(false);
+  const [isAiGenerating, setIsAiGenerating] = useState(false);
+
+  // WHAT: Call AI backend to generate a full campaign draft
+  // WHY: Saves filmmakers time — AI suggests email sequence based on campaign description
+  const handleAiGenerate = async () => {
+    setIsAiGenerating(true);
+    try {
+      const res = await base44.functions.invoke('generateDripContent', {
+        mode: 'full_campaign',
+        campaign_name: form.name || '',
+        description: form.description || '',
+        trigger: form.trigger,
+        num_steps: form.emails.length > 1 ? form.emails.length : 3
+      });
+      const data = res.data;
+      if (data?.emails?.length > 0) {
+        setForm(prev => ({
+          ...prev,
+          name: prev.name || data.campaign_name || prev.name,
+          description: prev.description || data.description || prev.description,
+          emails: data.emails.map((e, i) => ({
+            step: i + 1,
+            delay_hours: e.delay_hours || 0,
+            subject: e.subject || '',
+            body: e.body || ''
+          }))
+        }));
+      }
+    } catch (err) {
+      alert('AI generation failed: ' + (err.message || 'Unknown error'));
+    } finally {
+      setIsAiGenerating(false);
+    }
+  };
 
   const handleEmailChange = (index, updatedEmail) => {
     const newEmails = [...form.emails];
@@ -119,9 +155,24 @@ export default function DripCampaignForm({ campaign, onSave, onCancel }) {
         <Textarea
           value={form.description}
           onChange={(e) => setForm({ ...form, description: e.target.value })}
-          placeholder="Internal notes about this campaign's purpose..."
+          placeholder="Describe the campaign purpose and the AI will generate email content... e.g., 'Re-engage fans who haven't opened an email in 30 days with exclusive behind-the-scenes content'"
           className="bg-zinc-800 border-zinc-700 text-white h-20"
         />
+        {/* WHAT: AI generate button — creates a full draft from the description above */}
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={handleAiGenerate}
+          disabled={isAiGenerating}
+          className="mt-2 border-purple-500/50 text-purple-300 hover:bg-purple-900/30 hover:text-purple-200"
+        >
+          {isAiGenerating ? (
+            <><Loader2 className="w-3.5 h-3.5 mr-2 animate-spin" /> Generating with AI...</>
+          ) : (
+            <><Sparkles className="w-3.5 h-3.5 mr-2" /> Generate Campaign with AI</>
+          )}
+        </Button>
       </div>
 
       {/* Patron Level Filters */}
@@ -169,6 +220,8 @@ export default function DripCampaignForm({ campaign, onSave, onCancel }) {
               onChange={handleEmailChange}
               onRemove={removeEmail}
               canRemove={form.emails.length > 1}
+              campaignDescription={form.description}
+              totalSteps={form.emails.length}
             />
           ))}
         </div>

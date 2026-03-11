@@ -1,11 +1,13 @@
 // WHAT: Editor for a single email step in a drip campaign sequence
 // WHY: Extracted from the campaign form so each step is a focused, manageable component
+//      Now includes AI regeneration buttons for subject and body individually
 
-import React from 'react';
+import React, { useState } from 'react';
+import { base44 } from '@/api/base44Client';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Trash2, GripVertical } from 'lucide-react';
+import { Trash2, GripVertical, Sparkles, Loader2 } from 'lucide-react';
 import ReactQuill from 'react-quill';
 
 const quillModules = {
@@ -18,9 +20,32 @@ const quillModules = {
   ]
 };
 
-export default function DripEmailEditor({ email, index, onChange, onRemove, canRemove }) {
+export default function DripEmailEditor({ email, index, onChange, onRemove, canRemove, campaignDescription, totalSteps }) {
+  const [isRegenerating, setIsRegenerating] = useState(false);
+
   const update = (field, value) => {
     onChange(index, { ...email, [field]: value });
+  };
+
+  // WHAT: Call AI to regenerate this single email's subject + body
+  // WHY: Lets the filmmaker iterate on individual steps without regenerating the whole campaign
+  const handleRegenerate = async () => {
+    setIsRegenerating(true);
+    try {
+      const res = await base44.functions.invoke('generateDripContent', {
+        mode: 'single_email',
+        description: campaignDescription || '',
+        step_index: email.step,
+        total_steps: totalSteps || 3,
+        step_context: `Current subject: ${email.subject}`
+      });
+      if (res.data?.subject) update('subject', res.data.subject);
+      if (res.data?.body) update('body', res.data.body);
+    } catch (err) {
+      console.error('Failed to regenerate email:', err);
+    } finally {
+      setIsRegenerating(false);
+    }
   };
 
   return (
@@ -30,17 +55,35 @@ export default function DripEmailEditor({ email, index, onChange, onRemove, canR
           <GripVertical className="w-4 h-4 text-zinc-600" />
           <span className="text-sm font-medium text-zinc-300">Step {email.step}</span>
         </div>
-        {canRemove && (
+        <div className="flex items-center gap-1">
+          {/* WHAT: AI regenerate button for this individual email step */}
           <Button
             type="button"
             variant="ghost"
-            size="icon"
-            onClick={() => onRemove(index)}
-            className="h-7 w-7 text-zinc-500 hover:text-red-400"
+            size="sm"
+            onClick={handleRegenerate}
+            disabled={isRegenerating}
+            className="h-7 text-purple-400 hover:text-purple-300 hover:bg-purple-900/30 text-xs gap-1"
           >
-            <Trash2 className="w-3.5 h-3.5" />
+            {isRegenerating ? (
+              <Loader2 className="w-3 h-3 animate-spin" />
+            ) : (
+              <Sparkles className="w-3 h-3" />
+            )}
+            {isRegenerating ? 'Generating...' : 'AI Rewrite'}
           </Button>
-        )}
+          {canRemove && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              onClick={() => onRemove(index)}
+              className="h-7 w-7 text-zinc-500 hover:text-red-400"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+            </Button>
+          )}
+        </div>
       </div>
 
       <div className="grid md:grid-cols-2 gap-3">
