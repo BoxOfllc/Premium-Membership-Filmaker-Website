@@ -104,12 +104,45 @@ Deno.serve(async (req) => {
             return Response.json({ error: 'Failed to write data to spreadsheet', details: err }, { status: 500 });
         }
 
+        // WHAT: Automatically share the sheet with the filmmaker's email (reader + copy access)
+        // WHY: The sheet is owned by the BLOXoffice Google account (whoever authorized the connector).
+        //      We give the filmmaker read-only access so they can view and copy but not alter the master.
+        //      The filmmaker_email SiteSettings key is the only config change needed per filmmaker deployment.
+        let sharedWith = null;
+        try {
+            const emailSetting = await base44.asServiceRole.entities.SiteSettings.filter({ setting_key: 'filmmaker_email' });
+            const filmmakerEmail = emailSetting.length > 0 ? emailSetting[0].value : null;
+
+            if (filmmakerEmail) {
+                // WHAT: Use the Drive API to add a reader permission for the filmmaker's email
+                // WHY: drive.file scope (already authorized) grants permission management on files we created
+                const shareRes = await fetch(`https://www.googleapis.com/drive/v3/files/${spreadsheetId}/permissions`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${accessToken}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        role: 'reader',       // WHAT: Read-only — filmmaker cannot edit the master sheet
+                        type: 'user',
+                        emailAddress: filmmakerEmail,
+                        // WHAT: sendNotificationEmail = true so filmmaker gets a Google Drive share email
+                        sendNotificationEmail: true
+                    })
+                });
+                if (shareRes.ok) sharedWith = filmmakerEmail;
+            }
+        } catch { /* non-fatal — sheet was still created successfully */ }
+
         return Response.json({
             success: true,
             spreadsheet_url: spreadsheetUrl,
             spreadsheet_id: spreadsheetId,
             rows_written: rows.length,
-            message: 'Waterfall data exported to Google Sheets successfully'
+            shared_with: sharedWith,
+            message: sharedWith
+                ? `Waterfall data exported and shared with ${sharedWith}`
+                : 'Waterfall data exported to Google Sheets successfully'
         });
 
     } catch (error) {
