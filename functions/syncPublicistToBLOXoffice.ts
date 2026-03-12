@@ -1,8 +1,8 @@
 // WHAT: Pushes locally-created publicist assets to the BLOXoffice filmmaker dashboard
 // WHY: Filmmakers create marketing content on their site and need it available on BLOXoffice too
 //      Uses the standard BLOXoffice API pattern (Bearer auth, environment toggle, JSON.parse fallback)
-// NOTE: BLOXoffice endpoint "syncPublicistAssets" does NOT exist yet — this function is ready
-//       for when BLOXoffice builds the matching receiver. Until then, it returns a clear status message.
+// AUTH: Admin only
+// SDK: @base44/sdk@0.8.20
 
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.20';
 
@@ -50,14 +50,16 @@ Deno.serve(async (req) => {
         }
 
         // WHAT: Format assets for the BLOXoffice API payload
-        // WHY: BLOXoffice may expect a different shape — this mapping layer keeps it clean
+        // WHY: BLOXoffice uses external_sync_id (not local_id) for deduplication —
+        //      this ensures updates don't create duplicates on their platform
         const payload = {
             movie_id: movieId,
             assets: assets.map(a => ({
-                local_id: a.id,
+                external_sync_id: a.id,          // Renamed from local_id — BLOXoffice uses this for dedup
                 asset_type: a.asset_type,
                 title: a.title,
                 content: a.content,
+                content_format: a.metadata?.content_format || 'html',  // BLOXoffice API requires format
                 source: 'filmmaker_site',
                 created_date: a.created_date,
                 metadata: a.metadata || {}
@@ -66,8 +68,6 @@ Deno.serve(async (req) => {
 
         // WHAT: Call the BLOXoffice syncPublicistAssets endpoint
         // WHY: This is the push direction — sending our local assets to BLOXoffice
-        // NOTE: This endpoint does NOT exist on BLOXoffice yet — will return an error
-        //       until BLOXoffice builds the matching receiver
         const response = await fetch('https://bloxoffice.net/functions/syncPublicistAssets', {
             method: 'POST',
             headers: {
@@ -84,8 +84,6 @@ Deno.serve(async (req) => {
         try { parsed = JSON.parse(bodyText); } catch {}
 
         if (!response.ok) {
-            // WHAT: Return structured error so the UI can show a helpful message
-            // WHY: If BLOXoffice endpoint doesn't exist yet, we want a clear explanation
             return Response.json({
                 success: false,
                 error: parsed?.error || `BLOXoffice returned ${response.status}`,

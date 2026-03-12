@@ -1,8 +1,9 @@
 // WHAT: Pulls publicist assets from the BLOXoffice filmmaker dashboard into this site
 // WHY: Filmmakers may create marketing content on BLOXoffice and want it available here too
 //      This is the "pull" direction — importing from BLOXoffice to local
-// NOTE: BLOXoffice endpoint "getPublicistAssets" does NOT exist yet — this function is ready
-//       for when BLOXoffice builds the matching provider. Until then, it returns a clear status message.
+//      Now supports asset_type, limit, and offset filters for granular pulling
+// AUTH: Admin only
+// SDK: @base44/sdk@0.8.20
 
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.20';
 
@@ -16,6 +17,11 @@ Deno.serve(async (req) => {
         if (!user || user.role !== 'admin') {
             return Response.json({ error: 'Forbidden: Admin access required' }, { status: 403 });
         }
+
+        // WHAT: Parse optional filter parameters from the frontend request
+        // WHY: BLOXoffice supports asset_type, limit, offset for pagination and filtering
+        const body = await req.json().catch(() => ({}));
+        const { asset_type, limit, offset } = body;
 
         // WHAT: Get environment-appropriate BLOXoffice API key
         const settings = await base44.asServiceRole.entities.SiteSettings.filter({
@@ -41,16 +47,21 @@ Deno.serve(async (req) => {
             }, { status: 400 });
         }
 
+        // WHAT: Build the request body — include optional filters if provided
+        // WHY: Allows the frontend to pull only specific asset types, or paginate large lists
+        const requestBody = { movie_id: movieId };
+        if (asset_type) requestBody.asset_type = asset_type;
+        if (limit) requestBody.limit = limit;
+        if (offset) requestBody.offset = offset;
+
         // WHAT: Call the BLOXoffice getPublicistAssets endpoint
-        // WHY: This fetches any publicist content created on the BLOXoffice filmmaker dashboard
-        // NOTE: This endpoint does NOT exist on BLOXoffice yet
         const response = await fetch('https://bloxoffice.net/functions/getPublicistAssets', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
                 'Authorization': `Bearer ${apiKey}`
             },
-            body: JSON.stringify({ movie_id: movieId })
+            body: JSON.stringify(requestBody)
         });
 
         // WHAT: Handle BLOXoffice response — they may return text/plain for valid JSON
@@ -77,7 +88,8 @@ Deno.serve(async (req) => {
             success: true,
             assets: remoteAssets,
             count: remoteAssets.length,
-            environment
+            environment,
+            filters_applied: { asset_type, limit, offset }
         });
 
     } catch (error) {
