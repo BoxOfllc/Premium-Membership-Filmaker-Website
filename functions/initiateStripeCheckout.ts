@@ -64,7 +64,10 @@ Deno.serve(async (req) => {
       }, { status: 400 });
     }
 
-    const requestOrigin = req.headers.get('origin') || 'https://www.seedofdoubtmovie.com';
+    // WHAT: Use the validated origin, falling back to the canonical URL from SiteSettings
+    // WHY: The hardcoded fallback was filmmaker-specific — this makes it template-safe
+    //      allowedOrigins was already fetched above for the origin check
+    const requestOrigin = req.headers.get('origin') || allowedOrigins[0] || '';
 
     const session = await stripe.checkout.sessions.create({
       line_items: [

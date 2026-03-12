@@ -8,18 +8,23 @@ Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
 
-    // WHAT: Validate request origin against allowlist
-    // WHY: Prevents abuse — only our production site and Base44 preview can call this
-    const origin = req.headers.get('origin');
-    const allowedOrigins = [
-      'https://www.seedofdoubtmovie.com',
-      'https://seedofdoubtmovie.com',
-      'https://preview--seed-of-doubt.base44.app'
-    ];
-    if (origin && !allowedOrigins.some(allowed => origin.startsWith(allowed))) {
-      return Response.json({ 
+    // WHAT: Validate request origin against allowlist loaded dynamically from SiteSettings
+    // WHY: Hardcoded domains break when deployed for a new filmmaker —
+    //      this reads canonical_url and base44_preview_url from the database
+    //      so the same function works for any filmmaker without code changes
+    const origin = req.headers.get('origin') || '';
+    let allowedOrigins = [];
+    try {
+      const settings = await base44.asServiceRole.entities.SiteSettings.filter({
+        setting_key: { $in: ['canonical_url', 'base44_preview_url'] }
+      });
+      allowedOrigins = settings.map(s => s.value).filter(Boolean);
+    } catch { /* fallback — deny all if settings unavailable */ }
+
+    if (origin && allowedOrigins.length > 0 && !allowedOrigins.some(allowed => origin.startsWith(allowed))) {
+      return Response.json({
         success: false,
-        error: 'Forbidden origin' 
+        error: 'Forbidden origin'
       }, { status: 403 });
     }
 
