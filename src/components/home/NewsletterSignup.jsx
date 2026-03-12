@@ -17,27 +17,18 @@ export default function NewsletterSignup() {
     setStatus('loading');
     
     try {
-      // Check if email already exists
-      const existing = await base44.entities.Fan.filter({ email: email.toLowerCase() });
-      
-      if (existing.length === 0) {
-        await base44.entities.Fan.create({
-          email: email.toLowerCase(),
-          name: name || null,
-          source: 'website',
-          patron_level: 'subscriber',
-          is_subscribed: true
-        });
+      // WHAT: Route fan creation through the registerFan backend function
+      // WHY: Fan entity now requires admin RLS on create. The backend function
+      //      enforces a strict field allowlist so callers cannot spoof patron_level,
+      //      engagement_score, donation_amount, or any other system-controlled field.
+      //      Deduplication is also handled server-side.
+      const response = await base44.functions.invoke('registerFan', {
+        email: email.toLowerCase(),
+        name: name || null
+      });
 
-        // Send notification email via backend function
-        try {
-          await base44.functions.invoke('sendNewsletterNotification', {
-            email: email.toLowerCase(),
-            name: name || null
-          });
-        } catch (emailError) {
-          console.error('Failed to send notification email:', emailError);
-        }
+      if (!response.data?.success) {
+        throw new Error(response.data?.error || 'Registration failed');
       }
       
       setStatus('success');
