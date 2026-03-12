@@ -3,7 +3,7 @@
 // AUTH: Admin only — filmmaker manages their own Stripe product catalog
 
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.20';
-import Stripe from 'npm:stripe@14.10.0';
+import Stripe from 'npm:stripe@17.5.0';
 
 Deno.serve(async (req) => {
   const stripeSecretKey = Deno.env.get('STRIPE_SECRET_KEY');
@@ -13,7 +13,7 @@ Deno.serve(async (req) => {
   }
 
   const stripe = new Stripe(stripeSecretKey, {
-    apiVersion: '2023-10-16',
+    apiVersion: '2024-12-18.acacia',
   });
 
   try {

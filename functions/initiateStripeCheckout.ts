@@ -3,7 +3,7 @@
 // AUTH: Public function with origin whitelisting — no user auth required
 
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.20';
-import Stripe from 'npm:stripe@14.10.0';
+import Stripe from 'npm:stripe@17.5.0';
 
 Deno.serve(async (req) => {
   const stripeSecretKey = Deno.env.get('STRIPE_SECRET_KEY');
@@ -16,7 +16,7 @@ Deno.serve(async (req) => {
   }
 
   const stripe = new Stripe(stripeSecretKey, {
-    apiVersion: '2023-10-16',
+    apiVersion: '2024-12-18.acacia',
   });
 
   try {
@@ -24,10 +24,12 @@ Deno.serve(async (req) => {
 
     // Validate origin to prevent abuse
     const origin = req.headers.get('origin');
-    // WHAT: Origin allowlist — production domains + Base44 preview
-    // WHY: Prevents unauthorized sites from initiating Stripe checkouts
-    const allowedOrigins = ['https://www.seedofdoubtmovie.com', 'https://seedofdoubtmovie.com', 'https://preview--seed-of-doubt.base44.app'];
-    if (origin && !allowedOrigins.some(allowed => origin.startsWith(allowed))) {
+    // WHAT: Origin allowlist loaded from SiteSettings — never hardcoded
+    // WHY: Template must work for any filmmaker — each has a different domain
+    const canonicalArr = await base44.asServiceRole.entities.SiteSettings.filter({ setting_key: 'canonical_url' }).catch(() => []);
+    const previewArr = await base44.asServiceRole.entities.SiteSettings.filter({ setting_key: 'base44_preview_url' }).catch(() => []);
+    const allowedOrigins = [canonicalArr[0]?.value, previewArr[0]?.value].filter(Boolean);
+    if (origin && allowedOrigins.length > 0 && !allowedOrigins.some(allowed => origin.startsWith(allowed))) {
       return Response.json({ 
         success: false,
         error: 'Forbidden origin' 

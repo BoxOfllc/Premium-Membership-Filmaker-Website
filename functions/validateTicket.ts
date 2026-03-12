@@ -6,11 +6,16 @@
 Deno.serve(async (req) => {
   // WHAT: Origin validation — restrict to known domains only
   // WHY: Prevents unauthorized sites from validating tickets
+  // WHY: Loaded from SiteSettings instead of hardcoded — template must work for any filmmaker
+  // NOTE: We import createClientFromRequest here specifically to read SiteSettings for the allowlist
+  const { createClientFromRequest: createClient } = await import('npm:@base44/sdk@0.8.20');
+  const b44 = createClient(req);
+  const canonicalArr = await b44.asServiceRole.entities.SiteSettings.filter({ setting_key: 'canonical_url' }).catch(() => []);
+  const previewArr = await b44.asServiceRole.entities.SiteSettings.filter({ setting_key: 'base44_preview_url' }).catch(() => []);
   const allowedOrigins = [
-    'https://www.seedofdoubtmovie.com',
-    'https://seedofdoubtmovie.com',
-    'https://preview--seed-of-doubt.base44.app'
-  ];
+    canonicalArr[0]?.value,
+    previewArr[0]?.value
+  ].filter(Boolean);
   const requestOrigin = req.headers.get('origin') || '';
   const validOrigin = allowedOrigins.some(allowed => requestOrigin.startsWith(allowed));
 
