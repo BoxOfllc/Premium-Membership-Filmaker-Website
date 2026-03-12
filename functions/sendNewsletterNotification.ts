@@ -7,15 +7,16 @@ Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
     
-    // WHAT: Validate request origin against allowlist
-    // WHY: Prevents spam signups — only our production site and Base44 preview can call this
+    // WHAT: Validate request origin against allowlist loaded from SiteSettings
+    // WHY: Hardcoding domain names breaks the template for other filmmakers —
+    //      each filmmaker has a different domain. SiteSettings is the right place for this.
     const origin = req.headers.get('origin');
-    const allowedOrigins = [
-      'https://www.seedofdoubtmovie.com',
-      'https://seedofdoubtmovie.com',
-      'https://preview--seed-of-doubt.base44.app'
-    ];
-    if (origin && !allowedOrigins.some(allowed => origin.startsWith(allowed))) {
+    const canonicalSettings = await base44.asServiceRole.entities.SiteSettings.filter({ setting_key: 'canonical_url' });
+    const previewSettings = await base44.asServiceRole.entities.SiteSettings.filter({ setting_key: 'base44_preview_url' });
+    const canonicalUrl = canonicalSettings.length > 0 ? canonicalSettings[0].value : '';
+    const previewUrl = previewSettings.length > 0 ? previewSettings[0].value : '';
+    const allowedOrigins = [canonicalUrl, previewUrl].filter(Boolean);
+    if (origin && allowedOrigins.length > 0 && !allowedOrigins.some(allowed => origin.startsWith(allowed))) {
       return Response.json({ error: 'Forbidden' }, { status: 403 });
     }
 
@@ -30,13 +31,26 @@ Deno.serve(async (req) => {
       setting_key: 'notification_email'
     });
     
-    const notificationEmail = notificationSettings && notificationSettings.length > 0 
-      ? notificationSettings[0].value 
-      : 'notifications@seedofdoubtmovie.com';
+    // WHAT: Fall back to admin email from SiteSettings if no dedicated notification email set
+    // WHY: Never hardcode a film-specific email — template must work for any filmmaker
+    const adminEmailSettings = notificationSettings && notificationSettings.length === 0
+      ? await base44.asServiceRole.entities.SiteSettings.filter({ setting_key: 'admin_email' })
+      : [];
+    const notificationEmail = notificationSettings && notificationSettings.length > 0
+      ? notificationSettings[0].value
+      : adminEmailSettings.length > 0 ? adminEmailSettings[0].value : '';
 
     // Send notification email
+    if (!notificationEmail) {
+      return Response.json({ success: true, message: 'Signup recorded — no notification email configured' });
+    }
+
+    // WHAT: Pull site title for email sender name — never hardcode film names
+    const siteTitleSettings = await base44.asServiceRole.entities.SiteSettings.filter({ setting_key: 'site_title' });
+    const senderName = siteTitleSettings.length > 0 ? siteTitleSettings[0].value : 'BLOXoffice Film';
+
     await base44.integrations.Core.SendEmail({
-      from_name: 'Seed of Doubt',
+      from_name: senderName,
       to: notificationEmail,
       subject: 'New Inner Circle Signup',
       body: `<p><strong>New subscriber to the Inner Circle:</strong></p>
