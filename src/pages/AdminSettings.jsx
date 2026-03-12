@@ -84,10 +84,14 @@ export default function AdminSettings() {
             await base44.entities.SiteSettings.update(existing.id, { value });
           }
         } else if (value) {
+          // WHAT: Pass is_public explicitly so the RLS rule works correctly from day one
+          // WHY: Schema default of true may not apply if the platform omits the field —
+          //      explicit is safer and ensures sensitive keys stay private
           await base44.entities.SiteSettings.create({
             setting_key: config.key,
             value: value,
-            description: config.description
+            description: config.description,
+            is_public: config.is_public !== false // WHAT: Defaults to true unless explicitly set to false
           });
         }
       }
