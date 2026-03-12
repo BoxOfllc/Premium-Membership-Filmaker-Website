@@ -34,7 +34,7 @@ function ExportButton({ label, description, functionName, icon: Icon }) {
     <div className="flex flex-col gap-3 p-4 bg-zinc-800/50 rounded-lg border border-zinc-700">
       <div className="flex items-start justify-between gap-4">
         <div className="flex items-start gap-3">
-          <Icon className="w-5 h-5 text-green-400 mt-0.5 flex-shrink-0" />
+          {Icon && <Icon className="w-5 h-5 text-green-400 mt-0.5 flex-shrink-0" />}
           <div>
             <p className="text-white text-sm font-medium">{label}</p>
             <p className="text-zinc-500 text-xs mt-0.5">{description}</p>
