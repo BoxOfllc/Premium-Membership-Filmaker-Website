@@ -18,6 +18,7 @@ import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContai
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import MerchandiseSalesPanel from '../components/admin/MerchandiseSalesPanel';
 import RevenueDistributionPanel from '../components/admin/RevenueDistributionPanel';
+import GoogleSheetsExportPanel from '../components/admin/GoogleSheetsExportPanel';
 
 function RevenueGuideSection() {
   const [openFaq, setOpenFaq] = useState(null);
@@ -279,6 +280,10 @@ export default function AdminRevenueAnalytics() {
               <ArrowDownToLine className="w-4 h-4 mr-2" />
               Revenue Distribution
             </TabsTrigger>
+            <TabsTrigger value="sheets" className="data-[state=active]:bg-zinc-800">
+              <Download className="w-4 h-4 mr-2" />
+              Google Sheets
+            </TabsTrigger>
             <TabsTrigger value="guide" className="data-[state=active]:bg-zinc-800">
               <BookOpen className="w-4 h-4 mr-2" />
               Setup & FAQ
@@ -291,6 +296,10 @@ export default function AdminRevenueAnalytics() {
 
           <TabsContent value="distribution" className="mt-6">
             <RevenueDistributionPanel />
+          </TabsContent>
+
+          <TabsContent value="sheets" className="mt-6">
+            <GoogleSheetsExportPanel />
           </TabsContent>
 
           <TabsContent value="guide" className="mt-6">
