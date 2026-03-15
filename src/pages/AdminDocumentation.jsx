@@ -22,6 +22,7 @@ export default function AdminDocumentation() {
 
   const tabs = [
     { key: 'onboarding', label: 'Onboarding Guide', icon: Rocket },
+    { key: 'changelog', label: 'Changelog', icon: GitCommit },
     { key: 'architecture', label: 'Architecture', icon: Box },
     { key: 'features', label: 'Features & Workflows', icon: Workflow },
     { key: 'status', label: 'Feature Status', icon: CheckCircle2 },
