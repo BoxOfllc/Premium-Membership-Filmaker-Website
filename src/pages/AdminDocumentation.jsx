@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { 
   ArrowLeft, BookOpen, Box, Workflow, CheckCircle2, Code, 
-  Settings, Search, Zap, ExternalLink, Rocket
+  Settings, Search, Zap, ExternalLink, Rocket, GitCommit
 } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
