@@ -20,6 +20,7 @@ export default function AdminDocumentation() {
   const [activeTab, setActiveTab] = useState('architecture');
 
   const tabs = [
+    { key: 'onboarding', label: 'Onboarding Guide', icon: Rocket },
     { key: 'architecture', label: 'Architecture', icon: Box },
     { key: 'features', label: 'Features & Workflows', icon: Workflow },
     { key: 'status', label: 'Feature Status', icon: CheckCircle2 },
