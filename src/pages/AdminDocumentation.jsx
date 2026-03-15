@@ -15,6 +15,7 @@ import DocStatus from '../components/docs/DocStatus';
 import DocTechnical from '../components/docs/DocTechnical';
 import DocOperations from '../components/docs/DocOperations';
 import DocOnboarding from '../components/docs/DocOnboarding';
+import DocChangelog from '../components/docs/DocChangelog';
 
 export default function AdminDocumentation() {
   const [activeTab, setActiveTab] = useState('architecture');
