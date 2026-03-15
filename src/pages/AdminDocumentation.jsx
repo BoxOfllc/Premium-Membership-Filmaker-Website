@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { 
   ArrowLeft, BookOpen, Box, Workflow, CheckCircle2, Code, 
-  Settings, Search, Zap, ExternalLink, Rocket, GitCommit
+  Settings, Search, Zap, ExternalLink
 } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,15 +14,11 @@ import DocFeatures from '../components/docs/DocFeatures';
 import DocStatus from '../components/docs/DocStatus';
 import DocTechnical from '../components/docs/DocTechnical';
 import DocOperations from '../components/docs/DocOperations';
-import DocOnboarding from '../components/docs/DocOnboarding';
-import DocChangelog from '../components/docs/DocChangelog';
 
 export default function AdminDocumentation() {
   const [activeTab, setActiveTab] = useState('architecture');
 
   const tabs = [
-    { key: 'onboarding', label: 'Onboarding Guide', icon: Rocket },
-    { key: 'changelog', label: 'Changelog', icon: GitCommit },
     { key: 'architecture', label: 'Architecture', icon: Box },
     { key: 'features', label: 'Features & Workflows', icon: Workflow },
     { key: 'status', label: 'Feature Status', icon: CheckCircle2 },
@@ -85,8 +81,6 @@ export default function AdminDocumentation() {
             })}
           </TabsList>
 
-          <TabsContent value="onboarding"><DocOnboarding /></TabsContent>
-          <TabsContent value="changelog"><DocChangelog /></TabsContent>
           <TabsContent value="architecture"><DocArchitecture /></TabsContent>
           <TabsContent value="features"><DocFeatures /></TabsContent>
           <TabsContent value="status"><DocStatus /></TabsContent>
