@@ -83,6 +83,7 @@ export default function AdminDocumentation() {
             })}
           </TabsList>
 
+          <TabsContent value="onboarding"><DocOnboarding /></TabsContent>
           <TabsContent value="architecture"><DocArchitecture /></TabsContent>
           <TabsContent value="features"><DocFeatures /></TabsContent>
           <TabsContent value="status"><DocStatus /></TabsContent>
