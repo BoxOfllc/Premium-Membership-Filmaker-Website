@@ -387,7 +387,7 @@ export default function DocOperations() {
           },
           {
             title: "Bug Report Button Not Visible",
-            text: "Button visibility depends on external ILS API check (ils.base44.app/api/functions/getBugReportStatus). If ILS is down, button won't show. Check Layout.js for the fetch call."
+            text: "Button is controlled by SiteSettings record bug_report_enabled = 'true'. Check: (1) the record exists and is set to 'true', (2) is_public is true on that record so the layout can read it, (3) you are on a public-facing page (not an admin page)."
           },
           {
             title: "CSV Import Fails",
