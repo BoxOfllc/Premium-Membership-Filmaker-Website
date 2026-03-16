@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { 
   ArrowLeft, BookOpen, Box, Workflow, CheckCircle2, Code, 
-  Settings, Search, Zap, ExternalLink
+  Settings, Search, Zap, ExternalLink, History
 } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -27,7 +27,7 @@ export default function AdminDocumentation() {
     { key: 'status', label: 'Feature Status', icon: CheckCircle2 },
     { key: 'technical', label: 'Technical', icon: Code },
     { key: 'operations', label: 'Operations', icon: Settings },
-    { key: 'changelog', label: 'Changelog', icon: Search },
+    { key: 'changelog', label: 'Changelog', icon: History },
   ];
 
   const quickLinks = [
