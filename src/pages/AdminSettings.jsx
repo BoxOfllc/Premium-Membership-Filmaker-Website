@@ -246,6 +246,11 @@ export default function AdminSettings() {
               </CardContent>
             </Card>
 
+            {/* Access Management — Invite filmmakers and collaborators */}
+            <div className="mt-6">
+              <InviteUserPanel />
+            </div>
+
             {/* Preview Note */}
             <Card className="mt-6 bg-zinc-900/50 border-zinc-800">
               <CardContent className="p-6">
