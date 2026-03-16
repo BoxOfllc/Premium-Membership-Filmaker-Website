@@ -21,11 +21,13 @@ export default function AdminDocumentation() {
   const [activeTab, setActiveTab] = useState('architecture');
 
   const tabs = [
+    { key: 'onboarding', label: 'Onboarding', icon: Zap },
     { key: 'architecture', label: 'Architecture', icon: Box },
     { key: 'features', label: 'Features & Workflows', icon: Workflow },
     { key: 'status', label: 'Feature Status', icon: CheckCircle2 },
     { key: 'technical', label: 'Technical', icon: Code },
     { key: 'operations', label: 'Operations', icon: Settings },
+    { key: 'changelog', label: 'Changelog', icon: Search },
   ];
 
   const quickLinks = [
@@ -83,11 +85,13 @@ export default function AdminDocumentation() {
             })}
           </TabsList>
 
+          <TabsContent value="onboarding"><DocOnboarding /></TabsContent>
           <TabsContent value="architecture"><DocArchitecture /></TabsContent>
           <TabsContent value="features"><DocFeatures /></TabsContent>
           <TabsContent value="status"><DocStatus /></TabsContent>
           <TabsContent value="technical"><DocTechnical /></TabsContent>
           <TabsContent value="operations"><DocOperations /></TabsContent>
+          <TabsContent value="changelog"><DocChangelog /></TabsContent>
         </Tabs>
 
         {/* Quick Links */}
