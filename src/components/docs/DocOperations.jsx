@@ -1,9 +1,270 @@
-import React from 'react';
+import React, { useState } from 'react';
 import DocSection from './DocSection';
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { CheckCircle2, Circle, ClipboardCopy, Check } from 'lucide-react';
+
+// WHAT: Step-by-step clone + deployment guide rendered as an interactive checklist
+// WHY: Every new filmmaker site deployment follows this exact sequence. Having it
+//      as a clickable checklist means the deploying developer can track progress
+//      and never skip a critical step.
+const DEPLOY_PHASES = [
+  {
+    phase: "Phase 0 — Pre-Flight (Before You Touch Base44)",
+    color: "text-yellow-400",
+    border: "border-yellow-900/40",
+    steps: [
+      { id: "p0_1", text: "Confirm the source app (Seed of Doubt) is in a known-good, fully-tested state before cloning." },
+      { id: "p0_2", text: "Gather all required credentials from the new filmmaker: Stripe account access, BLOXoffice co-op API key, domain registrar access." },
+      { id: "p0_3", text: "Confirm the new filmmaker has completed BLOXoffice Stripe Connect onboarding (90/10 split)." },
+      { id: "p0_4", text: "Decide the new app's subdomain or custom domain (e.g., mynewfilm.com) before starting." },
+    ]
+  },
+  {
+    phase: "Phase 1 — Clone the App in Base44",
+    color: "text-blue-400",
+    border: "border-blue-900/40",
+    steps: [
+      { id: "p1_1", text: "Log in to base44.com as the BLOXoffice admin account (the account that owns the Seed of Doubt app)." },
+      { id: "p1_2", text: "Open the Seed of Doubt app → click the app name in the top nav → select 'Duplicate App' (or use the Apps dashboard → three-dot menu → Duplicate)." },
+      { id: "p1_3", text: "Name the new app clearly: e.g., 'MyFilmTitle — Filmmaker Site'. This name is internal only." },
+      { id: "p1_4", text: "Wait for duplication to complete (~30–60 seconds). The new app will appear in your Base44 apps list." },
+      { id: "p1_5", text: "Open the new app. Verify all pages, components, entities, and functions are present — spot-check AdminDashboard, Home, and a backend function." },
+      { id: "p1_6", text: "IMPORTANT: The new app starts with a COPY of Seed of Doubt's entity DATA (SiteSettings records, fans, transactions, etc). You must clear all film-specific data (see Phase 3)." },
+    ]
+  },
+  {
+    phase: "Phase 2 — Secrets & Environment Variables",
+    color: "text-orange-400",
+    border: "border-orange-900/40",
+    steps: [
+      { id: "p2_1", text: "In the new app: go to Dashboard → Settings → Environment Variables (Secrets)." },
+      { id: "p2_2", text: "Set STRIPE_SECRET_KEY → new filmmaker's Stripe secret key (NOT Seed of Doubt's key — this is their revenue!)." },
+      { id: "p2_3", text: "Set STRIPE_WEBHOOK_SECRET → new filmmaker's Stripe webhook signing secret." },
+      { id: "p2_4", text: "Set BLOXOFFICE_API_KEY → new filmmaker's BLOXoffice live API key." },
+      { id: "p2_5", text: "Set BLOXOFFICE_TEST_API_KEY → new filmmaker's BLOXoffice test API key." },
+      { id: "p2_6", text: "Set BLOXOFFICE_MOVIE_ID → the new film's BLOXoffice movie ID." },
+      { id: "p2_7", text: "Set BLOXOFFICE_BASE_URL → https://bloxoffice.net/functions/ (same for all deployments)." },
+      { id: "p2_8", text: "Set SHOPIFY_WEBHOOK_SECRET → new filmmaker's Shopify webhook secret (if using Shopify; otherwise skip)." },
+      { id: "p2_9", text: "Double-check: NONE of these should contain Seed of Doubt's values. Each filmmaker has their own keys." },
+    ]
+  },
+  {
+    phase: "Phase 3 — Clear Film-Specific Entity Data",
+    color: "text-red-400",
+    border: "border-red-900/40",
+    steps: [
+      { id: "p3_1", text: "⚠️ CRITICAL: The cloned app inherits ALL entity records from Seed of Doubt. You must wipe film-specific data before the new filmmaker's data goes in." },
+      { id: "p3_2", text: "Delete all SiteSettings records (they contain Seed of Doubt's film title, images, social links, etc.)." },
+      { id: "p3_3", text: "Delete all Fan records (these are Seed of Doubt's fans — GDPR/privacy risk if carried over)." },
+      { id: "p3_4", text: "Delete all Merchandise records (product IDs point to wrong Stripe/BLOXoffice products)." },
+      { id: "p3_5", text: "Delete all Transaction and RevenueDistributionLog records (financial data from the wrong film)." },
+      { id: "p3_6", text: "Delete all WaterfallTier records (these are Seed of Doubt's investors/recoupment structure)." },
+      { id: "p3_7", text: "Delete all MediaAsset records (wrong film's images and videos)." },
+      { id: "p3_8", text: "Delete all Newsletter, DripCampaign, and DripEnrollment records." },
+      { id: "p3_9", text: "Delete all SEO records (wrong film's meta tags)." },
+      { id: "p3_10", text: "Delete all PublicistAsset records (wrong film's marketing copy)." },
+      { id: "p3_11", text: "Delete all Screening records." },
+      { id: "p3_12", text: "Delete all BugReport records." },
+      { id: "p3_13", text: "Leave intact: DashboardConfig records (module layout is template-standard), ProductAttribute records (reusable)." },
+      { id: "p3_14", text: "Leave intact: All User records IF the same BLOXoffice admin will manage this app. Otherwise clear and re-invite." },
+    ]
+  },
+  {
+    phase: "Phase 4 — SiteSettings Population (New Film Content)",
+    color: "text-green-400",
+    border: "border-green-900/40",
+    steps: [
+      { id: "p4_1", text: "Go to Admin Settings in the new app. All fields will be blank — that's correct." },
+      { id: "p4_2", text: "Set bloxoffice_environment → 'test' (ALWAYS start in test mode)." },
+      { id: "p4_3", text: "Set film_title → new film's title." },
+      { id: "p4_4", text: "Set synopsis → new film's synopsis." },
+      { id: "p4_5", text: "Set hero_image_url → upload hero image via Admin Media first, then paste URL." },
+      { id: "p4_6", text: "Set bloxoffice_url → link to the new film on BLOXoffice." },
+      { id: "p4_7", text: "Set imdb_url, instagram_url, twitter_url, facebook_url, youtube_url → new film's social links." },
+      { id: "p4_8", text: "Set filmmaker_email → new filmmaker's email (mark is_public: false in the entity record directly)." },
+      { id: "p4_9", text: "Set bug_report_enabled → 'false' for now (enable once site is stable)." },
+      { id: "p4_10", text: "Leave shopify_enabled → 'false' unless Shopify is confirmed for this filmmaker." },
+    ]
+  },
+  {
+    phase: "Phase 5 — Custom Domain & Publish",
+    color: "text-purple-400",
+    border: "border-purple-900/40",
+    steps: [
+      { id: "p5_1", text: "In the new Base44 app: go to Settings → Custom Domain." },
+      { id: "p5_2", text: "Enter the new filmmaker's domain (e.g., mynewfilm.com)." },
+      { id: "p5_3", text: "Base44 will provide a CNAME or A record. Add this to the filmmaker's DNS (domain registrar: GoDaddy, Cloudflare, Namecheap, etc.)." },
+      { id: "p5_4", text: "DNS propagation typically takes 5–60 minutes. Use dnschecker.org to confirm propagation." },
+      { id: "p5_5", text: "Verify SSL certificate is provisioned automatically by Base44 after DNS resolves." },
+      { id: "p5_6", text: "Update origin allowlists in backend functions: registerFan and registerPreOrderInterest both check allowed origins — add the new domain to each function's ALLOWED_ORIGINS array." },
+      { id: "p5_7", text: "Update initiateStripeCheckout success_url and cancel_url to use the new domain." },
+    ]
+  },
+  {
+    phase: "Phase 6 — Stripe Webhook Registration",
+    color: "text-pink-400",
+    border: "border-pink-900/40",
+    steps: [
+      { id: "p6_1", text: "Log in to the new filmmaker's Stripe dashboard (stripe.com)." },
+      { id: "p6_2", text: "Go to Developers → Webhooks → Add Endpoint." },
+      { id: "p6_3", text: "Endpoint URL: find the syncStripeWebhook function URL in Base44 → Dashboard → Code → Functions → syncStripeWebhook → copy the endpoint URL." },
+      { id: "p6_4", text: "Select events to listen to: checkout.session.completed (minimum required)." },
+      { id: "p6_5", text: "Save the webhook. Stripe generates a 'Signing Secret' — copy it." },
+      { id: "p6_6", text: "Paste the Signing Secret as STRIPE_WEBHOOK_SECRET in the new app's Base44 secrets (replacing any placeholder)." },
+      { id: "p6_7", text: "Test: send a test event from Stripe → verify it appears in function logs and a Transaction record is created." },
+    ]
+  },
+  {
+    phase: "Phase 7 — Content Population & Test Run",
+    color: "text-cyan-400",
+    border: "border-cyan-900/40",
+    steps: [
+      { id: "p7_1", text: "Upload all media assets (key art, stills, poster) via Admin → Media. Mark key art as is_featured: true." },
+      { id: "p7_2", text: "Add trailers via Admin → Trailers (HLS .m3u8 stream URLs from TVStartup/Roku)." },
+      { id: "p7_3", text: "Add all ticket types and merchandise via Admin → Merchandise. Set correct prices." },
+      { id: "p7_4", text: "Sync merchandise to Stripe (Admin → Merchandise → Sync to Stripe) to generate Stripe product/price IDs." },
+      { id: "p7_5", text: "Configure Waterfall tiers (Admin → Waterfall). Set tier order, amounts, and recipient details for this film's deal structure." },
+      { id: "p7_6", text: "Configure SEO for the Home page (Admin → SEO)." },
+      { id: "p7_7", text: "Go to System Documentation → Onboarding tab — work through the full Phase 1/2/3 checklist." },
+      { id: "p7_8", text: "Complete test ticket purchase via BLOXoffice (test mode). Verify QR code is generated and emailed." },
+      { id: "p7_9", text: "Complete test Stripe merchandise checkout. Verify Transaction record created and webhook fires." },
+      { id: "p7_10", text: "Test newsletter signup from the public home page. Verify Fan record created in Admin → Fans." },
+    ]
+  },
+  {
+    phase: "Phase 8 — Invite the Filmmaker & Go Live",
+    color: "text-emerald-400",
+    border: "border-emerald-900/40",
+    steps: [
+      { id: "p8_1", text: "Go to Admin Settings → Access Management. Invite the filmmaker by email with role 'filmmaker' or 'admin' (discuss with BLOXoffice team which is appropriate)." },
+      { id: "p8_2", text: "Walk the filmmaker through the Onboarding Guide in System Documentation." },
+      { id: "p8_3", text: "Switch bloxoffice_environment to 'live' in Admin Settings → Site Settings." },
+      { id: "p8_4", text: "Enable bug_report_enabled → 'true' in SiteSettings so the bug report button appears on the public site." },
+      { id: "p8_5", text: "Verify the public home page loads correctly on the custom domain with correct film title, hero image, and social links." },
+      { id: "p8_6", text: "Verify Admin Dashboard loads for the filmmaker and shows correct analytics." },
+      { id: "p8_7", text: "Add an entry to the Seed of Doubt DocChangelog noting this template deployment (include the new film name and date)." },
+      { id: "p8_8", text: "Announce launch! 🎬 Send the filmmaker their admin credentials and a link to the Onboarding Guide." },
+    ]
+  }
+];
+
+function DeploymentChecklist() {
+  const [completed, setCompleted] = useState(() => {
+    try {
+      const saved = localStorage.getItem('deploy_checklist_v1');
+      return saved ? JSON.parse(saved) : {};
+    } catch { return {}; }
+  });
+  const [copied, setCopied] = useState(false);
+
+  const toggle = (id) => {
+    const next = { ...completed, [id]: !completed[id] };
+    setCompleted(next);
+    localStorage.setItem('deploy_checklist_v1', JSON.stringify(next));
+  };
+
+  const totalSteps = DEPLOY_PHASES.reduce((a, p) => a + p.steps.length, 0);
+  const doneSteps = Object.values(completed).filter(Boolean).length;
+  const pct = Math.round((doneSteps / totalSteps) * 100);
+
+  const copyGuide = () => {
+    const text = DEPLOY_PHASES.map(p =>
+      `## ${p.phase}\n${p.steps.map((s, i) => `  ${i + 1}. ${s.text}`).join('\n')}`
+    ).join('\n\n');
+    navigator.clipboard.writeText(text);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  return (
+    <div className="space-y-4">
+      {/* Summary bar */}
+      <Card className="bg-zinc-900 border-zinc-800">
+        <CardContent className="p-5">
+          <div className="flex items-center justify-between flex-wrap gap-4">
+            <div>
+              <h3 className="text-white font-medium">New Filmmaker Deployment</h3>
+              <p className="text-zinc-500 text-sm mt-0.5">{doneSteps} of {totalSteps} steps complete</p>
+            </div>
+            <div className="flex items-center gap-3">
+              <div className="w-40 h-2 bg-zinc-800 rounded-full overflow-hidden">
+                <div className="h-full bg-red-500 transition-all" style={{ width: `${pct}%` }} />
+              </div>
+              <Badge className={pct === 100 ? 'bg-green-500/10 text-green-300 border-green-500/20' : 'bg-zinc-800 text-zinc-400 border-zinc-700'}>
+                {pct === 100 ? '🚀 Deployed!' : `${pct}%`}
+              </Badge>
+              <button
+                onClick={copyGuide}
+                className="flex items-center gap-1.5 text-xs text-zinc-500 hover:text-zinc-300 transition-colors"
+              >
+                {copied ? <Check className="w-3.5 h-3.5 text-green-400" /> : <ClipboardCopy className="w-3.5 h-3.5" />}
+                {copied ? 'Copied!' : 'Copy as text'}
+              </button>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Phases */}
+      {DEPLOY_PHASES.map((phase) => {
+        const phaseDone = phase.steps.filter(s => completed[s.id]).length;
+        const phaseComplete = phaseDone === phase.steps.length;
+        return (
+          <Card key={phase.phase} className={`border ${phase.border} ${phaseComplete ? 'bg-zinc-900/40' : 'bg-zinc-900'}`}>
+            <CardHeader className="pb-3">
+              <div className="flex items-center justify-between flex-wrap gap-2">
+                <CardTitle className={`text-base font-medium ${phase.color}`}>{phase.phase}</CardTitle>
+                <span className="text-zinc-600 text-xs">{phaseDone}/{phase.steps.length}</span>
+              </div>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              {phase.steps.map((step) => (
+                <div
+                  key={step.id}
+                  onClick={() => toggle(step.id)}
+                  className={`flex items-start gap-3 p-3 rounded-lg cursor-pointer transition-colors ${
+                    completed[step.id] ? 'bg-zinc-800/20' : 'bg-zinc-800/50 hover:bg-zinc-800'
+                  }`}
+                >
+                  {completed[step.id]
+                    ? <CheckCircle2 className="w-4 h-4 text-green-400 mt-0.5 shrink-0" />
+                    : <Circle className="w-4 h-4 text-zinc-600 mt-0.5 shrink-0" />
+                  }
+                  <span className={`text-sm leading-relaxed ${completed[step.id] ? 'line-through text-zinc-600' : 'text-zinc-300'}`}>
+                    {step.text}
+                  </span>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+        );
+      })}
+    </div>
+  );
+}
 
 export default function DocOperations() {
   return (
     <div className="space-y-6">
+
+      {/* ── DEPLOYMENT GUIDE (new section at top) ── */}
+      <Card className="bg-zinc-900 border-zinc-800">
+        <CardHeader>
+          <CardTitle className="text-white text-lg font-light">
+            🚀 New Filmmaker Deployment Guide
+          </CardTitle>
+          <p className="text-zinc-500 text-sm mt-1">
+            Step-by-step checklist for standing up a new BLOXoffice co-op filmmaker website
+            from the Seed of Doubt template. Progress is saved in your browser.
+            Complete all 8 phases in order — do not skip Phase 3 (data wipe) or Phase 2 (secrets).
+          </p>
+        </CardHeader>
+        <CardContent>
+          <DeploymentChecklist />
+        </CardContent>
+      </Card>
+
       <DocSection
         title="Environment Setup"
         bullets={[
