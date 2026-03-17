@@ -167,6 +167,62 @@ export default function AdminSettings() {
           <div className="text-center text-zinc-500 py-12">Loading...</div>
         ) : (
           <form onSubmit={handleSave}>
+
+            {/* ── Film Identity Section ── */}
+            <Card className="bg-zinc-900 border-zinc-800 mb-6">
+              <CardHeader>
+                <div className="flex items-center gap-3">
+                  <Film className="w-5 h-5 text-red-400" />
+                  <CardTitle className="text-white font-light">Film Identity</CardTitle>
+                </div>
+                <p className="text-xs text-zinc-500 mt-1">
+                  Public-facing content — these values are readable by all site visitors.
+                </p>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                {settingsConfig.filter(c => c.group === 'film' && c.key !== 'filmmaker_email').map((config) => (
+                  <div key={config.key}>
+                    <Label htmlFor={config.key} className="text-zinc-400">{config.label}</Label>
+                    <p className="text-xs text-zinc-600 mb-2">{config.description}</p>
+                    {config.type === 'textarea' ? (
+                      <Textarea
+                        id={config.key}
+                        value={settings[config.key] || ''}
+                        onChange={(e) => handleChange(config.key, e.target.value)}
+                        placeholder={config.placeholder}
+                        className="bg-zinc-800 border-zinc-700 text-white resize-none"
+                        rows={4}
+                      />
+                    ) : (
+                      <Input
+                        id={config.key}
+                        value={settings[config.key] || ''}
+                        onChange={(e) => handleChange(config.key, e.target.value)}
+                        placeholder={config.placeholder}
+                        className="bg-zinc-800 border-zinc-700 text-white"
+                      />
+                    )}
+                  </div>
+                ))}
+                {/* Filmmaker email — shown separately with a privacy warning */}
+                <div className="pt-4 border-t border-zinc-700">
+                  <div className="flex items-center gap-2 mb-1">
+                    <Lock className="w-4 h-4 text-yellow-500" />
+                    <Label htmlFor="filmmaker_email" className="text-zinc-400">Filmmaker Email</Label>
+                    <Badge className="bg-yellow-500/10 text-yellow-300 border-yellow-500/20 text-xs">Private</Badge>
+                  </div>
+                  <p className="text-xs text-zinc-600 mb-2">Never shown publicly. Used for report sharing and internal notifications only.</p>
+                  <Input
+                    id="filmmaker_email"
+                    value={settings['filmmaker_email'] || ''}
+                    onChange={(e) => handleChange('filmmaker_email', e.target.value)}
+                    placeholder="filmmaker@example.com"
+                    className="bg-zinc-800 border-zinc-700 text-white"
+                  />
+                </div>
+              </CardContent>
+            </Card>
+
             <Card className="bg-zinc-900 border-zinc-800">
               <CardHeader>
                 <CardTitle className="text-white font-light">Website Configuration</CardTitle>
