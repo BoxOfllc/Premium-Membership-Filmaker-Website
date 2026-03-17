@@ -95,19 +95,32 @@ export default function AdminSettings() {
     try {
       const existingSettings = await base44.entities.SiteSettings.list();
       
+      // WHAT: Save every setting that has a value, and always set is_public correctly
+      // WHY: is_public controls whether unauthenticated public visitors can read this record.
+      //      Without it, new records default to falsy/undefined and the RLS rule blocks
+      //      public reads — meaning visitors see generic placeholder text instead of film content.
+      //      We always update is_public even on existing records to repair any records that
+      //      were saved before this fix was applied.
       for (const config of settingsConfig) {
         const value = settings[config.key] || '';
+        // WHAT: Determine the is_public flag from the config definition
+        // WHY: True for public-facing content (title, synopsis, social links),
+        //      false for PII and operational config (filmmaker_email, environment, Shopify keys)
+        const isPublic = config.is_public === true;
         const existing = existingSettings.find(s => s.setting_key === config.key);
 
         if (existing) {
-          if (existing.value !== value) {
-            await base44.entities.SiteSettings.update(existing.id, { value });
+          // WHAT: Always update is_public in addition to value — this repairs legacy records
+          // WHY: Records created before this fix may have incorrect is_public values
+          if (existing.value !== value || existing.is_public !== isPublic) {
+            await base44.entities.SiteSettings.update(existing.id, { value, is_public: isPublic });
           }
         } else if (value) {
           await base44.entities.SiteSettings.create({
             setting_key: config.key,
             value: value,
-            description: config.description
+            description: config.description,
+            is_public: isPublic, // WHAT: Always set on create — critical for RLS to work correctly
           });
         }
       }
