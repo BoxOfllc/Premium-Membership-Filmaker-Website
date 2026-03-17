@@ -19,6 +19,30 @@ const CHANGELOG = [
   // ─────────────────────────────────────────────────────────────────────────────
   {
     version: "[Unreleased]",
+    date: "2026-03-17",
+    changes: [
+      {
+        type: "fixed",
+        title: "SiteSettings — is_public never set on create (public content invisible to visitors)",
+        detail: "Root cause: AdminSettings.handleSave never passed is_public when creating SiteSettings records, so all new records defaulted to falsy and were blocked by RLS from public reads. Fix: added is_public field to every settingsConfig entry (true for public-facing content, false for PII/operational config). Save logic now sets is_public on both create and update.",
+        files: ["pages/AdminSettings.jsx"]
+      },
+      {
+        type: "fixed",
+        title: "AdminSettings — film_title, synopsis, director, cast, genres, quote missing from UI",
+        detail: "HeroSection and SynopsisSection read film_title, film_tagline, film_director, film_stars, film_genres, film_synopsis_short, film_synopsis_long, film_quote, and filmmaker_email from SiteSettings, but none of these fields existed in the AdminSettings UI. Added all missing fields to settingsConfig under a new 'Film Identity' group. All are marked is_public: true except filmmaker_email (is_public: false — PII).",
+        files: ["pages/AdminSettings.jsx"]
+      },
+      {
+        type: "security",
+        title: "SiteSettings — is_public enforced on every create and update path",
+        detail: "AdminSettings.handleSave now explicitly sets is_public on every SiteSettings record it touches, ensuring the RLS rule ($or: is_public=true OR admin role) works correctly for unauthenticated visitors. filmmaker_email, bloxoffice_environment, and all Shopify config keys are always saved as is_public: false.",
+        files: ["pages/AdminSettings.jsx"]
+      },
+    ]
+  },
+  {
+    version: "[Unreleased-prev]",
     date: "2026-03-16",
     changes: [
       {

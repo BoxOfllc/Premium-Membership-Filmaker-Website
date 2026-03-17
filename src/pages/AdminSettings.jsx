@@ -17,21 +17,44 @@ export default function AdminSettings() {
   const [isSaving, setIsSaving] = useState(false);
 
 
+  // WHAT: Master list of every SiteSettings key this admin page can read and write.
+  // WHY: Each entry must declare is_public so the save logic can set it correctly on the
+  //      SiteSettings record. Public-facing content (title, synopsis, social links) must be
+  //      is_public: true so unauthenticated visitors can read them. Operational config and
+  //      PII (filmmaker_email, API environment, Shopify internals) must be is_public: false.
+  //      This is the authoritative source of truth for which keys are public vs. private.
   const settingsConfig = [
-    { key: 'bloxoffice_environment', label: 'BLOXoffice Environment', description: 'Toggle between Test and Live mode. Test mode must be completed before going live.', type: 'select', options: ['test', 'live'] },
-    // WHAT: trailer_url removed — trailers now managed via AdminTrailers page (FilmTrailer entity with HLS streams)
-    // WHY: Migrated from single YouTube embed to multi-cut OTT HLS streams via Clappr.js
-    { key: 'hero_image_url', label: 'Hero Image URL', description: 'Main background image for homepage', placeholder: 'https://...' },
-    { key: 'bloxoffice_url', label: 'BLOXoffice URL', description: 'Link to your film on BLOXoffice', placeholder: 'https://bloxoffice.net/MovieDetails?movie=...' },
-    { key: 'imdb_url', label: 'IMDb URL', description: 'Link to your IMDb page', placeholder: 'https://www.imdb.com/title/...' },
-    { key: 'instagram_url', label: 'Instagram URL', description: 'Your film\'s Instagram profile', placeholder: 'https://instagram.com/...' },
-    { key: 'twitter_url', label: 'Twitter/X URL', description: 'Your film\'s Twitter/X profile', placeholder: 'https://twitter.com/...' },
-    { key: 'facebook_url', label: 'Facebook URL', description: 'Your film\'s Facebook page', placeholder: 'https://facebook.com/...' },
-    { key: 'youtube_url', label: 'YouTube URL', description: 'Your film\'s YouTube channel', placeholder: 'https://youtube.com/...' },
-    { key: 'shopify_enabled', label: 'Use Shopify for Merchandise', description: 'When enabled, merchandise sales will use your Shopify store instead of direct Stripe checkout.', type: 'toggle' },
-    { key: 'shopify_store_domain', label: 'Shopify Store Domain', description: 'Your Shopify store domain (e.g., my-store.myshopify.com)', placeholder: 'my-store.myshopify.com', group: 'shopify' },
-    { key: 'shopify_storefront_url', label: 'Shopify Storefront URL', description: 'Public URL where customers can browse your Shopify store', placeholder: 'https://my-store.com', group: 'shopify' },
-    { key: 'bloxoffice_shopify_webhook_url', label: 'BLOXoffice Webhook URL (Shopify)', description: 'The BLOXoffice endpoint that receives Shopify webhooks for analytics tracking. Provided by BLOXoffice.', placeholder: 'https://bloxoffice.net/functions/receiveShopifyWebhook', group: 'shopify' }
+    // ── Film Identity (public-facing — visitors read these) ──────────────────
+    { key: 'film_title',           label: 'Film Title',           description: 'The film\'s full title — shown in the hero and throughout the site', placeholder: 'My Film Title', is_public: true, group: 'film' },
+    { key: 'film_tagline',         label: 'Film Tagline',         description: 'One-line tagline shown below the title in the hero section', placeholder: 'A story about...', is_public: true, group: 'film' },
+    { key: 'film_director',        label: 'Director',             description: 'Director\'s name shown in hero credits', placeholder: 'Jane Smith', is_public: true, group: 'film' },
+    { key: 'film_stars',           label: 'Stars / Cast',         description: 'Lead cast names shown in hero credits (comma-separated)', placeholder: 'Actor One, Actor Two', is_public: true, group: 'film' },
+    { key: 'film_genres',          label: 'Genres',               description: 'Genre tags shown in the hero section (comma-separated)', placeholder: 'Drama, Thriller', is_public: true, group: 'film' },
+    { key: 'film_synopsis_short',  label: 'Short Synopsis',       description: 'One to two sentences — displayed as the large pull quote on the homepage', placeholder: 'A brief, compelling description...', is_public: true, group: 'film' },
+    { key: 'film_synopsis_long',   label: 'Full Synopsis',        description: 'Longer synopsis paragraph shown below the short synopsis', placeholder: 'The full story...', is_public: true, group: 'film', type: 'textarea' },
+    { key: 'film_quote',           label: 'Featured Quote',       description: 'Optional pull quote shown at the bottom of the synopsis section', placeholder: '"A must-see film." — Review', is_public: true, group: 'film' },
+
+    // ── Filmmaker Contact (private — never exposed to public) ────────────────
+    { key: 'filmmaker_email',      label: 'Filmmaker Email',      description: '⚠️ PRIVATE — filmmaker\'s contact email. Never shown publicly. Used for report sharing and notifications.', placeholder: 'filmmaker@example.com', is_public: false, group: 'film' },
+
+    // ── Operational Config (private — admin/backend use only) ────────────────
+    { key: 'bloxoffice_environment', label: 'BLOXoffice Environment', description: '⚠️ PRIVATE — Toggle between Test and Live mode. Always start in test mode for new deployments.', type: 'select', options: ['test', 'live'], is_public: false },
+    { key: 'bug_report_enabled',   label: 'Bug Report Button',    description: 'Show the bug report button on public pages. Enable only after the site is stable.', type: 'toggle', is_public: true },
+
+    // ── Public Links (public-facing) ─────────────────────────────────────────
+    { key: 'hero_image_url',       label: 'Hero Image URL',       description: 'Main background image for homepage (upload via Admin → Media first)', placeholder: 'https://...', is_public: true },
+    { key: 'bloxoffice_url',       label: 'BLOXoffice URL',       description: 'Link to your film on BLOXoffice', placeholder: 'https://bloxoffice.net/MovieDetails?movie=...', is_public: true },
+    { key: 'imdb_url',             label: 'IMDb URL',             description: 'Link to your IMDb page', placeholder: 'https://www.imdb.com/title/...', is_public: true },
+    { key: 'instagram_url',        label: 'Instagram URL',        description: 'Your film\'s Instagram profile', placeholder: 'https://instagram.com/...', is_public: true },
+    { key: 'twitter_url',          label: 'Twitter/X URL',        description: 'Your film\'s Twitter/X profile', placeholder: 'https://twitter.com/...', is_public: true },
+    { key: 'facebook_url',         label: 'Facebook URL',         description: 'Your film\'s Facebook page', placeholder: 'https://facebook.com/...', is_public: true },
+    { key: 'youtube_url',          label: 'YouTube URL',          description: 'Your film\'s YouTube channel', placeholder: 'https://youtube.com/...', is_public: true },
+
+    // ── Shopify Integration (private — operational/internal) ─────────────────
+    { key: 'shopify_enabled',              label: 'Use Shopify for Merchandise',      description: 'When enabled, merchandise sales will use your Shopify store instead of direct Stripe checkout.', type: 'toggle', is_public: false },
+    { key: 'shopify_store_domain',         label: 'Shopify Store Domain',             description: 'Your Shopify store domain (e.g., my-store.myshopify.com)', placeholder: 'my-store.myshopify.com', is_public: false, group: 'shopify' },
+    { key: 'shopify_storefront_url',       label: 'Shopify Storefront URL',           description: 'Public URL where customers can browse your Shopify store', placeholder: 'https://my-store.com', is_public: false, group: 'shopify' },
+    { key: 'bloxoffice_shopify_webhook_url', label: 'BLOXoffice Webhook URL (Shopify)', description: 'The BLOXoffice endpoint that receives Shopify webhooks for analytics tracking. Provided by BLOXoffice.', placeholder: 'https://bloxoffice.net/functions/receiveShopifyWebhook', is_public: false, group: 'shopify' }
   ];
 
   useEffect(() => {
