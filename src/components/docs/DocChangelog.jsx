@@ -42,7 +42,7 @@ const CHANGELOG = [
     ]
   },
   {
-    version: "[Unreleased-prev]",
+    version: "[Unreleased]",
     date: "2026-03-16",
     changes: [
       {
