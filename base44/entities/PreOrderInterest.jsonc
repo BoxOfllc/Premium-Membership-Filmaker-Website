@@ -1,0 +1,96 @@
+{
+  "name": "PreOrderInterest",
+  "type": "object",
+  "properties": {
+    "merchandise_id": {
+      "type": "string",
+      "description": "ID of the merchandise item"
+    },
+    "customer_email": {
+      "type": "string",
+      "description": "Customer's email address"
+    },
+    "customer_name": {
+      "type": "string",
+      "description": "Customer's name"
+    },
+    "quantity": {
+      "type": "number",
+      "default": 1,
+      "description": "Quantity interested in"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "notified",
+        "converted",
+        "cancelled"
+      ],
+      "default": "pending",
+      "description": "Status of the pre-order interest \u2014 set server-side only"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Additional notes from customer"
+    },
+    "notified_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When customer was notified of availability \u2014 set server-side only"
+    },
+    "converted_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When interest was converted to purchase \u2014 set server-side only"
+    },
+    "merchandise_type": {
+      "type": "string",
+      "enum": [
+        "physical",
+        "digital_ticket",
+        "screening"
+      ],
+      "description": "Type of merchandise pre-ordered"
+    },
+    "converts_to_soft_ticket": {
+      "type": "boolean",
+      "default": false,
+      "description": "If true, this pre-order converts to a soft ticket \u2014 set server-side only, never accepted from public requests"
+    },
+    "soft_ticket_id": {
+      "type": "string",
+      "description": "ID of the soft ticket type this pre-order converts to \u2014 set server-side only"
+    },
+    "soft_ticket_code": {
+      "type": "string",
+      "description": "The generated soft ticket code after conversion \u2014 set server-side only, NEVER accepted from caller"
+    }
+  },
+  "required": [
+    "merchandise_id",
+    "customer_email"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

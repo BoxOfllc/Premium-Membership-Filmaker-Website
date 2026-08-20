@@ -1,0 +1,80 @@
+{
+  "name": "RevenueDistributionLog",
+  "type": "object",
+  "properties": {
+    "transaction_id": {
+      "type": "string",
+      "description": "ID of the Transaction record this attribution came from"
+    },
+    "transaction_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Date of the original transaction"
+    },
+    "gross_amount": {
+      "type": "number",
+      "description": "Gross amount of the original transaction in USD"
+    },
+    "filmmaker_share": {
+      "type": "number",
+      "description": "Filmmaker's share from the original transaction"
+    },
+    "tier_id": {
+      "type": "string",
+      "description": "ID of the WaterfallTier this revenue was attributed to"
+    },
+    "tier_name": {
+      "type": "string",
+      "description": "Denormalized \u2014 tier name at time of distribution (immutable snapshot)"
+    },
+    "amount_attributed": {
+      "type": "number",
+      "description": "Dollar amount attributed to this tier from this transaction"
+    },
+    "tier_order": {
+      "type": "number",
+      "description": "Denormalized \u2014 tier priority at time of distribution (immutable snapshot)"
+    },
+    "is_archived": {
+      "type": "boolean",
+      "default": false,
+      "description": "Soft-delete flag \u2014 NEVER hard-delete revenue distribution log entries as they are a legal financial audit trail. Set this to true to remove from active views while preserving the record."
+    },
+    "notes": {
+      "type": "string",
+      "description": "Additional context about this distribution entry"
+    }
+  },
+  "required": [
+    "transaction_id",
+    "transaction_date",
+    "gross_amount",
+    "filmmaker_share",
+    "tier_id",
+    "tier_name",
+    "amount_attributed",
+    "tier_order"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

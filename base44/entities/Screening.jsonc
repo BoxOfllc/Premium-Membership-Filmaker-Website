@@ -1,0 +1,114 @@
+{
+  "name": "Screening",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Screening event title (e.g., 'Premiere Night', 'Festival Screening')"
+    },
+    "screening_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Date and time of the screening"
+    },
+    "venue_name": {
+      "type": "string",
+      "description": "Name of the venue (e.g., 'AMC Sunset 5')"
+    },
+    "venue_address": {
+      "type": "string",
+      "description": "Full street address of the venue"
+    },
+    "city": {
+      "type": "string",
+      "description": "City where the screening takes place"
+    },
+    "state_province": {
+      "type": "string",
+      "description": "State or province"
+    },
+    "country": {
+      "type": "string",
+      "default": "US",
+      "description": "Country code"
+    },
+    "description": {
+      "type": "string",
+      "description": "Details about the screening event (Q&A, special guests, etc.)"
+    },
+    "ticket_url": {
+      "type": "string",
+      "description": "External URL to purchase tickets (Eventbrite, BLOXoffice, etc.)"
+    },
+    "ticket_price": {
+      "type": "number",
+      "description": "Ticket price in USD (0 for free events)"
+    },
+    "screening_type": {
+      "type": "string",
+      "enum": [
+        "premiere",
+        "festival",
+        "theatrical",
+        "community",
+        "private",
+        "virtual",
+        "other"
+      ],
+      "default": "theatrical",
+      "description": "Type of screening event"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "upcoming",
+        "sold_out",
+        "cancelled",
+        "completed"
+      ],
+      "default": "upcoming",
+      "description": "Current status of the screening"
+    },
+    "image_url": {
+      "type": "string",
+      "description": "Event-specific poster or image URL"
+    },
+    "is_featured": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether to highlight this screening on the public page"
+    },
+    "capacity": {
+      "type": "number",
+      "description": "Venue capacity (optional)"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Internal admin notes (not shown publicly)"
+    }
+  },
+  "required": [
+    "title",
+    "screening_date",
+    "venue_name",
+    "city"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {},
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

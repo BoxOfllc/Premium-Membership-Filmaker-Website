@@ -1,0 +1,82 @@
+{
+  "name": "RightsDocument",
+  "type": "object",
+  "properties": {
+    "document_name": {
+      "type": "string",
+      "description": "Name of the rights document"
+    },
+    "document_type": {
+      "type": "string",
+      "enum": [
+        "distribution_contract",
+        "music_license",
+        "actor_release",
+        "location_release",
+        "chain_of_title",
+        "insurance",
+        "other"
+      ],
+      "description": "Type of document"
+    },
+    "file_url": {
+      "type": "string",
+      "description": "URL to the uploaded document"
+    },
+    "expiration_date": {
+      "type": "string",
+      "format": "date",
+      "description": "When this right expires"
+    },
+    "related_channel_id": {
+      "type": "string",
+      "description": "ID of related distribution channel"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "expired",
+        "pending_renewal",
+        "archived"
+      ],
+      "default": "active",
+      "description": "Document status"
+    },
+    "reminder_sent": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether expiration reminder was sent"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Additional notes"
+    }
+  },
+  "required": [
+    "document_name",
+    "document_type"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "name": "DistributionChannel",
+  "type": "object",
+  "properties": {
+    "channel_name": {
+      "type": "string",
+      "description": "Name of the distribution channel"
+    },
+    "channel_type": {
+      "type": "string",
+      "enum": [
+        "FAST",
+        "TVOD",
+        "SVOD",
+        "AVOD",
+        "THEATRICAL",
+        "AIRLINE",
+        "CRUISE",
+        "HOTEL",
+        "OTHER"
+      ],
+      "description": "Type of distribution channel"
+    },
+    "platform": {
+      "type": "string",
+      "description": "Platform/service name (e.g., 'Roku', 'Netflix')"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "approved",
+        "active",
+        "inactive",
+        "rejected"
+      ],
+      "default": "pending",
+      "description": "Current status of the channel"
+    },
+    "managed_by_bloxoffice": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether BLOXoffice manages this channel"
+    },
+    "contract_start_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Contract start date"
+    },
+    "contract_end_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Contract end date"
+    },
+    "revenue_share_percentage": {
+      "type": "number",
+      "description": "Platform's revenue share (0-100)"
+    },
+    "territory": {
+      "type": "string",
+      "description": "Geographic territory for this channel"
+    },
+    "total_revenue": {
+      "type": "number",
+      "default": 0,
+      "description": "Total revenue from this channel"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Additional notes"
+    }
+  },
+  "required": [
+    "channel_name",
+    "channel_type"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -1,0 +1,166 @@
+{
+  "name": "Merchandise",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Product name (e.g., ForeverVision NFT Ticket)"
+    },
+    "product_type": {
+      "type": "string",
+      "description": "Type: digital_forevervision, digital_collector_watch_now, digital_watch_now, physical_bluray, physical_dvd, physical_vhs, merchandise"
+    },
+    "price": {
+      "type": "number",
+      "description": "Price in USD"
+    },
+    "description": {
+      "type": "string",
+      "description": "Product description"
+    },
+    "image_url": {
+      "type": "string",
+      "description": "Product image URL"
+    },
+    "stock_quantity": {
+      "type": "number",
+      "description": "Stock quantity (for physical products only)"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether product is available for sale"
+    },
+    "stripe_product_id": {
+      "type": "string",
+      "description": "Stripe product ID"
+    },
+    "stripe_price_id": {
+      "type": "string",
+      "description": "Stripe price ID"
+    },
+    "bloxoffice_product_id": {
+      "type": "string",
+      "description": "BLOXoffice marketplace product ID"
+    },
+    "nft_contract_address": {
+      "type": "string",
+      "description": "NFT contract address (for ForeverVision products)"
+    },
+    "nft_metadata_url": {
+      "type": "string",
+      "description": "IPFS or metadata URL for NFT"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "digital_streaming",
+        "physical_media",
+        "merchandise",
+        "nft"
+      ],
+      "description": "digital_streaming, physical_media, merchandise, nft"
+    },
+    "display_order": {
+      "type": "number",
+      "default": 0,
+      "description": "Display order on website"
+    },
+    "custom_attributes": {
+      "type": "object",
+      "description": "Stripe metadata: {film, edition, channel, territory, campaign, referral_partner}"
+    },
+    "tax_code": {
+      "type": "string",
+      "description": "Stripe tax code (e.g., txcd_99000000)"
+    },
+    "last_synced": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Last Stripe sync timestamp"
+    },
+    "last_synced_bloxoffice": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Last BLOXoffice sync timestamp"
+    },
+    "preorder_settings": {
+      "type": "object",
+      "properties": {
+        "is_preorder": {
+          "type": "boolean",
+          "default": false,
+          "description": "Whether this item is available for pre-order"
+        },
+        "collect_payment_upfront": {
+          "type": "boolean",
+          "default": false,
+          "description": "Whether to collect payment immediately or defer until release"
+        },
+        "release_date": {
+          "type": "string",
+          "format": "date",
+          "description": "Expected release/availability date"
+        },
+        "preorder_message": {
+          "type": "string",
+          "description": "Custom message to display for pre-orders"
+        },
+        "merchandise_type": {
+          "type": "string",
+          "enum": [
+            "physical",
+            "digital_ticket",
+            "screening"
+          ],
+          "description": "Type of merchandise for pre-order"
+        },
+        "converts_to_soft_ticket": {
+          "type": "boolean",
+          "default": false,
+          "description": "If true, this pre-order converts to a soft ticket upon release"
+        },
+        "soft_ticket_id": {
+          "type": "string",
+          "description": "ID of the soft ticket type this pre-order converts to (e.g., 'forevervision-ticket-id')"
+        }
+      },
+      "description": "Pre-order configuration for this item"
+    }
+  },
+  "required": [
+    "title",
+    "product_type",
+    "price",
+    "category"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "$or": [
+        {
+          "data.is_active": true
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

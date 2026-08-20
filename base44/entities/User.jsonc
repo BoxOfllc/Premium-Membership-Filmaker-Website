@@ -1,0 +1,29 @@
+{
+  "name": "User",
+  "type": "object",
+  "properties": {
+    "role": {
+      "type": "string",
+      "enum": [
+        "admin",
+        "user",
+        "filmmaker",
+        "editor"
+      ],
+      "default": "user",
+      "description": "Access role for this user. admin = full access. filmmaker = dashboard + content + analytics, no system settings. editor = content updates only. user = reserved for future public fan accounts."
+    },
+    "membership_tier": {
+      "type": "string",
+      "enum": [
+        "user",
+        "admin",
+        "premiumfilmmaker",
+        "studiofilmmaker"
+      ],
+      "default": "user",
+      "description": "BLOXoffice co-op membership tier \u2014 controls feature access levels within the filmmaker dashboard. Separate from role which controls authentication/authorization."
+    }
+  },
+  "required": []
+}

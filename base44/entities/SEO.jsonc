@@ -1,0 +1,65 @@
+{
+  "name": "SEO",
+  "type": "object",
+  "properties": {
+    "page_path": {
+      "type": "string",
+      "description": "Page path (e.g., /Home, /About)"
+    },
+    "meta_title": {
+      "type": "string",
+      "description": "Page title for SEO"
+    },
+    "meta_description": {
+      "type": "string",
+      "description": "Page description for SEO"
+    },
+    "meta_keywords": {
+      "type": "string",
+      "description": "Comma-separated keywords"
+    },
+    "og_image": {
+      "type": "string",
+      "description": "Open Graph image URL"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether SEO tags are active"
+    }
+  },
+  "required": [
+    "page_path",
+    "meta_title",
+    "meta_description"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "$or": [
+        {
+          "data.is_active": true
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

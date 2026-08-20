@@ -1,0 +1,110 @@
+{
+  "name": "Fan",
+  "type": "object",
+  "properties": {
+    "email": {
+      "type": "string",
+      "description": "Fan's email address"
+    },
+    "name": {
+      "type": "string",
+      "description": "Fan's name"
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "development",
+        "preproduction",
+        "crowdfunding",
+        "website",
+        "screening",
+        "social_media",
+        "referral",
+        "other"
+      ],
+      "description": "How they joined the list"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Custom tags for segmentation"
+    },
+    "patron_level": {
+      "type": "string",
+      "enum": [
+        "subscriber",
+        "supporter",
+        "patron",
+        "executive_producer"
+      ],
+      "default": "subscriber",
+      "description": "Level of support \u2014 set server-side only, never accepted from public requests"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Additional notes"
+    },
+    "is_subscribed": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether they're subscribed to updates"
+    },
+    "last_email_sent": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When last email was sent"
+    },
+    "has_donated": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether they have made a donation \u2014 set server-side only"
+    },
+    "donation_amount": {
+      "type": "number",
+      "default": 0,
+      "description": "Total donation amount \u2014 set server-side only"
+    },
+    "has_watched_trailer": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether they've watched the trailer"
+    },
+    "last_engagement_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Last time they engaged with content"
+    },
+    "engagement_score": {
+      "type": "number",
+      "default": 0,
+      "description": "Calculated engagement score (0-100) \u2014 set server-side only"
+    }
+  },
+  "required": [
+    "email"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

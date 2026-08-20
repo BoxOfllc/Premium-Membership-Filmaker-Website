@@ -1,0 +1,104 @@
+{
+  "name": "Transaction",
+  "type": "object",
+  "properties": {
+    "transaction_id": {
+      "type": "string",
+      "description": "Unique identifier \u2014 Stripe session ID or BLOXoffice ticket code"
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "bloxoffice_primary",
+        "stripe_direct"
+      ],
+      "description": "Origin of the transaction"
+    },
+    "transaction_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the transaction occurred"
+    },
+    "gross_amount": {
+      "type": "number",
+      "description": "Total amount in USD"
+    },
+    "filmmaker_share": {
+      "type": "number",
+      "description": "Filmmaker's share (gross * 0.90) \u2014 tracking only, not a payout trigger"
+    },
+    "bloxoffice_share": {
+      "type": "number",
+      "description": "BLOXoffice share (gross * 0.10) \u2014 tracking only, not a payout trigger"
+    },
+    "ticket_type": {
+      "type": "string",
+      "enum": [
+        "forevervision",
+        "collectors_edition",
+        "one_time",
+        "rental",
+        "unknown"
+      ],
+      "default": "unknown",
+      "description": "Type of ticket purchased"
+    },
+    "buyer_email": {
+      "type": "string",
+      "description": "Buyer's email address"
+    },
+    "stripe_session_id": {
+      "type": "string",
+      "description": "Stripe checkout session ID (if applicable)"
+    },
+    "bloxoffice_ticket_code": {
+      "type": "string",
+      "description": "BLOXoffice ticket/access code (if available)"
+    },
+    "is_distributed": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether revenue has been attributed to waterfall tiers"
+    },
+    "is_archived": {
+      "type": "boolean",
+      "default": false,
+      "description": "Soft-delete flag \u2014 use this instead of hard-deleting financial records. Archived records are excluded from active views but preserved for audit purposes."
+    },
+    "notes": {
+      "type": "string",
+      "description": "Additional notes"
+    }
+  },
+  "required": [
+    "transaction_id",
+    "source",
+    "transaction_date",
+    "gross_amount",
+    "filmmaker_share",
+    "bloxoffice_share",
+    "buyer_email"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "name": "Newsletter",
+  "type": "object",
+  "properties": {
+    "subject": {
+      "type": "string",
+      "description": "Email subject line"
+    },
+    "content": {
+      "type": "string",
+      "description": "HTML content of the newsletter"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "scheduled",
+        "sent"
+      ],
+      "default": "draft",
+      "description": "Newsletter status"
+    },
+    "target_tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Tags to filter recipients"
+    },
+    "target_patron_levels": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Patron levels to target"
+    },
+    "sent_count": {
+      "type": "number",
+      "default": 0,
+      "description": "Number of emails sent"
+    },
+    "sent_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the newsletter was sent"
+    }
+  },
+  "required": [
+    "subject",
+    "content"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

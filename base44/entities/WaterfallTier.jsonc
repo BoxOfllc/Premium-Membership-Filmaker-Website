@@ -1,0 +1,82 @@
+{
+  "name": "WaterfallTier",
+  "type": "object",
+  "properties": {
+    "tier_name": {
+      "type": "string",
+      "description": "Name of the waterfall tier (e.g., 'Production Costs', 'Investor Payback')"
+    },
+    "tier_order": {
+      "type": "number",
+      "description": "Order in which this tier is paid (1 = first priority)"
+    },
+    "tier_type": {
+      "type": "string",
+      "enum": [
+        "expense",
+        "investor",
+        "deferred",
+        "backend",
+        "profit_share"
+      ],
+      "description": "Type of waterfall tier"
+    },
+    "total_amount": {
+      "type": "number",
+      "description": "Total amount owed for this tier"
+    },
+    "amount_paid": {
+      "type": "number",
+      "default": 0,
+      "description": "Amount already paid"
+    },
+    "percentage_share": {
+      "type": "number",
+      "description": "Percentage share for profit tiers (0-100)"
+    },
+    "recipient_name": {
+      "type": "string",
+      "description": "Who receives this payment"
+    },
+    "recipient_email": {
+      "type": "string",
+      "description": "Email for payment notifications"
+    },
+    "is_recouped": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether this tier is fully recouped"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Additional notes about this tier"
+    }
+  },
+  "required": [
+    "tier_name",
+    "tier_order",
+    "tier_type"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

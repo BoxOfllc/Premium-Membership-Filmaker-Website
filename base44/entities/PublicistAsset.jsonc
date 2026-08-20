@@ -1,0 +1,87 @@
+{
+  "name": "PublicistAsset",
+  "type": "object",
+  "properties": {
+    "asset_type": {
+      "type": "string",
+      "enum": [
+        "press_release",
+        "social_media",
+        "taglines",
+        "email",
+        "festival",
+        "custom",
+        "epk_section"
+      ],
+      "description": "Type of publicist content generated"
+    },
+    "title": {
+      "type": "string",
+      "description": "Display title for the asset"
+    },
+    "content": {
+      "type": "string",
+      "description": "The generated text content"
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "local",
+        "bloxoffice"
+      ],
+      "default": "local",
+      "description": "Where this asset was created \u2014 local (filmmaker site) or bloxoffice (imported from dashboard)"
+    },
+    "bloxoffice_asset_id": {
+      "type": "string",
+      "description": "ID of this asset on BLOXoffice platform (set after sync or on import)"
+    },
+    "sync_status": {
+      "type": "string",
+      "enum": [
+        "not_synced",
+        "synced",
+        "sync_failed",
+        "modified_locally"
+      ],
+      "default": "not_synced",
+      "description": "Whether this asset has been synced with BLOXoffice"
+    },
+    "last_synced_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When this asset was last synced with BLOXoffice"
+    },
+    "metadata": {
+      "type": "object",
+      "description": "Additional metadata \u2014 prompt used, film settings snapshot, etc."
+    }
+  },
+  "required": [
+    "asset_type",
+    "title",
+    "content"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

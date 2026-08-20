@@ -1,0 +1,112 @@
+{
+  "name": "MarketingPlanData",
+  "type": "object",
+  "properties": {
+    "plan_name": {
+      "type": "string",
+      "description": "Name of the marketing plan"
+    },
+    "total_budget": {
+      "type": "number",
+      "description": "Total marketing budget"
+    },
+    "revenue_goal": {
+      "type": "number",
+      "description": "Target revenue goal"
+    },
+    "timeline_months": {
+      "type": "number",
+      "description": "Timeline in months"
+    },
+    "target_views": {
+      "type": "number",
+      "description": "Target views for the content"
+    },
+    "unions": {
+      "type": "object",
+      "properties": {
+        "sag": {
+          "type": "boolean"
+        },
+        "dga": {
+          "type": "boolean"
+        },
+        "wga": {
+          "type": "boolean"
+        },
+        "iatse": {
+          "type": "boolean"
+        },
+        "teamsters": {
+          "type": "boolean"
+        }
+      },
+      "description": "Union affiliations selected"
+    },
+    "action_plan": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string"
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string"
+                },
+                "completed": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "text",
+                "completed"
+              ]
+            }
+          }
+        },
+        "required": [
+          "category",
+          "actions"
+        ]
+      },
+      "description": "Editable action items checklist"
+    }
+  },
+  "required": [
+    "plan_name",
+    "total_budget",
+    "revenue_goal",
+    "timeline_months",
+    "target_views",
+    "unions",
+    "action_plan"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

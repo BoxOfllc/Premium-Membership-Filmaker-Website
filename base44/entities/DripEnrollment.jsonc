@@ -1,0 +1,85 @@
+{
+  "name": "DripEnrollment",
+  "type": "object",
+  "properties": {
+    "campaign_id": {
+      "type": "string",
+      "description": "ID of the DripCampaign"
+    },
+    "fan_id": {
+      "type": "string",
+      "description": "ID of the Fan record"
+    },
+    "fan_email": {
+      "type": "string",
+      "description": "Denormalized \u2014 fan email at enrollment time"
+    },
+    "fan_name": {
+      "type": "string",
+      "description": "Denormalized \u2014 fan name at enrollment time"
+    },
+    "current_step": {
+      "type": "number",
+      "default": 0,
+      "description": "Last completed step (0 = enrolled but no email sent yet)"
+    },
+    "next_send_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the next email should be sent"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "completed",
+        "unsubscribed",
+        "paused"
+      ],
+      "default": "active",
+      "description": "Enrollment status"
+    },
+    "enrolled_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the fan was enrolled"
+    },
+    "completed_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the fan completed all campaign emails"
+    },
+    "last_sent_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the last email was sent"
+    }
+  },
+  "required": [
+    "campaign_id",
+    "fan_id",
+    "fan_email"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

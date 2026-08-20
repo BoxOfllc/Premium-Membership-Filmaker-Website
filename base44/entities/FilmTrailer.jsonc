@@ -1,0 +1,64 @@
+{
+  "name": "FilmTrailer",
+  "type": "object",
+  "properties": {
+    "label": {
+      "type": "string",
+      "description": "Display label for the trailer cut (e.g., 'Full Trailer', '60s Spot', '30s Spot', '15s Spot')"
+    },
+    "duration_seconds": {
+      "type": "number",
+      "description": "Duration of the trailer in seconds (e.g., 90, 60, 30, 15)"
+    },
+    "hls_url": {
+      "type": "string",
+      "description": "HLS stream URL (.m3u8) from TVStartup/OTT platform"
+    },
+    "is_default": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether this trailer is the default shown on the homepage hero and trailer modal"
+    },
+    "is_hero_background": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether this trailer is used as the hero background video (muted, looping)"
+    },
+    "display_order": {
+      "type": "number",
+      "default": 0,
+      "description": "Order for display in trailer selector (lower = first)"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether this trailer is available for playback"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Internal admin notes about this trailer cut"
+    }
+  },
+  "required": [
+    "label",
+    "hls_url"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {},
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

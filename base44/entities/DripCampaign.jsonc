@@ -1,0 +1,112 @@
+{
+  "name": "DripCampaign",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Campaign name (e.g., 'Welcome Series', 'Re-engagement')"
+    },
+    "description": {
+      "type": "string",
+      "description": "Internal description of the campaign's purpose"
+    },
+    "trigger": {
+      "type": "string",
+      "enum": [
+        "new_fan",
+        "manual",
+        "tag_added"
+      ],
+      "default": "new_fan",
+      "description": "What triggers enrollment \u2014 new_fan auto-enrolls on signup, manual is admin-initiated, tag_added when a specific tag is applied"
+    },
+    "trigger_tag": {
+      "type": "string",
+      "description": "If trigger is tag_added, which tag triggers enrollment"
+    },
+    "target_patron_levels": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Limit enrollment to specific patron levels (empty = all)"
+    },
+    "emails": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "step": {
+            "type": "number",
+            "description": "Step number (1-based)"
+          },
+          "delay_hours": {
+            "type": "number",
+            "description": "Hours after enrollment (step 1) or after previous email"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string",
+            "description": "HTML email content"
+          }
+        },
+        "required": [
+          "step",
+          "delay_hours",
+          "subject",
+          "body"
+        ]
+      },
+      "description": "Ordered sequence of emails to send"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "paused",
+        "archived"
+      ],
+      "default": "active",
+      "description": "Campaign status \u2014 only active campaigns process emails"
+    },
+    "total_enrolled": {
+      "type": "number",
+      "default": 0,
+      "description": "Count of fans enrolled in this campaign"
+    },
+    "total_completed": {
+      "type": "number",
+      "default": 0,
+      "description": "Count of fans who completed all emails"
+    }
+  },
+  "required": [
+    "name",
+    "trigger",
+    "emails"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

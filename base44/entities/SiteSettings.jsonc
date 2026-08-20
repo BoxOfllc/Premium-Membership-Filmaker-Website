@@ -1,0 +1,56 @@
+{
+  "name": "SiteSettings",
+  "type": "object",
+  "properties": {
+    "setting_key": {
+      "type": "string",
+      "description": "Unique key for the setting"
+    },
+    "value": {
+      "type": "string",
+      "description": "Setting value"
+    },
+    "description": {
+      "type": "string",
+      "description": "What this setting controls"
+    },
+    "is_public": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether this setting is safe to expose to the public. Set to false for PII (filmmaker_email), operational config (bloxoffice_environment), and internal URLs (base44_preview_url). Public-facing content like film_title, synopsis, social links should be true."
+    }
+  },
+  "required": [
+    "setting_key",
+    "value"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "$or": [
+        {
+          "data.is_public": true
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
